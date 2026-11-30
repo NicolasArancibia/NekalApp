@@ -13,3 +13,9 @@ export const MESAS_ACTIVAS = false;
 // «atrasadas» (ni la lista, ni la pregunta de Neka, ni el contador) y lo pasado
 // sale del círculo, pero sigue en el calendario en su día.
 export const ATRASADAS_ACTIVAS = false;
+
+// I4 (30 nov 2026): mantener y arrastrar un punto para cambiarle la fecha queda
+// apagado: la escala del círculo cambia con la ventana y Nekal es para entender
+// lo que viene, no para editarlo ahí. El código sigue; ponerlo en `true` lo
+// vuelve a activar (mantener quieto para elegir varias cosas sigue funcionando).
+export const ARRASTRAR_FECHA_ACTIVO = false;
