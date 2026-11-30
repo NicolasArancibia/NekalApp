@@ -35,7 +35,7 @@ const tabs: Record<
   Perfil: { icon: "person-outline", label: "Perfil", corto: "Perfil" },
 };
 
-const SUBE = 4; // cuánto se levanta el ícono de la pestaña activa
+const SUBE = 3; // cuánto se levanta el ícono de la pestaña activa
 
 // Solo la pestaña activa muestra su nombre: el ícono sube un poco y el nombre
 // aparece debajo.
@@ -63,7 +63,9 @@ function TabIcon({
     [target, reduced],
   );
   return (
-    <View style={{ alignItems: "center", justifyContent: "center" }}>
+    <View
+      style={{ height: 52, alignItems: "center", justifyContent: "center" }}
+    >
       <Animated.View style={icono}>
         <Ionicons
           name={name}
@@ -73,7 +75,7 @@ function TabIcon({
       </Animated.View>
       <Animated.View
         pointerEvents="none"
-        style={[{ position: "absolute", bottom: -space.sm - 8 }, nombre]}
+        style={[{ position: "absolute", bottom: 0 }, nombre]}
       >
         <Txt variant="caption" tone="primary" weight={700} numberOfLines={1}>
           {label}
