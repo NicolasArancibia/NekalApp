@@ -11,6 +11,7 @@ Maquetas de la renovación del Espacio. Son HTML para decidir, no pantallas de l
 | 05-circulo-explicado.html | Rótulos más claros y una intro de 4 pasos. |
 | 06-elige-tu-centro.html | Intro con elección de centro (agujero o esfera) y polvo con «ting». |
 | **07-rotulos-con-pasillo.html** | **Aprobada por el autor (30/11/2026): rótulos de anillos arriba, en columna, con pasillo libre.** |
+| 08-centro-que-se-lo-come-todo.html | 07 + partículas que entran al centro de vez en cuando y easter egg de Neka en cohete (dibujo provisorio hasta tener la imagen real). |
 
 ## Lo que queda decidido (solo en la maqueta 07)
 
