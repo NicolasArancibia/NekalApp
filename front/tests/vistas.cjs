@@ -112,7 +112,9 @@ test("acomodoTiempo: no dibuja atrasadas", () => {
     cosa("ayer", { scheduledAt: dia(-1) }),
     ...[3, 5, 10, 20, 30].map((n) => cosa("v" + n, { scheduledAt: dia(-n) })),
   );
-  const ids = tiempo.acomodoTiempo(d, "semana", now, 300).nodos.map((x) => x.id);
+  const ids = tiempo
+    .acomodoTiempo(d, "semana", now, 300)
+    .nodos.map((x) => x.id);
   assert.deepEqual(ids.sort(), ["ayer", "h1", "h2", "h3"]);
 });
 test("findConflicts: ignora lo atrasado y sigue marcando lo de ayer", () => {
@@ -123,10 +125,16 @@ test("findConflicts: ignora lo atrasado y sigue marcando lo de ayer", () => {
 });
 test("ocurrencias: lo más viejo que 2 días pasa a anteriores aunque tenga pendientes", () => {
   const rutina = {
-    ...m.newGroup("Rutina", "general", { repeat: "diario", repeatStart: "2026-10-01" }),
+    ...m.newGroup("Rutina", "general", {
+      repeat: "diario",
+      repeatStart: "2026-10-01",
+    }),
     id: "r",
   };
-  const oc = (d) => ({ ...m.newGroup("Día " + d, "general", { parentId: "r" }), id: `r~${d}` });
+  const oc = (d) => ({
+    ...m.newGroup("Día " + d, "general", { parentId: "r" }),
+    id: `r~${d}`,
+  });
   const d = {
     ...con(
       cosa("vieja", { groupId: "r~2026-10-28", scheduledAt: dia(-5) }),
@@ -136,14 +144,26 @@ test("ocurrencias: lo más viejo que 2 días pasa a anteriores aunque tenga pend
     groups: [rutina, oc("2026-10-28"), oc("2026-10-31"), oc("2026-11-01")],
   };
   const o = rut.ocurrencias(d, "r", now);
-  assert.deepEqual(o.anteriores.map((g) => g.id), ["r~2026-10-28"]);
-  assert.deepEqual(o.actuales.map((g) => g.id), ["r~2026-10-31", "r~2026-11-01"]);
+  assert.deepEqual(
+    o.anteriores.map((g) => g.id),
+    ["r~2026-10-28"],
+  );
+  assert.deepEqual(
+    o.actuales.map((g) => g.id),
+    ["r~2026-10-31", "r~2026-11-01"],
+  );
   const v = rut.sinAnteriores(d, now);
-  assert.deepEqual(v.groups.map((g) => g.id).sort(), ["r", "r~2026-10-31", "r~2026-11-01"]);
+  assert.deepEqual(v.groups.map((g) => g.id).sort(), [
+    "r",
+    "r~2026-10-31",
+    "r~2026-11-01",
+  ]);
   assert.ok(!v.items.some((i) => i.id === "vieja"));
 });
 test("nekaState: lo atrasado no cuenta como vencido", () => {
-  const viejas = Array.from({ length: 10 }, (_, k) => cosa("v" + k, { dueAt: dia(-20) }));
+  const viejas = Array.from({ length: 10 }, (_, k) =>
+    cosa("v" + k, { dueAt: dia(-20) }),
+  );
   assert.notEqual(neka.nekaState(con(...viejas), now).kind, "vencido");
   const conAyer = con(...viejas, cosa("ayer", { dueAt: dia(-1) }));
   assert.equal(neka.nekaState(conAyer, now).kind, "vencido");
@@ -164,9 +184,18 @@ test("contexto: cuenta las importantes atrasadas y no lista las atrasadas", () =
 });
 
 // Tarea 3: burbujas «+N» del círculo.
-const nodo = (id, ws, anillo, x, y) => ({ id, workspaceId: ws, x, y, estado: "on", anillo });
+const nodo = (id, ws, anillo, x, y) => ({
+  id,
+  workspaceId: ws,
+  x,
+  y,
+  estado: "on",
+  anillo,
+});
 const fila = (ws, anillo, n, desde = 0) =>
-  Array.from({ length: n }, (_, k) => nodo(`${ws}${anillo}${desde + k}`, ws, anillo, 10 * (k + 1), 20 * (k + 1)));
+  Array.from({ length: n }, (_, k) =>
+    nodo(`${ws}${anillo}${desde + k}`, ws, anillo, 10 * (k + 1), 20 * (k + 1)),
+  );
 
 test("agruparNodos: hasta 6 por sector y anillo no se agrupan", () => {
   const r = tiempo.agruparNodos(fila("u", "hoy", 6));
@@ -183,9 +212,16 @@ test("agruparNodos: con 7 quedan 3 puntos y una burbuja con 4", () => {
   assert.equal(r.burbujas[0].anillo, "hoy");
 });
 test("agruparNodos: no se pierde ningún punto", () => {
-  const nodos = [...fila("u", "hoy", 9), ...fila("t", "ventana", 3), ...fila("u", "manana", 12)];
+  const nodos = [
+    ...fila("u", "hoy", 9),
+    ...fila("t", "ventana", 3),
+    ...fila("u", "manana", 12),
+  ];
   const r = tiempo.agruparNodos(nodos);
-  const ids = [...r.puntos.map((n) => n.id), ...r.burbujas.flatMap((b) => b.ids)];
+  const ids = [
+    ...r.puntos.map((n) => n.id),
+    ...r.burbujas.flatMap((b) => b.ids),
+  ];
   assert.deepEqual(ids.sort(), nodos.map((n) => n.id).sort());
 });
 test("agruparNodos: la burbuja queda en el centro de lo que agrupa", () => {
@@ -195,7 +231,11 @@ test("agruparNodos: la burbuja queda en el centro de lo que agrupa", () => {
   assert.equal(b.y, 110);
 });
 test("agruparNodos: sectores y anillos distintos no se mezclan", () => {
-  const nodos = [...fila("u", "hoy", 4), ...fila("t", "hoy", 4), ...fila("u", "ventana", 4)];
+  const nodos = [
+    ...fila("u", "hoy", 4),
+    ...fila("t", "hoy", 4),
+    ...fila("u", "ventana", 4),
+  ];
   assert.deepEqual(tiempo.agruparNodos(nodos).burbujas, []);
 });
 test("agruparNodos: el máximo se puede cambiar", () => {
@@ -214,7 +254,10 @@ test("agenda: días en orden y cosas por hora, sin días vacíos", () => {
     cosa("pasado", { scheduledAt: dia(2, 9) }),
   );
   const r = ag.agenda(d, now);
-  assert.deepEqual(r.map((x) => x.dia), ["2026-11-02", "2026-11-04"]);
+  assert.deepEqual(
+    r.map((x) => x.dia),
+    ["2026-11-02", "2026-11-04"],
+  );
   assert.deepEqual(ids(r), [["temprano", "tarde"], ["pasado"]]);
 });
 test("agenda: fin y minutos salen de la duración", () => {
@@ -230,7 +273,10 @@ test("agenda: lo superpuesto marca «choca» en las dos", () => {
     cosa("c", { scheduledAt: dia(0, 15), duration: 30 }),
   );
   const f = ag.agenda(d, now)[0].filas;
-  assert.deepEqual(f.map((x) => x.choca), [true, true, false]);
+  assert.deepEqual(
+    f.map((x) => x.choca),
+    [true, true, false],
+  );
 });
 test("agenda: lo atrasado no sale; lo de ayer y anteayer sí, si está pendiente", () => {
   const d = con(
@@ -261,7 +307,10 @@ test("agenda: ventana de 14 días, notas, sin hora y filtro por mesa", () => {
       cosa("sinHora"),
       cosa("deU", { scheduledAt: dia(1), workspaceId: "u" }),
     ),
-    workspaces: [...m.emptyData().workspaces, { id: "u", name: "Uni", color: "#2E9E6B" }],
+    workspaces: [
+      ...m.emptyData().workspaces,
+      { id: "u", name: "Uni", color: "#2E9E6B" },
+    ],
   };
   assert.deepEqual(ids(ag.agenda(d, now)), [["deU"], ["d13"]]);
   assert.deepEqual(ids(ag.agenda(d, now, 14, "u")), [["deU"]]);
@@ -277,16 +326,30 @@ const pe = require("../.test-build/prefsEspacio.js");
 test("leerPrefs: ignora la vista guardada y conserva el tiempo", () => {
   assert.deepEqual(pe.leerPrefs('{"vista":"mesas","ventana":"2semanas"}'), {
     ventana: "2semanas",
+    centro: "agujero",
   });
   assert.deepEqual(pe.leerPrefs('{"vista":"plano","ventana":"hoy"}'), {
     ventana: "hoy",
+    centro: "agujero",
   });
 });
 test("leerPrefs: sin nada, con basura o con un tiempo desconocido es «semana»", () => {
-  assert.deepEqual(pe.leerPrefs(null), { ventana: "semana" });
-  assert.deepEqual(pe.leerPrefs("{no es json"), { ventana: "semana" });
-  assert.deepEqual(pe.leerPrefs('{"ventana":"siempre"}'), { ventana: "semana" });
-  assert.deepEqual(pe.leerPrefs("null"), { ventana: "semana" });
+  assert.deepEqual(pe.leerPrefs(null), {
+    ventana: "semana",
+    centro: "agujero",
+  });
+  assert.deepEqual(pe.leerPrefs("{no es json"), {
+    ventana: "semana",
+    centro: "agujero",
+  });
+  assert.deepEqual(pe.leerPrefs('{"ventana":"siempre"}'), {
+    ventana: "semana",
+    centro: "agujero",
+  });
+  assert.deepEqual(pe.leerPrefs("null"), {
+    ventana: "semana",
+    centro: "agujero",
+  });
 });
 
 // Tarea 8: «A hoy» y «A la papelera».
@@ -309,7 +372,9 @@ test("aHoy: la pasa al primer hueco libre de hoy y deja de ser atrasada", () => 
   assert.equal(esp.estaAtrasada(i, now), false);
   assert.equal(new Date(i.scheduledAt).getDate(), 2);
   assert.ok(Date.parse(i.scheduledAt) >= now);
-  assert.ok(Date.parse(i.scheduledAt) >= new Date(2026, 10, 2, 11, 0).getTime());
+  assert.ok(
+    Date.parse(i.scheduledAt) >= new Date(2026, 10, 2, 11, 0).getTime(),
+  );
 });
 test("aHoy: una con fecha límite vieja también sale de atrasadas", () => {
   const d = con(cosa("entrega", { dueAt: dia(-5), duration: 30 }));
@@ -329,22 +394,37 @@ test("aHoy: una cosa que ya no existe lanza error", () => {
   assert.throws(() => atr.aHoy(con(), "fantasma", now), /ya no existe/);
 });
 test("aPapelera: manda las cosas a la papelera", () => {
-  const d = con(cosa("a", { scheduledAt: dia(-9) }), cosa("b", { scheduledAt: dia(-8) }), cosa("c", { scheduledAt: dia(-7) }));
+  const d = con(
+    cosa("a", { scheduledAt: dia(-9) }),
+    cosa("b", { scheduledAt: dia(-8) }),
+    cosa("c", { scheduledAt: dia(-7) }),
+  );
   const r = atr.aPapelera(d, ["a", "b", "c"]);
   assert.equal(r.omitidas, 0);
   assert.ok(r.data.items.every((i) => i.deletedAt));
 });
 test("aPapelera: actúa de a 200 y deja el resto", () => {
   assert.equal(atr.MAX_PAPELERA, 200);
-  const todas = Array.from({ length: 250 }, (_, k) => cosa("x" + k, { scheduledAt: dia(-9) }));
-  const r = atr.aPapelera(con(...todas), todas.map((i) => i.id));
+  const todas = Array.from({ length: 250 }, (_, k) =>
+    cosa("x" + k, { scheduledAt: dia(-9) }),
+  );
+  const r = atr.aPapelera(
+    con(...todas),
+    todas.map((i) => i.id),
+  );
   assert.equal(r.data.items.filter((i) => i.deletedAt).length, 200);
   assert.equal(r.omitidas, 0);
 });
 test("aPapelera: lo que otra cosa necesita se omite sin fallar", () => {
   const base = cosa("base", { scheduledAt: dia(-9) });
-  const dependiente = cosa("dep", { scheduledAt: dia(1), dependencies: ["base"] });
-  const r = atr.aPapelera(con(base, dependiente, cosa("suelta", { scheduledAt: dia(-9) })), ["base", "suelta"]);
+  const dependiente = cosa("dep", {
+    scheduledAt: dia(1),
+    dependencies: ["base"],
+  });
+  const r = atr.aPapelera(
+    con(base, dependiente, cosa("suelta", { scheduledAt: dia(-9) })),
+    ["base", "suelta"],
+  );
   assert.equal(r.omitidas, 1);
   assert.ok(!r.data.items.find((i) => i.id === "base").deletedAt);
   assert.ok(r.data.items.find((i) => i.id === "suelta").deletedAt);
@@ -384,20 +464,34 @@ test("siguientePregunta: sin importantes, completadas o borradas es null", () =>
     atr.siguientePregunta(con(cosa("c", { scheduledAt: dia(-5) })), now, {}),
     null,
   );
-  const d = con(imp("h", 5, { status: "completado" }), imp("x", 5, { deletedAt: "2026-10-01T00:00:00.000Z" }));
+  const d = con(
+    imp("h", 5, { status: "completado" }),
+    imp("x", 5, { deletedAt: "2026-10-01T00:00:00.000Z" }),
+  );
   assert.equal(atr.siguientePregunta(d, now, {}), null);
 });
 test("nekaState: con una pregunta, Neka pregunta con tres respuestas", () => {
   const i = imp("informe", 5, { title: "Entregar informe" });
-  const d = con(i, imp("otra", 8), cosa("c1", { scheduledAt: dia(-6) }), cosa("c2", { scheduledAt: dia(-7) }));
+  const d = con(
+    i,
+    imp("otra", 8),
+    cosa("c1", { scheduledAt: dia(-6) }),
+    cosa("c2", { scheduledAt: dia(-7) }),
+  );
   const s = neka.nekaState(d, now, i);
   assert.equal(s.kind, "pregunta");
-  assert.match(s.message, /«Entregar informe» era importante y se pasó hace 5 días\. ¿Qué hago con ella\?/);
-  assert.deepEqual(s.acciones.map((a) => [a.label, a.target, a.itemId]), [
-    ["Reprogramar", "reprogramar", "informe"],
-    ["Ya la hice", "hecha", "informe"],
-    ["Soltarla", "soltar", "informe"],
-  ]);
+  assert.match(
+    s.message,
+    /«Entregar informe» era importante y se pasó hace 5 días\. ¿Qué hago con ella\?/,
+  );
+  assert.deepEqual(
+    s.acciones.map((a) => [a.label, a.target, a.itemId]),
+    [
+      ["Reprogramar", "reprogramar", "informe"],
+      ["Ya la hice", "hecha", "informe"],
+      ["Soltarla", "soltar", "informe"],
+    ],
+  );
   assert.equal(s.pie, "Tienes 1 importante más y 2 atrasadas.");
 });
 test("nekaState: la pregunta va sobre «vencido» y bajo «conflicto»", () => {
@@ -487,5 +581,8 @@ test("espejo: Neka ve de dónde viene cada cosa", () => {
   const d = con(ext, feriado);
   assert.match(ctxH4.linea(d, ext), /· de Outlook$/);
   assert.match(ctxH4.linea(d, feriado), /· todo el día · de Google$/);
-  assert.doesNotMatch(ctxH4.linea(d, cosa("p", { scheduledAt: dia(1) })), /de Google|de Outlook/);
+  assert.doesNotMatch(
+    ctxH4.linea(d, cosa("p", { scheduledAt: dia(1) })),
+    /de Google|de Outlook/,
+  );
 });

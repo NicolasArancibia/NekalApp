@@ -403,3 +403,49 @@ test("mesas: cuenta vacía", () => {
   assert.deepEqual(pisos.map((p) => [p.id, p.cubitos.length, p.puntos.length]), [["general", 0, 0]]);
   assert.deepEqual(cables, []);
 });
+
+// I4 (maqueta 10): los rótulos de los anillos van arriba, con un pasillo libre.
+test("tiempo: el pasillo de arriba queda libre", () => {
+  const d = conMesas(
+    Array.from({ length: 30 }, (_, k) =>
+      cosa({ id: `p${k}`, dueAt: en(3 + (k % 10)) }),
+    ),
+  );
+  const lado = 375,
+    pasillo = 24,
+    c = lado / 2,
+    mitad = (pasillo * Math.PI) / 360;
+  const r = ti.acomodoTiempo(d, "todo", ahora, lado, pasillo);
+  assert.equal(r.nodos.length, 30);
+  for (const n of r.nodos) {
+    const ang = Math.atan2(n.x - c, c - n.y); // 0 = arriba
+    assert.ok(Math.abs(ang) >= mitad - 1e-9, `${n.id} cae en el pasillo`);
+  }
+});
+test("tiempo: sin pasillo, el acomodo es el de siempre", () => {
+  const d = conMesas([
+    cosa({ id: "a", scheduledAt: en(3, 18) }),
+    cosa({ id: "b", dueAt: en(4) }),
+    cosa({ id: "c" }),
+  ]);
+  assert.deepEqual(
+    ti.acomodoTiempo(d, "semana", ahora, 300),
+    ti.acomodoTiempo(d, "semana", ahora, 300, 0),
+  );
+});
+test("prefs del Espacio: centro por defecto y valores válidos", () => {
+  const pe = require("../.test-build/prefsEspacio");
+  assert.deepEqual(pe.leerPrefs(null), { ventana: "semana", centro: "agujero" });
+  assert.deepEqual(pe.leerPrefs('{"ventana":"todo","centro":"esfera"}'), {
+    ventana: "todo",
+    centro: "esfera",
+  });
+  assert.deepEqual(pe.leerPrefs('{"ventana":"x","centro":"sol"}'), {
+    ventana: "semana",
+    centro: "agujero",
+  });
+  assert.deepEqual(pe.leerPrefs("no es json"), {
+    ventana: "semana",
+    centro: "agujero",
+  });
+});

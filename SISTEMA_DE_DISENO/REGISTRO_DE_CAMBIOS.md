@@ -2,6 +2,14 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 30/11/2026 · I4: galaxia del Espacio, primera parte (rama `espacio-galaxia-app`, sin commit final)
+- Maqueta aprobada: `DOCUMENTOS/V2/I4_MAQUETA/10-mas-particulas.html` (la 07 fue la primera aprobada). Se implementa la 10.
+- Anillos en morado (`color.mapEdge`), sin cuñas por mesa. Los nombres de mesa del sector quedan ocultos con `MESAS_ACTIVAS`.
+- Origen con letra en el punto: **G** Google, **O** Outlook, **N** Nekal. Colores nuevos en `theme.ts`: `color.origenGoogle` (`#1F7A52`) y `color.origenOutlook` (`#B4531F`), tomados de la maqueta. El traspaso decía logos: queda **pendiente la decisión de marca** (ver `DOCUMENTOS/V2/I4_REGISTRO_IMPLEMENTACION.md`).
+- Rótulos de anillos arriba, en columna, con un pasillo libre de 24° (`acomodoTiempo(..., pasillo)`).
+- Centro elegible: agujero negro (por defecto) o esfera de puntos. Se elige con el botón del encabezado y se guarda en el dispositivo (`nekal:espacio`).
+- Pendiente de esta parte: polvo estelar, partículas, easter egg de Neka en cohete, intro de cinco pasos y la esfera girando.
+
 ## 29/11/2026 · Tutorial de primer uso (sin commit, por revisar)
 - Construido el tutorial de la maqueta `H_MAQUETA/04` (parte B): bienvenida con Neka (pose 3), seis pasos que iluminan una zona con un agujero y anillo (Resumen, Calendario, Espacio, IA y Perfil en la barra inferior; Ajustes en el engranaje del Perfil) y «Todo listo» (pose 1) con «Crear mi primera cosa» / «Ir al Resumen». Burbuja con Neka pose 15, puntos de avance, «Saltar» y «Siguiente»/«Terminar»; el agujero viaja con `motion.gentle`.
 - Tokens nuevos en `theme.ts`: `color.spotlight` (oscuro de la maqueta, 0.66), `color.spotlightRing` (= `heat[2]`) y `shadow.spotlight` (sombra de 2000 px que hace el agujero). Componentes en `componentes/tutorial/`.

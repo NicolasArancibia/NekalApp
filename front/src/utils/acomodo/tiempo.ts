@@ -94,15 +94,20 @@ function puesto(i: Item, v: Ventana, now: number, rs: Radios): Puesto | null {
   };
 }
 
+// `pasillo` (grados, I4/10): un hueco libre arriba, a las 12, donde van los
+// rótulos de los anillos. Sin él (0) el acomodo es el de siempre.
 export function acomodoTiempo(
   d: AppData,
   v: Ventana,
   now: number,
   lado: number,
+  pasillo = 0,
 ): { nodos: NodoTiempo[]; sectores: Sector[]; radios: Radios } {
   const radios = radiosPara(lado);
   const lista = sectores(d);
   const c = lado / 2;
+  const mitad = (pasillo * Math.PI) / 360;
+  const escala = (2 * Math.PI - 2 * mitad) / (2 * Math.PI);
   const nodos: NodoTiempo[] = [];
   const grupos = new Map<string, Puesto[]>();
   for (const i of timedItems(d)) {
@@ -123,13 +128,14 @@ export function acomodoTiempo(
       // otra fila, 14 px más afuera.
       const r0 = Math.min(...ps.map((p) => p.r));
       const paso = 2 * Math.asin(Math.min(1, SEPARACION / 2 / r0));
-      const ancho = ((s.hasta - s.desde) * Math.PI) / 180;
+      // El arco de la mesa, comprimido para dejar el pasillo libre arriba.
+      const ancho = (((s.hasta - s.desde) * Math.PI) / 180) * escala;
+      const inicio = mitad + ((s.desde * Math.PI) / 180) * escala;
       const caben = Math.max(1, Math.floor(ancho / paso));
       ps.forEach((p, n) => {
         const fila = Math.floor(n / caben);
         const enFila = Math.min(caben, ps.length - fila * caben);
-        const angulo =
-          (s.desde * Math.PI) / 180 + ((n % caben) + 0.5) * (ancho / enFila);
+        const angulo = inicio + ((n % caben) + 0.5) * (ancho / enFila);
         const r = p.r + fila * SEPARACION;
         nodos.push({
           id: p.item.id,

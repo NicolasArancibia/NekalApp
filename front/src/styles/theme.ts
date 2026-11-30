@@ -31,6 +31,9 @@ export const color = {
   // Tutorial (maqueta H/04): la app se oscurece alrededor de lo que se ilumina.
   spotlight: "rgba(32, 20, 54, 0.66)",
   spotlightRing: "#BBA3F6",
+  // Espacio (maqueta I4/10): de dónde viene cada cosa, con la letra de su origen.
+  origenGoogle: "#1F7A52",
+  origenOutlook: "#B4531F",
 } as const;
 // Tonos del heatmap de tus días, de 0 (nada) a 4 (todo listo). Spec E §4.
 export const heat = [

@@ -31,11 +31,11 @@ import { Destino } from "../../../utils/estructura";
 import { haptic } from "../../../utils/haptics";
 import { Item, localDay, saveItem, Workspace } from "../../../utils/model";
 import { PressableScale, Txt } from "../base";
-import { typeIcons } from "../ItemCard";
+import { Centro } from "../../../utils/prefsEspacio";
 import AvisoBorde from "./AvisoBorde";
 import CapaConexiones from "./CapaConexiones";
 import HojaCosas from "./HojaCosas";
-import { PLANO_ACTIVO } from "../../../utils/vistasActivas";
+import { MESAS_ACTIVAS, PLANO_ACTIVO } from "../../../utils/vistasActivas";
 
 const VENTANAS: Ventana[] = ["hoy", "semana", "2semanas", "todo"];
 const BANDA: Record<Ventana, string> = {
@@ -45,6 +45,8 @@ const BANDA: Record<Ventana, string> = {
   todo: "MÁS ADELANTE",
 };
 const HORA = 9;
+// Grados libres arriba, a las 12, para los rótulos de los anillos (I4, maqueta 10).
+const PASILLO = 24;
 const rad = (g: number) => (g * Math.PI) / 180;
 const enCirculo = (c: number, r: number, grados: number) => ({
   x: c + r * Math.sin(rad(grados)),
@@ -54,12 +56,75 @@ const enCirculo = (c: number, r: number, grados: number) => ({
 const anguloDe = (dx: number, dy: number) =>
   ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
 
-function cuñaPath(c: number, r: number, desde: number, hasta: number) {
-  if (hasta - desde >= 359.99)
-    return `M ${c} ${c - r} A ${r} ${r} 0 1 1 ${c - 0.01} ${c - r} Z`;
-  const a = enCirculo(c, r, desde),
-    b = enCirculo(c, r, hasta);
-  return `M ${c} ${c} L ${a.x} ${a.y} A ${r} ${r} 0 ${hasta - desde > 180 ? 1 : 0} 1 ${b.x} ${b.y} Z`;
+// El centro de hoy (I4, maqueta 10): un agujero negro con su disco, o una esfera
+// de puntos. Solo cambia cómo se ve; la distancia al centro sigue siendo la fecha.
+function CentroTiempo({ c, r, tipo }: { c: number; r: number; tipo: Centro }) {
+  if (tipo === "esfera") {
+    const N = 120,
+      ga = Math.PI * (3 - Math.sqrt(5)),
+      rs = r * 1.2;
+    return (
+      <>
+        <Circle
+          cx={c}
+          cy={c}
+          r={rs * 1.35}
+          fill="none"
+          stroke={color.mapEdge}
+          strokeWidth={0.8}
+        />
+        {Array.from({ length: N }, (_, i) => {
+          const y = 1 - (2 * (i + 0.5)) / N,
+            rr = Math.sqrt(1 - y * y),
+            th = ga * i,
+            x = Math.cos(th) * rr,
+            f = (Math.sin(th) * rr + 1) / 2;
+          return (
+            <Circle
+              key={i}
+              cx={c + x * rs}
+              cy={c + y * rs}
+              r={0.5 + f * 1.4}
+              fill={f > 0.5 ? color.primary : color.cable}
+              opacity={0.35 + f * 0.65}
+            />
+          );
+        })}
+      </>
+    );
+  }
+  const rx = r * 2.25,
+    ry = r * 0.62;
+  return (
+    <>
+      <Path
+        d={`M ${c - rx} ${c} A ${rx} ${ry} 0 0 1 ${c + rx} ${c}`}
+        fill="none"
+        stroke={color.cable}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        opacity={0.55}
+        transform={`rotate(-16 ${c} ${c})`}
+      />
+      <Circle
+        cx={c}
+        cy={c}
+        r={r + 3}
+        fill="none"
+        stroke={color.cable}
+        strokeWidth={2.2}
+      />
+      <Circle cx={c} cy={c} r={r} fill={color.ink} />
+      <Path
+        d={`M ${c - rx} ${c} A ${rx} ${ry} 0 0 0 ${c + rx} ${c}`}
+        fill="none"
+        stroke={color.cable}
+        strokeWidth={2.6}
+        strokeLinecap="round"
+        transform={`rotate(-16 ${c} ${c})`}
+      />
+    </>
+  );
 }
 
 const diaCorto = (dia: string) => {
@@ -148,7 +213,16 @@ function Punto({
       { scale: activo.value ? 1.3 : 1 },
     ],
   }));
-  const t = tonosDe(mesa?.color);
+  // De dónde viene: G de Google, O de Outlook, N de Nekal (maqueta 10).
+  const proveedor = item.origen?.proveedor;
+  const origen =
+    proveedor === "google"
+      ? color.origenGoogle
+      : proveedor === "microsoft"
+        ? color.origenOutlook
+        : color.primary;
+  const letra =
+    proveedor === "google" ? "G" : proveedor === "microsoft" ? "O" : "N";
   const hoy = n.estado === "hoy";
   const hecho = n.estado === "hecho";
   const hueco = n.estado === "hueco";
@@ -200,17 +274,23 @@ function Punto({
               ? color.primary
               : hecho
                 ? color.lineStrong
-                : t.base,
+                : origen,
             outlineColor: color.primarySoft,
             outlineWidth: seleccionada ? 4 : 0,
             opacity: n.estado === "tenue" ? 0.3 : 1,
           }}
         >
-          <Ionicons
-            name={hecho ? "checkmark" : typeIcons[item.type]}
-            size={10}
-            color={hecho ? color.inkDone : hoy ? color.onPrimary : t.base}
-          />
+          {hecho ? (
+            <Ionicons name="checkmark" size={10} color={color.inkDone} />
+          ) : (
+            <Txt
+              variant="caption"
+              weight={800}
+              style={{ color: hoy ? color.onPrimary : origen, lineHeight: 12 }}
+            >
+              {letra}
+            </Txt>
+          )}
         </View>
         {item.priority === "urgente" && !hecho && (
           <View
@@ -299,7 +379,9 @@ function EtiquetaPunto({
         {item.title}
       </Txt>
       <Txt variant="caption" tone="secondary" numberOfLines={1}>
-        {fechaDe(item) ? diaCorto(localDay(new Date(fechaDe(item)))) : "Sin fecha"}
+        {fechaDe(item)
+          ? diaCorto(localDay(new Date(fechaDe(item))))
+          : "Sin fecha"}
         {mesa ? ` · ${mesa.name}` : ""}
       </Txt>
     </View>
@@ -310,6 +392,7 @@ function EtiquetaPunto({
 // por mesa. La distancia al centro es la fecha.
 export default function TiempoVista({
   ventana,
+  centro,
   now,
   seleccion,
   marcada,
@@ -324,6 +407,7 @@ export default function TiempoVista({
   onCuenta,
 }: {
   ventana: Ventana;
+  centro: Centro;
   now: number;
   seleccion: string[];
   marcada: string;
@@ -345,7 +429,7 @@ export default function TiempoVista({
   const lado = Math.min(caja.w, caja.h);
   const c = lado / 2;
   const r = useMemo(
-    () => (lado ? acomodoTiempo(data, ventana, now, lado) : null),
+    () => (lado ? acomodoTiempo(data, ventana, now, lado, PASILLO) : null),
     [data, ventana, now, lado],
   );
   const porId = new Map(data.items.map((i) => [i.id, i]));
@@ -353,10 +437,7 @@ export default function TiempoVista({
   const enSeleccion = seleccion.length > 0;
   const nodos = new Map((r?.nodos ?? []).map((n) => [n.id, n]));
   // Más de 6 en un mismo sector y anillo: 3 puntos y una burbuja «+N».
-  const { puntos, burbujas } = useMemo(
-    () => agruparNodos(r?.nodos ?? []),
-    [r],
-  );
+  const { puntos, burbujas } = useMemo(() => agruparNodos(r?.nodos ?? []), [r]);
   useEffect(() => {
     onCuenta?.(r ? r.nodos.length : 0);
   }, [r]);
@@ -480,7 +561,8 @@ export default function TiempoVista({
   }
 
   const etiquetaAnillo = (texto: string, radio: number) => {
-    const p = enCirculo(c, radio, 315);
+    // Los rótulos van arriba, en columna, dentro del pasillo libre (maqueta 10).
+    const p = enCirculo(c, radio, 0);
     return (
       <Txt
         key={texto}
@@ -490,7 +572,7 @@ export default function TiempoVista({
         style={{
           position: "absolute",
           left: p.x - 60,
-          top: p.y - 18,
+          top: p.y - 22,
           width: 120,
           textAlign: "center",
           letterSpacing: 0.4,
@@ -524,13 +606,6 @@ export default function TiempoVista({
               }}
             >
               <Svg width={lado} height={lado}>
-                {r.sectores.map((s) => (
-                  <Path
-                    key={s.workspaceId}
-                    d={cuñaPath(c, c, s.desde, s.hasta)}
-                    fill={tonosDe(mesas.get(s.workspaceId)?.color).suave}
-                  />
-                ))}
                 {[
                   r.radios.hoy,
                   r.radios.manana,
@@ -543,8 +618,8 @@ export default function TiempoVista({
                     cy={c}
                     r={radio}
                     fill="none"
-                    stroke={color.surface}
-                    strokeWidth={1.6}
+                    stroke={color.mapEdge}
+                    strokeWidth={1.5}
                   />
                 ))}
                 <Circle
@@ -552,16 +627,11 @@ export default function TiempoVista({
                   cy={c}
                   r={r.radios.sinFecha}
                   fill="none"
-                  stroke={color.surface}
-                  strokeWidth={1.6}
+                  stroke={color.mapEdge}
+                  strokeWidth={1.5}
                   strokeDasharray="3 4"
                 />
-                <Circle
-                  cx={c}
-                  cy={c}
-                  r={r.radios.centro}
-                  fill={color.primary}
-                />
+                <CentroTiempo c={c} r={r.radios.centro} tipo={centro} />
               </Svg>
             </View>
           </GestureDetector>
@@ -577,10 +647,18 @@ export default function TiempoVista({
               justifyContent: "center",
             }}
           >
-            <Txt variant="caption" weight={800} tone="onPrimary">
+            <Txt
+              variant="caption"
+              weight={800}
+              tone={centro === "esfera" ? "ink" : "onPrimary"}
+            >
               Hoy
             </Txt>
-            <Txt variant="caption" tone="onPrimary" numberOfLines={1}>
+            <Txt
+              variant="caption"
+              tone={centro === "esfera" ? "ink" : "onPrimary"}
+              numberOfLines={1}
+            >
               {new Date(now).toLocaleDateString("es-CL", {
                 weekday: "short",
                 day: "numeric",
@@ -606,12 +684,9 @@ export default function TiempoVista({
           </View>
           {r.sectores.map((s) => {
             const w = mesas.get(s.workspaceId);
-            if (!w) return null;
-            const p = enCirculo(
-              c,
-              c - 14,
-              (s.desde + s.hasta) / 2,
-            );
+            // Sin mesas a la vista (MESAS_ACTIVAS) no hay nombres de sector (I4/10).
+            if (!w || !MESAS_ACTIVAS) return null;
+            const p = enCirculo(c, c - 14, (s.desde + s.hasta) / 2);
             return (
               <GestureDetector
                 key={s.workspaceId}
@@ -740,9 +815,7 @@ export default function TiempoVista({
       {lista && (
         <HojaCosas
           titulo={`${lista.length} cosas`}
-          items={lista
-            .map((id) => porId.get(id))
-            .filter((x): x is Item => !!x)}
+          items={lista.map((id) => porId.get(id)).filter((x): x is Item => !!x)}
           onAbrir={(it) => {
             setLista(null);
             onMarcar(it.id);

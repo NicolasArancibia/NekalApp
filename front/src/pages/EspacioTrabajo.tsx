@@ -84,6 +84,24 @@ export default function EspacioTrabajo() {
           <Txt variant="caption" tone="secondary">
             {cuenta} {cuenta === 1 ? "cosa" : "cosas"}
           </Txt>
+          <PressableScale
+            onPress={() =>
+              prefs.setCentro(prefs.centro === "agujero" ? "esfera" : "agujero")
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`Centro: ${prefs.centro === "agujero" ? "agujero negro" : "esfera"}. Cambiar`}
+            style={{
+              minHeight: 32,
+              justifyContent: "center",
+              paddingHorizontal: space.md,
+              borderRadius: radius.pill,
+              backgroundColor: color.line,
+            }}
+          >
+            <Txt variant="caption" weight={700} tone="secondary">
+              {prefs.centro === "agujero" ? "Agujero negro" : "Esfera"}
+            </Txt>
+          </PressableScale>
           {atrasadasN > 0 && (
             <PressableScale
               onPress={() => setVerAtrasadas(true)}
@@ -130,6 +148,7 @@ export default function EspacioTrabajo() {
         ) : (
           <TiempoVista
             ventana={prefs.ventana}
+            centro={prefs.centro}
             now={now}
             seleccion={seleccion}
             marcada={marcada}
