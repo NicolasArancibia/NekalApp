@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I4 · El círculo con agujero negro</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Pantalla Espacio real (EspacioTrabajo.tsx + TiempoVista.tsx) con tokens de theme.ts.
+     Cambios de esta maqueta: líneas moradas en vez de blancas, sin cuñas de mesa,
+     agujero negro (A) o esfera de puntos (B) en el centro, puntos conectados entre sí,
+     polvo estelar arriba a la derecha, leyenda de origen en la fila de «N cosas». */
+  :root{
+    --primary:#7546EC; --primarySoft:#EFE7FF; --background:#FAF8FF; --surface:#FFFFFF;
+    --ink:#241D38; --inkSecondary:#6F6683; --line:#EEE9F6; --lineStrong:#948BA6;
+    --mapEdge:#CFBAF6; --cable:#B9A6F4; --danger:#B42A55; --onPrimary:#fff;
+    --verde:#2E9E6B; --naranjo:#D9693C;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#ECEAF2;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);padding:28px 16px 60px}
+  h1{font-size:24px;letter-spacing:-.5px;margin:0 0 6px;text-align:center}
+  .sub{max-width:660px;margin:0 auto 26px;text-align:center;color:var(--inkSecondary);font-size:14px;line-height:1.5}
+  .phones{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:360px}
+  .wrap h2{margin:0;font-size:17px}
+  .cap{margin:0;font-size:13px;color:var(--inkSecondary);text-align:center;line-height:1.5}
+  .phone{position:relative;width:360px;height:740px;background:var(--background);border:1px solid #E4DDF0;border-radius:38px;box-shadow:0 12px 40px rgba(60,30,120,.12);display:flex;flex-direction:column;overflow:hidden}
+  .top{padding:22px 18px 0;display:flex;flex-direction:column;gap:8px}
+  .hd{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .hd .t{flex:1;font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:32px}
+  .polvo{display:flex;align-items:center;gap:6px;background:var(--primarySoft);color:var(--primary);font-weight:700;font-size:13px;padding:0 12px;min-height:36px;border-radius:999px;transition:transform .3s}
+  .polvo.sube{transform:scale(1.12)}
+  .polvo svg{width:13px;height:13px}
+  .sel{display:flex;gap:8px}
+  .chip{font:600 12.5px "Plus Jakarta Sans",sans-serif;padding:0 13px;min-height:34px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--inkSecondary);cursor:pointer}
+  .chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .fila{display:flex;align-items:center;justify-content:space-between;min-height:24px}
+  .fila .n{font-size:12px;font-weight:500;color:var(--inkSecondary)}
+  .orig{display:flex;gap:6px}
+  .orig b{width:20px;height:20px;border-radius:50%;border:1.6px solid;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:var(--surface)}
+  .campo{flex:1;position:relative;margin-top:8px}
+  svg.c{position:absolute;left:12px;top:0;overflow:visible}
+  .pt{position:absolute;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;background:none;padding:0}
+  .pt i{position:relative;width:18px;height:18px;border-radius:50%;background:var(--surface);border:1.4px solid;display:flex;align-items:center;justify-content:center}
+  .pt i svg{width:10px;height:10px}
+  .pt.hoy i{background:var(--ink)}
+  .pt.sel i{outline:4px solid var(--primarySoft);border-width:2px;border-color:var(--primary)!important}
+  .pt u{position:absolute;top:11px;right:11px;width:6px;height:6px;border-radius:50%;background:var(--danger)}
+  .eti{position:absolute;z-index:5;background:var(--surface);border-radius:12px;box-shadow:0 6px 20px rgba(90,51,164,.14);padding:8px 11px;width:150px;pointer-events:none}
+  .eti b{display:block;font-size:12px}
+  .eti span{font-size:12px;color:var(--inkSecondary)}
+  .fab{position:absolute;right:18px;bottom:76px;width:56px;height:56px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(40,20,90,.18)}
+  .tabbar{height:56px;border-top:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:space-around;flex:none}
+  .tabbar svg{width:23px;height:23px;color:var(--inkSecondary)}
+  .tabbar svg.on{width:29px;height:29px;color:var(--primary)}
+  .nota{max-width:760px;margin:34px auto 0;background:var(--surface);border-radius:26px;padding:22px 26px;box-shadow:0 6px 20px rgba(90,51,164,.08);font-size:14px;line-height:1.55}
+  .nota h2{margin:0 0 8px;font-size:15px}
+  .nota ul{margin:6px 0 14px;padding-left:20px}
+</style>
+</head>
+<body>
+<h1>El círculo de hoy, con agujero negro</h1>
+<p class="sub">Partí de la pantalla Espacio real: mismo encabezado, mismas píldoras, mismos anillos y mismos puntos. Solo cambian las líneas (ahora moradas), el centro y que los puntos se conectan entre sí. Toca un punto, cambia el tiempo, o toca el centro para ver cómo se come lo de hoy.</p>
+<div class="phones" id="phones"></div>
+
+<div class="nota">
+  <h2>Qué cambió respecto del círculo actual</h2>
+  <ul>
+    <li><b>Anillos:</b> las líneas pasan de blancas a moradas (<code>mapEdge</code>) y desaparecen las cuñas de colores por mesa.</li>
+    <li><b>Centro:</b> el disco morado con «Hoy» se reemplaza por el agujero negro (A) o por la esfera de puntos de tu foto (B).</li>
+    <li><b>Puntos:</b> son los mismos de hoy (círculo blanco, ícono, aro de color, punto rojo si es urgente). El aro ahora es del color del origen y tocar uno abre la misma etiqueta.</li>
+    <li><b>Conexión:</b> cada punto se une con sus dos vecinos más cercanos, como constelación. Todo queda en un solo círculo, sin ramas.</li>
+    <li><b>Origen:</b> sin leyenda abajo; tres íconos chicos en la fila de «N cosas» (G Google, O Outlook, N Nekal).</li>
+    <li><b>Polvo estelar:</b> arriba a la derecha, en el mismo lugar donde otras pestañas ponen su acceso.</li>
+    <li><b>Quitado:</b> el botón «que el agujero se coma lo de hoy» y la leyenda. La pantalla entera es la visualización; solo quedan encabezado, píldoras, el «+» y la barra.</li>
+  </ul>
+  <p style="margin:0;color:var(--inkSecondary)">Para la maqueta, tocar el centro simula el cambio de día (en la app esto pasaría solo, al llegar el día). Colores de origen: los de mesa que ya existen (violeta, verde, naranjo).</p>
+</div>
+
+<script>
+const ORG={google:{n:'Google',l:'G',c:'#2E9E6B'},outlook:{n:'Outlook',l:'O',c:'#D9693C'},nekal:{n:'Nekal',l:'N',c:'#7546EC'}};
+// [origen, título, días (null = sin fecha), prioridad, tipo]
+const COSAS=[
+ ['google','Clase de Cálculo',0,'media','ev'],['outlook','Reunión con tutor',0,'media','ev'],['nekal','Estudiar Física',0,'urgente','ta'],
+ ['google','Entrega de informe',1,'urgente','ta'],['nekal','Leer capítulo 4',1,'media','ta'],
+ ['google','Reunión de grupo',2,'media','ev'],['outlook','Pago de matrícula',2,'urgente','ta'],['nekal','Gimnasio',3,'baja','ta'],
+ ['google','Control de Física',4,'urgente','ev'],['outlook','Práctica en laboratorio',5,'media','ev'],['google','Charla invitada',6,'baja','ev'],
+ ['nekal','Preparar exposición',8,'urgente','ta'],['outlook','Seminario',9,'media','ev'],['google','Examen de Álgebra',11,'urgente','ev'],['outlook','Informe final',15,'urgente','ta'],['google','Feriado',13,'baja','ev'],
+ ['nekal','Idea de tesis',null,'baja','ta'],['nekal','Comprar libro',null,'baja','ta'],['outlook','Responder a coordinación',null,'media','ta'],
+];
+const VENT={hoy:['Hoy',0],semana:['Semana',6],'2semanas':['2 semanas',13],todo:['Todo',30]};
+const BANDA={hoy:'HOY',semana:'ESTA SEMANA','2semanas':'2 SEMANAS',todo:'PRÓXIMOS DÍAS'};
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const cuando=d=>d===null?'sin fecha':d===0?'hoy':d===1?'mañana':`en ${d} días`;
+const sinMov=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IC={ev:'<path d="M3 5h10v8H3zM3 8h10M6 3v3M10 3v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>',
+          ta:'<rect x="3" y="3" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>'};
+const TAB=[
+ '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ '<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M8 7l8 1M7 8l4 8M17 10.5l-4 5.5"/>',
+ '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+ '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'];
+
+function armar(op){
+  const w=document.createElement('div');w.className='wrap';
+  w.innerHTML=`<h2>${op.titulo}</h2>
+  <div class="phone">
+    <div class="top">
+      <div class="hd"><div class="t">Espacio</div>
+        <div class="polvo" title="Polvo estelar"><svg viewBox="0 0 16 16"><path d="M8 1.5l1.6 4.4 4.4 1.6-4.4 1.6L8 13.5 6.4 9.1 2 7.5l4.4-1.6z" fill="currentColor"/></svg><span class="pn">42</span></div></div>
+      <div class="sel"></div>
+      <div class="fila"><span class="n"></span><span class="orig">${Object.values(ORG).map(o=>`<b title="${o.n}" style="border-color:${o.c};color:${o.c}">${o.l}</b>`).join('')}</span></div>
+    </div>
+    <div class="campo"></div>
+    <div class="fab"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div class="tabbar">${TAB.map((p,i)=>`<svg class="${i===2?'on':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`).join('')}</div>
+  </div>
+  <p class="cap">${op.cap}</p>`;
+  document.getElementById('phones').appendChild(w);
+
+  const campo=w.querySelector('.campo'),nCosas=w.querySelector('.fila .n'),sel=w.querySelector('.sel'),pn=w.querySelector('.pn'),polvoEl=w.querySelector('.polvo');
+  let vent='semana',polvo=42,comidos=new Set(),marcada=-1,anim=null;
+
+  Object.keys(VENT).forEach(k=>{const b=document.createElement('button');b.className='chip'+(k===vent?' on':'');b.textContent=VENT[k][0];
+    b.onclick=()=>{if(k===vent)return;vent=k;marcada=-1;[...sel.children].forEach(c=>c.classList.toggle('on',c===b));dibujar()};sel.appendChild(b)});
+
+  function dibujar(){
+    campo.innerHTML='';
+    const H=campo.clientHeight||430, L=Math.min(336,H-8), c=L/2;
+    const R={centro:.07*L,hoy:.14*L,manana:.24*L,vd:.30*L,vh:.40*L,sf:.47*L};
+    const svg=el('svg',{class:'c',width:L,height:L,viewBox:`0 0 ${L} ${L}`},campo);
+    svg.style.top=Math.max(0,(H-L)/2-36)+'px';svg.style.left=(campo.clientWidth-L)/2+'px';
+    const top=parseFloat(svg.style.top),left=parseFloat(svg.style.left);
+
+    // anillos morados (antes blancos)
+    [R.hoy,R.manana,R.vd,R.vh].forEach(r=>el('circle',{cx:c,cy:c,r,fill:'none',stroke:'var(--mapEdge)','stroke-width':1.5},svg));
+    el('circle',{cx:c,cy:c,r:R.sf,fill:'none',stroke:'var(--mapEdge)','stroke-width':1.5,'stroke-dasharray':'3 4'},svg);
+    const lab=(t,r)=>{const a=315*Math.PI/180,x=c+r*Math.sin(a),y=c-r*Math.cos(a);
+      const e=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle','font-size':10.5,'font-weight':700,'letter-spacing':.4,fill:'#6F6683','font-family':'Plus Jakarta Sans,system-ui,sans-serif',stroke:'#FAF8FF','stroke-width':4,'paint-order':'stroke'},svg);e.textContent=t};
+    lab('MAÑANA',R.manana);lab(BANDA[vent],(R.vd+R.vh)/2);lab('SIN FECHA',R.sf);
+
+    // puntos: posición por anillo (como acomodoTiempo, sin cuñas)
+    const [,ult]=VENT[vent];const vis=[];
+    COSAS.forEach((q,k)=>{const d=q[2];if(comidos.has(k))return;
+      let ring,r;
+      if(d===null){ring='sf';r=R.sf}
+      else if(d>(vent==='todo'?30:ult)){return}
+      else if(d===0){ring='hoy';r=R.hoy}
+      else if(vent==='hoy'){return}
+      else if(d===1){ring='manana';r=R.manana}
+      else{ring='vent';const u=Math.max(3,ult);r=R.vd+((Math.min(d,u)-2)/(u-2))*(R.vh-R.vd)}
+      vis.push({k,q,ring,r});});
+    const porAnillo={};vis.forEach(v=>(porAnillo[v.ring]=porAnillo[v.ring]||[]).push(v));
+    const off={hoy:20,manana:75,vent:130,sf:10};
+    Object.entries(porAnillo).forEach(([ring,arr])=>arr.forEach((v,i)=>{
+      const a=(off[ring]+(360*(i+.5)/arr.length)+(v.k*29%17))*Math.PI/180;
+      v.x=c+v.r*Math.sin(a);v.y=c-v.r*Math.cos(a)}));
+    nCosas.textContent=`${vis.length} ${vis.length===1?'cosa':'cosas'}`;
+
+    // conexiones: cada punto con sus 2 vecinos más cercanos (una sola vez)
+    const hechos=new Set();
+    vis.forEach((v,i)=>{vis.map((u,j)=>[j,Math.hypot(u.x-v.x,u.y-v.y)]).filter(([j])=>j!==i).sort((p,q)=>p[1]-q[1]).slice(0,2).forEach(([j])=>{
+      const key=i<j?i+'-'+j:j+'-'+i;if(hechos.has(key))return;hechos.add(key);
+      el('line',{x1:v.x,y1:v.y,x2:vis[j].x,y2:vis[j].y,stroke:'var(--cable)','stroke-width':1,opacity:.75},svg)})});
+
+    // centro
+    centro(svg,c,R,op);
+
+    // puntos tocables
+    vis.forEach(v=>{const [org,tit,d,prio,tipo]=v.q,o=ORG[org];
+      const b=document.createElement('button');b.className='pt'+(d===0?' hoy':'')+(marcada===v.k?' sel':'');
+      b.style.left=(left+v.x-22)+'px';b.style.top=(top+v.y-22)+'px';b.setAttribute('aria-label',`${tit}, ${cuando(d)}, ${o.n}`);
+      b.innerHTML=`<i style="border-color:${o.c};color:${d===0?'#fff':o.c}"><svg viewBox="0 0 16 16">${IC[tipo]}</svg></i>${prio==='urgente'?'<u></u>':''}`;
+      b.onclick=()=>{marcada=marcada===v.k?-1:v.k;dibujar()};
+      campo.appendChild(b);v.el=b;
+      if(marcada===v.k){const e=document.createElement('div');e.className='eti';
+        e.style.left=Math.min(Math.max(8,left+v.x-75),campo.clientWidth-158)+'px';e.style.top=(top+v.y+16)+'px';
+        e.innerHTML=`<b>${tit}</b><span>${o.n} · ${cuando(d)}</span>`;campo.appendChild(e)}
+    });
+
+    // tocar el centro = simula que llega el día y el agujero se come lo de hoy
+    const zona=document.createElement('button');zona.className='pt';zona.setAttribute('aria-label','Simular que pasa el día');
+    zona.style.cssText=`left:${left+c-30}px;top:${top+c-30}px;width:60px;height:60px;border-radius:50%;z-index:4`;
+    zona.onclick=()=>comer(vis.filter(v=>v.q[2]===0),svg,c);campo.appendChild(zona);
+  }
+
+  function comer(hoy,svg,c){
+    if(!hoy.length)return;const dur=sinMov?1:1100,t0=performance.now();
+    const fin=()=>{hoy.forEach(v=>comidos.add(v.k));polvo+=hoy.length*3;pn.textContent=polvo;polvoEl.classList.add('sube');setTimeout(()=>polvoEl.classList.remove('sube'),500);marcada=-1;dibujar()};
+    (function paso(t){const p=Math.min(1,(t-t0)/dur),e=p*p;
+      hoy.forEach(v=>{const dx=(c-v.x)*e,dy=(c-v.y)*e;v.el.style.transform=`translate(${dx}px,${dy}px) scale(${1-.85*e})`;v.el.style.opacity=1-.9*p});
+      p<1?requestAnimationFrame(paso):fin()})(t0);
+  }
+  setTimeout(dibujar,0);
+}
+
+// Centro A: agujero negro · Centro B: esfera de puntos
+function centro(svg,c,R,op){
+  const defs=el('defs',{},svg),g=el('radialGradient',{id:'gl'+op.id},defs);
+  el('stop',{offset:'0%','stop-color':'#7546EC','stop-opacity':.28},g);el('stop',{offset:'100%','stop-color':'#7546EC','stop-opacity':0},g);
+  el('circle',{cx:c,cy:c,r:R.hoy*1.05,fill:`url(#gl${op.id})`},svg);
+  if(op.centro==='agujero'){
+    el('circle',{cx:c,cy:c,r:R.centro+3.5,fill:'none',stroke:'#B9A6F4','stroke-width':2.2},svg);
+    el('circle',{cx:c,cy:c,r:R.centro,fill:'#241D38'},svg);
+    el('circle',{cx:c,cy:c,r:R.centro,fill:'none',stroke:'#7546EC','stroke-width':1,opacity:.9},svg);
+  } else {
+    const N=240,Rs=R.centro*1.15,pts=[];const ga=Math.PI*(3-Math.sqrt(5));
+    for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=ga*i;pts.push([Math.cos(th)*r,y,Math.sin(th)*r])}
+    const gr=el('g',{},svg),cs=pts.map(()=>el('circle',{},gr));
+    const pinta=ang=>{const ca=Math.cos(ang),sa=Math.sin(ang);
+      pts.forEach((p,i)=>{const x=p[0]*ca+p[2]*sa,z=-p[0]*sa+p[2]*ca,y=p[1],f=(z+1)/2;
+        cs[i].setAttribute('cx',c+x*Rs);cs[i].setAttribute('cy',c+y*Rs);cs[i].setAttribute('r',.5+f*1.3);
+        cs[i].setAttribute('fill',f>.5?'#7546EC':'#B9A6F4');cs[i].setAttribute('opacity',.35+f*.65)})};
+    pinta(.6);if(!sinMov){let a=.6;(function t(){a+=.006;if(!svg.isConnected)return;pinta(a);requestAnimationFrame(t)})()}
+  }
+}
+
+[
+ {id:'A',titulo:'A · Agujero negro',centro:'agujero',cap:'El centro es un agujero negro chico con un anillo lavanda. Es lo que sale en tu segunda foto.'},
+ {id:'B',titulo:'B · Esfera de puntos',centro:'esfera',cap:'El centro es una esfera de puntos violeta que gira muy lento, como la de tu primera foto.'},
+].forEach(armar);
+</script>
+</body>
+</html>

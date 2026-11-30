@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I4 · Espacio como galaxia · tres opciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Tokens reales de SISTEMA_DE_DISENO/DISENO.md. Lo marcado «nuevo» no existe aún en theme.ts. */
+  :root{
+    --primary:#7546EC; --primarySoft:#EFE7FF; --background:#FAF8FF; --surface:#FFFFFF;
+    --ink:#241D38; --inkSecondary:#6F6683; --line:#EEE9F6; --lineStrong:#948BA6;
+    --mapDot:#DBCEF6; --mapEdge:#CFBAF6; --cable:#B9A6F4;
+    --verde:#2E9E6B; --naranjo:#D9693C;          /* de COLORES_MESA, reusados como color de origen */
+    --noche:#1B1530; --nocheLinea:#3A2F5E;       /* nuevo: solo en la tarjeta de noche (opción 2) */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#ECEAF2;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);padding:28px 16px 60px}
+  h1{font-size:26px;letter-spacing:-.6px;margin:0 0 6px;text-align:center}
+  .sub{max-width:640px;margin:0 auto 26px;text-align:center;color:var(--inkSecondary);font-size:14px;line-height:1.5}
+  .phones{display:flex;gap:34px;justify-content:center;flex-wrap:wrap}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px}
+  .wrap h2{margin:0;font-size:17px;letter-spacing:-.2px}
+  .cap{margin:0;font-size:13px;color:var(--inkSecondary);text-align:center;line-height:1.5}
+  .phone{width:330px;background:var(--background);border:1px solid #E4DDF0;border-radius:38px;padding:16px 12px 10px;box-shadow:0 12px 40px rgba(60,30,120,.12)}
+  .head{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 8px 8px}
+  .head .d{font-size:12px;color:var(--inkSecondary);font-weight:600}
+  .head .t{font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:32px}
+  .polvo{display:flex;align-items:center;gap:6px;background:var(--primarySoft);color:var(--primary);font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px;margin-top:4px}
+  .polvo svg{width:13px;height:13px}
+  .sel{display:flex;gap:6px;padding:0 8px 4px}
+  .pill{font:600 12px "Plus Jakarta Sans",sans-serif;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--inkSecondary);cursor:pointer;min-height:30px}
+  .pill.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .lienzo{margin:2px 0 0;border-radius:26px;position:relative}
+  .lienzo.noche{background:var(--noche);box-shadow:0 12px 32px rgba(40,20,90,.18);margin:4px 4px 0}
+  svg.g{display:block;width:100%;height:auto}
+  .spin{transform-origin:150px 150px;animation:spin 240s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+  .leyenda{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:11px;font-weight:600;color:var(--inkSecondary);padding:6px 8px 2px}
+  .leyenda i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+  .info{margin:8px 8px 4px;min-height:58px;background:var(--surface);border-radius:20px;box-shadow:0 6px 20px rgba(90,51,164,.08);padding:11px 14px;font-size:13px;line-height:1.4}
+  .info b{display:block;font-size:14px}
+  .info span{color:var(--inkSecondary)}
+  .acc{display:flex;justify-content:center;padding:4px 8px 6px}
+  .btn{font:700 13px "Plus Jakarta Sans",sans-serif;background:var(--primarySoft);color:var(--primary);border:0;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+  .tabbar{display:flex;justify-content:space-around;padding:10px 6px 4px;border-top:1px solid var(--line);margin-top:4px}
+  .tab{width:22px;height:22px;border-radius:7px;border:1.8px solid var(--lineStrong)}
+  .tab.on{border-color:var(--primary);background:var(--primarySoft);width:27px;height:27px}
+  .nota{max-width:760px;margin:34px auto 0;background:var(--surface);border-radius:26px;padding:22px 26px;box-shadow:0 6px 20px rgba(90,51,164,.08);font-size:14px;line-height:1.55}
+  .nota h2{margin:0 0 8px;font-size:15px}
+  .nota ul{margin:6px 0 14px;padding-left:20px}
+  .nota li{margin:3px 0}
+</style>
+</head>
+<body>
+<h1>Espacio como galaxia · tres opciones</h1>
+<p class="sub">Maqueta con el sistema de diseño real (violeta sobre lavanda, Plus Jakarta Sans, tarjetas redondeadas). Todo es tocable: el selector de tiempo, cada punto y el botón de abajo. Es solo una vista; no agrega funciones nuevas a Nekal.</p>
+
+<div class="phones" id="phones"></div>
+
+<div class="nota">
+  <h2>Cómo se lee (igual en las tres)</h2>
+  <ul>
+    <li><b>Centro = hoy.</b> El agujero negro es el momento actual; mientras más lejos, más adelante en el tiempo.</li>
+    <li><b>Cada rama es un origen:</b> Google, Outlook, Nekal. Lo que se conecte después suma otra rama; lo que aún no está conectado es el círculo punteado de afuera.</li>
+    <li><b>Tamaño del punto = prioridad.</b> Los urgentes son más grandes y llevan un aro. Ya no hay «completado».</li>
+    <li><b>Polvo estelar:</b> cuando llega el día de algo, el agujero se lo come y sumas polvo. El botón de cada maqueta lo simula.</li>
+  </ul>
+  <h2>Lo que dejé fuera a propósito</h2>
+  <ul>
+    <li>Mesas, grupos, rutinas y atrasadas (siguen apagadas con flags).</li>
+    <li>Zoom, arrastrar, 3D, filtros extra. Solo: elegir ventana de tiempo y tocar un punto.</li>
+    <li>Los logros nuevos no están en esta maqueta: van después, cuando elijas la galaxia.</li>
+  </ul>
+  <h2>Colores de origen (propuesta)</h2>
+  <p style="margin:0;color:var(--inkSecondary)">Reusé los de mesa que ya existen: Nekal violeta <code>#7546EC</code>, Google verde <code>#2E9E6B</code>, Outlook naranjo <code>#D9693C</code>. Siempre van con nombre en la leyenda, no solo color. La tarjeta de noche (opción 2) usa <code>#1B1530</code>, un color nuevo que habría que agregar a <code>theme.ts</code>.</p>
+</div>
+
+<script>
+const ORG = {
+  google:{n:'Google', c:'#2E9E6B', a:-90},
+  outlook:{n:'Outlook', c:'#D9693C', a:30},
+  nekal:{n:'Nekal', c:'#7546EC', a:150},
+};
+const COSAS = [
+  ['google','Clase de Cálculo',0,'media'],['google','Entrega de informe',1,'urgente'],['google','Reunión de grupo',2,'media'],
+  ['google','Control de Física',4,'urgente'],['google','Charla invitada',6,'baja'],['google','Examen de Álgebra',11,'urgente'],['google','Feriado',13,'baja'],
+  ['outlook','Reunión con tutor',0,'media'],['outlook','Pago de matrícula',2,'urgente'],['outlook','Correo de coordinación',3,'baja'],
+  ['outlook','Práctica en laboratorio',5,'media'],['outlook','Seminario',9,'media'],['outlook','Informe final',15,'urgente'],
+  ['nekal','Estudiar Física',0,'urgente'],['nekal','Leer capítulo 4',1,'media'],['nekal','Gimnasio',2,'baja'],['nekal','Idea de tesis',3,'baja'],
+  ['nekal','Plan de la semana',6,'media'],['nekal','Preparar exposición',8,'urgente'],['nekal','Ordenar apuntes',12,'baja'],
+];
+const VENT = {hoy:2, sem:7, dos:14, todo:30};
+const NOMVENT = {hoy:'Hoy', sem:'Semana', dos:'2 sem.', todo:'Todo'};
+const TAM = {baja:2.8, media:3.8, urgente:5.2};
+const NS = 'http://www.w3.org/2000/svg';
+const rad = d => d*Math.PI/180;
+const el = (n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const cuando = d => d===0?'hoy':d===1?'mañana':`en ${d} días`;
+const sinMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Modos: 1 espiral clara · 2 espiral en tarjeta de noche · 3 anillos con ramas
+const OPCIONES = [
+  {id:1, titulo:'1 · Galaxia clara', modo:'espiral', noche:false,
+   cap:'Espiral suave directo sobre el fondo lavanda. Es la más calmada y la que más se parece al resto de la app.'},
+  {id:2, titulo:'2 · Tarjeta de noche', modo:'espiral', noche:true,
+   cap:'La misma galaxia dentro de una tarjeta oscura. Se acerca más a tus fotos, pero mete un color oscuro nuevo.'},
+  {id:3, titulo:'3 · Anillos con ramas', modo:'anillos', noche:false,
+   cap:'Como el círculo de hoy (anillos de tiempo), pero los sectores pasan de mesas a orígenes. El cambio más chico y más fácil de leer.'},
+];
+
+function armar(op){
+  const w = document.createElement('div'); w.className='wrap';
+  w.innerHTML = `<h2>${op.titulo}</h2>
+  <div class="phone">
+    <div class="head"><div><div class="d">domingo 29 de noviembre</div><div class="t">Espacio</div></div>
+      <div class="polvo" title="Polvo estelar"><svg viewBox="0 0 16 16"><path d="M8 1.5l1.6 4.4 4.4 1.6-4.4 1.6L8 13.5 6.4 9.1 2 7.5l4.4-1.6z" fill="currentColor"/></svg><span class="n">42</span></div></div>
+    <div class="sel"></div>
+    <div class="lienzo ${op.noche?'noche':''}"><svg class="g" viewBox="0 0 300 300" role="img" aria-label="Galaxia de tus cosas por origen y tiempo"></svg></div>
+    <div class="leyenda">${Object.values(ORG).map(o=>`<span><i style="background:${o.c}"></i>${o.n}</span>`).join('')}<span><i style="background:transparent;border:1.5px dashed var(--lineStrong)"></i>Por conectar</span></div>
+    <div class="info"><span>Toca un punto para ver qué es.</span></div>
+    <div class="acc"><button class="btn">Que el agujero se coma lo de hoy</button></div>
+    <div class="tabbar"><span class="tab"></span><span class="tab"></span><span class="tab on"></span><span class="tab"></span><span class="tab"></span></div>
+  </div>
+  <p class="cap">${op.cap}</p>`;
+  document.getElementById('phones').appendChild(w);
+
+  const svg = w.querySelector('svg.g'), info = w.querySelector('.info'), nPolvo = w.querySelector('.polvo .n');
+  const sel = w.querySelector('.sel'), btn = w.querySelector('.btn');
+  const noche = op.noche;
+  const tinta = noche ? '#F1ECFF' : '#241D38';
+  const tenue = noche ? 'var(--nocheLinea)' : 'var(--mapEdge)';
+  let vent = 'sem', polvo = 42, comidos = new Set();
+
+  Object.keys(VENT).forEach(k=>{
+    const b = document.createElement('button'); b.className='pill'+(k===vent?' on':''); b.textContent=NOMVENT[k];
+    b.onclick=()=>{vent=k;[...sel.children].forEach(c=>c.classList.toggle('on',c===b));dibujar()}; sel.appendChild(b);
+  });
+
+  function dibujar(){
+    svg.innerHTML='';
+    const defs = el('defs',{},svg);
+    const rg = el('radialGradient',{id:`h${op.id}`},defs);
+    el('stop',{offset:'55%','stop-color':noche?'#000':'#241D38'},rg);
+    el('stop',{offset:'100%','stop-color':noche?'#000':'#241D38','stop-opacity':0},rg);
+    const gl = el('radialGradient',{id:`gl${op.id}`},defs);
+    el('stop',{offset:'0%','stop-color':'#B9A6F4','stop-opacity':noche?.55:.35},gl);
+    el('stop',{offset:'100%','stop-color':'#B9A6F4','stop-opacity':0},gl);
+
+    // polvo de fondo (decorativo, sin significado)
+    let s = 7; const rnd = ()=> (s=(s*9301+49297)%233280)/233280;
+    for(let i=0;i<(op.modo==='espiral'?70:40);i++){
+      const a=rnd()*6.283, r=20+rnd()*125;
+      el('circle',{cx:150+r*Math.cos(a),cy:150+r*Math.sin(a),r:.7+rnd()*.7,fill:noche?'#8D7BD0':'var(--mapDot)',opacity:noche?.55:.9},svg);
+    }
+    // círculo de lo por conectar
+    el('circle',{cx:150,cy:150,r:141,fill:'none',stroke:noche?'#6E5FA3':'var(--lineStrong)','stroke-width':1.2,'stroke-dasharray':'3 5',opacity:.7},svg);
+
+    const g = el('g',{class:'spin'},svg);
+    const V = VENT[vent], R0=26, R1=128;
+    if(op.modo==='anillos'){
+      [0.0,0.5,1].forEach((t,i)=> el('circle',{cx:150,cy:150,r:R0+t*(R1-R0),fill:'none',stroke:tenue,'stroke-width':1,opacity:.8,'stroke-dasharray':i?'':'none'},g));
+      Object.values(ORG).forEach(o=>{
+        const a=rad(o.a-60); el('line',{x1:150+R0*Math.cos(a),y1:150+R0*Math.sin(a),x2:150+(R1+8)*Math.cos(a),y2:150+(R1+8)*Math.sin(a),stroke:tenue,'stroke-width':1,opacity:.8},g);
+      });
+    } else {
+      Object.values(ORG).forEach(o=>{
+        let d='';
+        for(let t=0;t<=1.001;t+=.05){const a=rad(o.a+t*110),r=R0-6+t*(R1-R0+10);d+=(d?'L':'M')+(150+r*Math.cos(a)).toFixed(1)+' '+(150+r*Math.sin(a)).toFixed(1)}
+        el('path',{d,fill:'none',stroke:tenue,'stroke-width':1.2,opacity:.85},g);
+      });
+    }
+    // brillo y agujero
+    el('circle',{cx:150,cy:150,r:48,fill:`url(#gl${op.id})`},svg);
+    el('circle',{cx:150,cy:150,r:19,fill:'none',stroke:'#B9A6F4','stroke-width':2.2,opacity:.9},svg);
+    el('circle',{cx:150,cy:150,r:17,fill:`url(#h${op.id})`},svg);
+
+    // cosas
+    const idx = {google:0,outlook:0,nekal:0};
+    COSAS.forEach((c,k)=>{
+      const [org,tit,dias,prio] = c; const o = ORG[org]; const n = idx[org]++;
+      if(dias>=V || comidos.has(k)) return;
+      const t = Math.min(1,dias/Math.max(1,V-1));
+      const r = R0 + (dias===0?0:t)*(R1-R0) + (dias===0?2:0);
+      const a = op.modo==='espiral'
+        ? rad(o.a + t*110 + ((n*47)%26-13))
+        : rad(o.a - 60 + 12 + ((n*53)%96));
+      const x=150+r*Math.cos(a), y=150+r*Math.sin(a);
+      const grp = el('g',{style:'cursor:pointer','data-k':k},g);
+      el('circle',{cx:x,cy:y,r:14,fill:'transparent'},grp); // zona táctil
+      if(prio==='urgente') el('circle',{cx:x,cy:y,r:TAM[prio]+3.2,fill:'none',stroke:o.c,'stroke-width':1.2,opacity:.55},grp);
+      el('circle',{cx:x,cy:y,r:TAM[prio],fill:o.c},grp);
+      grp.onclick=()=>{info.innerHTML=`<b>${tit}</b><span>${o.n} · ${cuando(dias)} · prioridad ${prio}</span>`};
+      grp._xy=[x,y];
+    });
+    // nombres de rama
+    Object.values(ORG).forEach(o=>{
+      const a=rad(op.modo==='espiral'?o.a+110:o.a), r=R1+14;
+      const x=150+r*Math.cos(a), y=150+r*Math.sin(a);
+      const tx=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle','font-size':10.5,'font-weight':700,fill:noche?'#CDBFF5':o.c,'font-family':'Plus Jakarta Sans'},svg);
+      tx.textContent=o.n;
+    });
+    const mas = el('text',{x:150,y:294,'text-anchor':'middle','font-size':9.5,'font-weight':600,fill:noche?'#8D7BD0':'var(--inkSecondary)','font-family':'Plus Jakarta Sans'},svg);
+    mas.textContent='+ conectar más';
+  }
+
+  btn.onclick=()=>{
+    const hoy=[...svg.querySelectorAll('g[data-k]')].filter(g=>COSAS[g.dataset.k][2]===0);
+    if(!hoy.length){info.innerHTML='<b>Nada por comer</b><span>Lo de hoy ya se lo comió el agujero.</span>';return}
+    const fin=()=>{hoy.forEach(g=>comidos.add(+g.dataset.k));polvo+=hoy.length*3;nPolvo.textContent=polvo;
+      info.innerHTML=`<b>+${hoy.length*3} de polvo estelar</b><span>El agujero se comió ${hoy.length} cosas de hoy.</span>`;dibujar()};
+    if(sinMov){fin();return}
+    const t0=performance.now();
+    (function paso(t){const p=Math.min(1,(t-t0)/1100);
+      hoy.forEach(g=>{const [x,y]=g._xy;const e=p*p;g.setAttribute('transform',`translate(${(150-x)*e} ${(150-y)*e}) scale(${1-.9*e})`);g.style.transformOrigin=`${x}px ${y}px`;g.style.opacity=1-p*.9});
+      p<1?requestAnimationFrame(paso):fin()})(t0);
+  };
+  dibujar();
+}
+OPCIONES.forEach(armar);
+</script>
+</body>
+</html>
