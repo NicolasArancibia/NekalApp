@@ -49,3 +49,17 @@
 - `npm test`: 436 pasan, 0 fallan. `npm run typecheck` limpio. `npm --prefix front run build:web` OK.
 - En el navegador (375×812): círculo con las dos opciones de centro, leyenda, rótulos, letras de origen, partículas, cohete (con `nekalHuevo()`), intro de cuatro pasos con atenuado, y que no vuelve a salir tras «Entendido». Se vio y se corrigió: el botón «+» tapaba el «Siguiente» de la intro.
 - Sin probar en el iPhone.
+
+## Ajustes del 30/11 (rama `claude/espacio-ajustes`, maqueta 11)
+
+Hecho: selector con zoom y escala progresiva, cinturón de «sin fecha», transiciones, centro animado, burbujas «+N» sobre su anillo, arrastrar-fecha apagado con flag, logos en vez de letras, la guía del Espacio dentro del tutorial, círculo visible con el Espacio vacío, barra de pestañas sin cortar el nombre y cohete sin fondo. Detalle en `SISTEMA_DE_DISENO/REGISTRO_DE_CAMBIOS.md`.
+
+Verificado: `npm test` (460), `npm run typecheck` y `npm --prefix front run build:web`; en el navegador (localhost, invitado): Hoy, Semana, Todo, el cinturón, los logos y el paso del tutorial a la guía. Sin probar en el iPhone.
+
+Pendiente o por decidir:
+- **Marca de los logos:** revisar las guías de Google y Microsoft antes de publicar.
+- **Textos del tutorial sobre puntos y «hecho»** (pasos Resumen y Perfil): siguen con el puntaje viejo; van con el polvo estelar y los logros rehechos, fuera de esta etapa.
+- **Polvo estelar** y que el centro se coma lo que llega a su día: sigue pendiente (ver arriba).
+- **Revisar en el iPhone:** cinturón girando, transiciones y la barra de abajo.
+- **Mezcla a `main`:** la rama parte de `espacio-galaxia-app`; mezclarla ahí o a `main` lo decide el chat principal.
+- **Mega maqueta:** no se tocó; se actualiza al cierre.
