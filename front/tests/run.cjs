@@ -24,6 +24,7 @@ const build = spawnSync(
     "src/utils/rutinas.ts",
     "src/utils/acomodo/tiempo.ts",
     "src/utils/acomodo/particulas.ts",
+    "src/utils/acomodo/centro.ts",
     "src/utils/introEspacio.ts",
     "src/utils/acomodo/plano.ts",
     "src/utils/acomodo/mesas.ts",
@@ -97,7 +98,10 @@ if (theme.status !== 0) process.exit(theme.status || 1);
     f,
     fs
       .readFileSync(f, "utf8")
-      .replace("exports.ATRASADAS_ACTIVAS = false", "exports.ATRASADAS_ACTIVAS = true"),
+      .replace(
+        "exports.ATRASADAS_ACTIVAS = false",
+        "exports.ATRASADAS_ACTIVAS = true",
+      ),
   );
 }
 require("./rules.cjs");
@@ -109,6 +113,7 @@ require("./syncBanner.cjs");
 require("./conflictoLegible.cjs");
 require("./acomodo.cjs");
 require("./particulas.cjs");
+require("./centro.cjs");
 require("./introEspacio.cjs");
 require("./estructura.cjs");
 require("./espacio.cjs");
