@@ -1,35 +1,30 @@
 # I4 · Resumen de progreso (Espacio como círculo con centro)
 
-Estado al 30/11/2026. Solo maquetas: la app no cambió.
+Estado al 30/11/2026. Solo maquetas: la app no cambió. Para implementar, ver [HANDOFF_PARA_CHAT_PRINCIPAL.md](HANDOFF_PARA_CHAT_PRINCIPAL.md).
 
 ## Decidido
 
-- Maqueta **07** aprobada por el autor: rótulos de anillos arriba, en columna, con pasillo libre (ningún punto cae sobre un rótulo).
-- Líneas entre puntos: fuera por defecto.
-- Origen con letra en círculo (G Google, O Outlook, N Nekal), no solo color.
-- Intro de pasos la primera vez en el Espacio.
-- Polvo estelar: se gana cuando el centro se come lo que llega a su día, con «ting» por cosa.
-- Texto del paso «El centro es hoy»: «Mientras más cerca del centro, más pronto lo tienes que hacer». (La cercanía es por fecha, no por importancia.)
-- Partículas que entran al centro de vez en cuando (decorativo).
-- Easter egg: Neka en cohete que se tira al centro, muy rara vez.
+- Maqueta **07** aprobada por el autor: rótulos de anillos arriba, en columna, con pasillo libre.
+- Se parte del círculo actual; anillos y líneas en morado; sin líneas entre puntos.
+- **Centro: se conservan los dos** (agujero negro y esfera). Se elige en el tutorial y se cambia en Ajustes.
+- **Origen con logo** (G de Google, Outlook, Nekal) en vez de letras y de los colores verde/naranjo de mesa.
+- Intro de 5 pasos la primera vez; el tutorial general se redacta para que el usuario entienda a la primera (ver traspaso).
+- Polvo estelar al comerse lo que llega a su día, con «ting» por cosa.
+- Partículas que entran al centro (decorativo) y easter egg de Neka en cohete.
+- La cercanía al centro es por fecha, no por importancia.
 
 ## Hecho
 
-- Maquetas 01 a 09 guardadas en `DOCUMENTOS/V2/I4_MAQUETA/`. Ninguna se borró.
-- Crítica de diseño y revisión de accesibilidad aplicadas (maqueta 04).
-- Revisión de textos (maqueta 05) y rótulos (maqueta 07).
-- Medición de choques entre puntos y rótulos: 24 combinaciones, 0 choques en la versión final.
-- Imagen de Neka en cohete guardada en `front/assets/Img/Neka_Cohete.webp`, en `img/` de la maqueta y en `SISTEMA_DE_DISENO/assets/neka-poses/` (esta última está en tu checkout principal, fuera de la rama).
-- Commits en `claude/espacio-galaxia-d8c3e5`: `a2fd673` (maquetas 01 a 07, README, config de impeccable), `531dbd1` (08), `b8f07cc` (09), `8755c62` (imagen).
+- Maquetas 01 a 09 guardadas en esta carpeta. Ninguna se borró. La 09 es la que lleva la imagen real de Neka en cohete.
+- Crítica de diseño, revisión de accesibilidad y revisión de textos aplicadas.
+- Medición de choques entre puntos y rótulos: 24 combinaciones, 0 choques.
+- Imagen de Neka en cohete en `front/assets/Img/Neka_Cohete.webp`, en `img/` de esta carpeta y en `SISTEMA_DE_DISENO/assets/neka-poses/` (esta última, en el checkout principal, sin commit).
+- Commits en `claude/espacio-galaxia-d8c3e5`.
 
-## Pendiente
+## Se deja para después (decisión del autor)
 
-- **Rama:** está en un commit viejo (`ead8a66`) sin historia común con `main`. Mi `git reset --hard` fue bloqueado. Hay que decidir: mover la rama a `main` o crear una nueva desde `main`.
-- **Elegir el centro (agujero o esfera):** el autor quiere conservar ambos. Falta decidir si la elección queda en Ajustes.
-- **Colores de origen con contraste:** verde `#1F7A52` y naranjo `#B4531F`, para agregar a `theme.ts`.
-- **Tutorial:** el paso de Espacio sigue con texto genérico. Propuesta: «Tu Espacio» / «Tu tiempo en un círculo: el centro es hoy y, mientras más lejos, más adelante.»
-- **Letras G, O, N:** provisorias; podrían ser los logos de cada cuenta.
-- **Maqueta 09 sin verificar en el navegador:** la pestaña se niega a abrirla. Hay que abrirla a mano para ver el cohete.
-- **Mega maqueta y `SISTEMA_DE_DISENO/`:** sin tocar.
-- **Pruebas con personas** que no conocen la app: pendientes antes de implementar.
+- **Rama y traer todo a `main`:** el chat principal lo hace cuando el autor lo pida. La rama no comparte historia con `main`: traer solo las rutas, sin `git merge` (ver traspaso).
+- **Mega maqueta y `SISTEMA_DE_DISENO/`:** no se tocan por ahora; se actualizan al cierre.
+- **Pruebas con personas chilenas:** las hace el autor cuando todo esté listo.
 - **Logros rehechos y textos de puntos:** fuera de esta etapa.
+- **Revisar la 09 a mano** en el navegador (con la carpeta `img/` al lado).
