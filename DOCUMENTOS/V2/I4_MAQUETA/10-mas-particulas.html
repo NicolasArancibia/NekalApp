@@ -83,14 +83,14 @@
 </head>
 <body>
 <h1>Más partículas</h1>
-<p class="sub">Igual que la 09, pero entran más partículas: unas cada 1 a 3 segundos y hasta 6 a la vez. El easter egg de Neka no cambia.</p>
+<p class="sub">Igual que la 09, pero entran más partículas: unas cada 0,8 a 2,4 segundos y hasta 9 a la vez. El easter egg de Neka no cambia.</p>
 <div class="ctl" id="ctl"></div>
 <div class="phones" id="phones"></div>
 
 <div class="nota">
   <h2>Qué se agregó a la 07</h2>
   <ul>
-    <li><b>Partículas que entran.</b> Cada 1 a 3 segundos aparece un puntito fuera del mapa, cruza los anillos curvándose y cae al centro. Hasta 6 a la vez. Son decorativas: no cambian ningún número.</li>
+    <li><b>Partículas que entran.</b> Cada 0,8 a 2,4 segundos aparece un puntito fuera del mapa, cruza los anillos curvándose y cae al centro. Hasta 9 a la vez. Son decorativas: no cambian ningún número.</li>
     <li><b>Easter egg.</b> Muy rara vez (cada 50 a 100 segundos, una sola vez a la vez) en vez de una partícula entra Neka en un cohete, con estela, y se lo traga el centro dando vueltas. Con el botón «Probar el easter egg» lo ves de inmediato.</li>
     <li><b>Cuidado con el movimiento.</b> No aparece nada mientras se muestra la intro, y con «Reducir movimiento» no hay partículas ni easter egg.</li>
   </ul>
@@ -174,7 +174,7 @@ function armar(op){
     if(sinMov||!me.geom)return;
     const now=performance.now(),g=me.geom;
     if(paso<0){
-      if(now>=prox&&ast.filter(a=>!a.huevo).length<6){lanzar(false);prox=now+1100+Math.random()*2200}
+      if(now>=prox&&ast.filter(a=>!a.huevo).length<9){lanzar(false);prox=now+800+Math.random()*1600}
       if(now>=proxHuevo&&!ast.some(a=>a.huevo)){lanzar(true);proxHuevo=now+50000+Math.random()*50000}
     }
     for(let i=ast.length-1;i>=0;i--){
