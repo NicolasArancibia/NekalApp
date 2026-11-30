@@ -21,6 +21,7 @@ import {
 import { SeccionCuentas } from "../components/ui/conexiones";
 import HojaPlanes from "../components/ui/planes/HojaPlanes";
 import HojaTerminos from "../components/ui/legal/HojaTerminos";
+import { useEspacioPrefs } from "../components/ui/espacio/useEspacioPrefs";
 import { pedirTutorial } from "../components/ui/tutorial";
 
 type Where = "neka" | "jornada" | "backup" | "json" | "trash";
@@ -75,6 +76,7 @@ export default function Ajustes({
   const [cuentaError, setCuentaError] = useState("");
   const [planes, setPlanes] = useState(false);
   const [terminos, setTerminos] = useState(false);
+  const espacio = useEspacioPrefs();
   const [json, setJson] = useState(""),
     [showJson, setShowJson] = useState(false),
     [confirmRecovery, setConfirmRecovery] = useState(false);
@@ -519,6 +521,15 @@ export default function Ajustes({
         </Txt>
       </Section>
       <Section title="Sobre Nekal">
+        <Button
+          title={`Centro del Espacio: ${espacio.centro === "agujero" ? "agujero negro" : "esfera"}`}
+          variant="secondary"
+          onPress={() =>
+            espacio.setCentro(
+              espacio.centro === "agujero" ? "esfera" : "agujero",
+            )
+          }
+        />
         <Button
           title="Ver tutorial"
           variant="secondary"

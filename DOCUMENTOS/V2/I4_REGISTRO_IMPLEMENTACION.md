@@ -7,7 +7,8 @@
 - **Anillos morados** (`color.mapEdge`), sin cuñas por mesa. Los nombres de mesa del sector quedan ocultos con `MESAS_ACTIVAS` (flag, no se borró nada).
 - **Origen con letra**: G (Google), O (Outlook/Microsoft), N (Nekal). Hoy el punto sigue marcando lo urgente con el punto rojo y lo de hoy con fondo oscuro.
 - **Rótulos arriba, en columna**: SIN FECHA, la banda (SEMANA / 2 SEMANAS / MÁS ADELANTE) y MAÑANA. El acomodo deja un pasillo libre de 24° arriba (`utils/acomodo/tiempo.ts` → `acomodoTiempo(..., pasillo)`; sin pasillo se comporta igual que antes).
-- **Centro elegible**: agujero negro (por defecto, con su disco) o esfera de puntos. Botón en el encabezado del Espacio; se guarda en el dispositivo (`utils/prefsEspacio.ts`, `useEspacioPrefs`).
+- **Centro elegible**: agujero negro (por defecto, con su disco) o esfera de puntos. Se elige en **Ajustes** («Centro del Espacio») y se guarda en el dispositivo (`utils/prefsEspacio.ts`, `useEspacioPrefs`); el Espacio lo vuelve a leer al entrar. Cuando exista la intro, también se elegirá ahí.
+- **Segunda pasada (misma etapa)**, tras comparar con la maqueta: leyenda **Google · Outlook · Nekal** junto a «N cosas»; rótulo **HOY** y «ESTA SEMANA» / «EN 2 SEMANAS»; se quitó el «Hoy lun 30» del centro; el centro ahora tiene **brillo**, **disco con degradado**, segundo arco, reflejo y **polvo** alrededor (estático). Se quitó el botón de centro del encabezado, que no estaba en la maqueta.
 - Pruebas nuevas: pasillo libre, acomodo sin pasillo igual que antes, preferencias del centro (`tests/acomodo.cjs`). Dos pruebas viejas de `leerPrefs` (`tests/vistas.cjs`) cambiaron solo para incluir el campo `centro`.
 
 ## Decisiones que hay que confirmar
@@ -18,7 +19,7 @@
 
 ## Pendiente de esta etapa (no hecho)
 
-- **Polvo estelar**: el contador, la animación del «+3» y el punto que vuela al contador, y que el centro se coma lo que llega a su día. Depende del puntaje, que se rehace después (puntaje y logros fuera de esta etapa).
+- **El contador de polvo estelar** (la pastilla arriba a la derecha) y todo lo que sigue. **Polvo estelar**: el contador, la animación del «+3» y el punto que vuela al contador, y que el centro se coma lo que llega a su día. Depende del puntaje, que se rehace después (puntaje y logros fuera de esta etapa).
 - **Partículas** que entran al centro y el **easter egg** de Neka en cohete (la imagen ya está en `front/assets/Img/Neka_Cohete.webp`).
 - **Intro de cinco pasos** la primera vez que se entra al Espacio, con el centro elegible dentro de la intro, y el paso del tutorial general (`utils/tutorial.ts`, id `espacio`).
 - **Esfera girando** y el sonido del «ting» (si se decide).

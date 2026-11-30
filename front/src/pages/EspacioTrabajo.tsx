@@ -32,6 +32,12 @@ export default function EspacioTrabajo() {
   const { data } = useApp();
   const prefs = useEspacioPrefs();
   const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
+  // El centro se elige en Ajustes: al volver al Espacio se lee de nuevo.
+  const { recargar } = prefs;
+  useEffect(
+    () => navigation.addListener("focus", () => void recargar()),
+    [navigation, recargar],
+  );
   const [seleccion, setSeleccion] = useState<string[]>([]);
   const [abierta, setAbierta] = useState<Item | null>(null);
   const [marcada, setMarcada] = useState("");
@@ -84,24 +90,56 @@ export default function EspacioTrabajo() {
           <Txt variant="caption" tone="secondary">
             {cuenta} {cuenta === 1 ? "cosa" : "cosas"}
           </Txt>
-          <PressableScale
-            onPress={() =>
-              prefs.setCentro(prefs.centro === "agujero" ? "esfera" : "agujero")
-            }
-            accessibilityRole="button"
-            accessibilityLabel={`Centro: ${prefs.centro === "agujero" ? "agujero negro" : "esfera"}. Cambiar`}
+          <View
+            accessible
+            accessibilityLabel="Origen de cada cosa: G Google, O Outlook, N Nekal"
             style={{
-              minHeight: 32,
-              justifyContent: "center",
-              paddingHorizontal: space.md,
-              borderRadius: radius.pill,
-              backgroundColor: color.line,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: space.sm,
             }}
           >
-            <Txt variant="caption" weight={700} tone="secondary">
-              {prefs.centro === "agujero" ? "Agujero negro" : "Esfera"}
-            </Txt>
-          </PressableScale>
+            {(
+              [
+                ["G", "Google", color.origenGoogle],
+                ["O", "Outlook", color.origenOutlook],
+                ["N", "Nekal", color.primary],
+              ] as const
+            ).map(([letra, nombre, tono]) => (
+              <View
+                key={nombre}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: space.xs,
+                }}
+              >
+                <View
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: 8,
+                    borderWidth: 1.4,
+                    borderColor: tono,
+                    backgroundColor: color.surface,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Txt
+                    variant="caption"
+                    weight={800}
+                    style={{ color: tono, lineHeight: 12 }}
+                  >
+                    {letra}
+                  </Txt>
+                </View>
+                <Txt variant="caption" weight={700} tone="secondary">
+                  {nombre}
+                </Txt>
+              </View>
+            ))}
+          </View>
           {atrasadasN > 0 && (
             <PressableScale
               onPress={() => setVerAtrasadas(true)}

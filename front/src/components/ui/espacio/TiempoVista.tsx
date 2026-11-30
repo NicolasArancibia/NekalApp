@@ -9,7 +9,14 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient,
+  Path,
+  RadialGradient,
+  Stop,
+} from "react-native-svg";
 import { color, motion, radius, shadow, space } from "../../../styles/theme";
 import { useApp } from "../../../utils/AppContext";
 import {
@@ -39,9 +46,9 @@ import { MESAS_ACTIVAS, PLANO_ACTIVO } from "../../../utils/vistasActivas";
 
 const VENTANAS: Ventana[] = ["hoy", "semana", "2semanas", "todo"];
 const BANDA: Record<Ventana, string> = {
-  hoy: "SEMANA",
-  semana: "SEMANA",
-  "2semanas": "2 SEMANAS",
+  hoy: "ESTA SEMANA",
+  semana: "ESTA SEMANA",
+  "2semanas": "EN 2 SEMANAS",
   todo: "MÁS ADELANTE",
 };
 const HORA = 9;
@@ -58,13 +65,41 @@ const anguloDe = (dx: number, dy: number) =>
 
 // El centro de hoy (I4, maqueta 10): un agujero negro con su disco, o una esfera
 // de puntos. Solo cambia cómo se ve; la distancia al centro sigue siendo la fecha.
-function CentroTiempo({ c, r, tipo }: { c: number; r: number; tipo: Centro }) {
+function CentroTiempo({
+  c,
+  r,
+  rHoy,
+  tipo,
+}: {
+  c: number;
+  r: number;
+  rHoy: number;
+  tipo: Centro;
+}) {
+  // Brillo suave detrás del centro y polvo que cae hacia él (maqueta 10).
+  const brillo = (
+    <>
+      <Defs>
+        <RadialGradient id="brilloCentro" cx="50%" cy="50%" r="50%">
+          <Stop offset="0%" stopColor={color.primary} stopOpacity={0.3} />
+          <Stop offset="100%" stopColor={color.primary} stopOpacity={0} />
+        </RadialGradient>
+        <LinearGradient id="discoCentro" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0%" stopColor={color.cable} stopOpacity={0.15} />
+          <Stop offset="50%" stopColor={color.primarySoft} stopOpacity={0.95} />
+          <Stop offset="100%" stopColor={color.primary} stopOpacity={0.5} />
+        </LinearGradient>
+      </Defs>
+      <Circle cx={c} cy={c} r={rHoy * 1.12} fill="url(#brilloCentro)" />
+    </>
+  );
   if (tipo === "esfera") {
     const N = 120,
       ga = Math.PI * (3 - Math.sqrt(5)),
       rs = r * 1.2;
     return (
       <>
+        {brillo}
         <Circle
           cx={c}
           cy={c}
@@ -94,17 +129,45 @@ function CentroTiempo({ c, r, tipo }: { c: number; r: number; tipo: Centro }) {
     );
   }
   const rx = r * 2.25,
-    ry = r * 0.62;
+    ry = r * 0.62,
+    giro = `rotate(-16 ${c} ${c})`,
+    arco = (ancho: number, alto: number, lado: 0 | 1) =>
+      `M ${c - ancho} ${c} A ${ancho} ${alto} 0 0 ${lado} ${c + ancho} ${c}`;
+  const polvo = Array.from({ length: 18 }, (_, i) => {
+    const u = i / 18,
+      e = u * u * 0.6 + u * 0.4,
+      rr = rHoy * 1.08 - (rHoy * 1.08 - r * 0.9) * e,
+      a = i * 2.4 + u * 3.6;
+    return (
+      <Circle
+        key={i}
+        cx={c + rr * Math.cos(a)}
+        cy={c + rr * Math.sin(a) * 0.92}
+        r={0.8 + ((i * 7) % 5) * 0.22}
+        fill={i % 3 ? color.cable : color.primary}
+        opacity={Math.sin(Math.PI * Math.min(1, u * 1.05)) * 0.85}
+      />
+    );
+  });
   return (
     <>
+      {brillo}
       <Path
-        d={`M ${c - rx} ${c} A ${rx} ${ry} 0 0 1 ${c + rx} ${c}`}
+        d={arco(rx, ry, 1)}
         fill="none"
-        stroke={color.cable}
+        stroke="url(#discoCentro)"
         strokeWidth={2.2}
         strokeLinecap="round"
         opacity={0.55}
-        transform={`rotate(-16 ${c} ${c})`}
+        transform={giro}
+      />
+      <Path
+        d={arco(rx * 0.8, ry * 0.8, 1)}
+        fill="none"
+        stroke={color.cable}
+        strokeWidth={1}
+        opacity={0.5}
+        transform={giro}
       />
       <Circle
         cx={c}
@@ -113,16 +176,34 @@ function CentroTiempo({ c, r, tipo }: { c: number; r: number; tipo: Centro }) {
         fill="none"
         stroke={color.cable}
         strokeWidth={2.2}
+        opacity={0.95}
       />
       <Circle cx={c} cy={c} r={r} fill={color.ink} />
       <Path
-        d={`M ${c - rx} ${c} A ${rx} ${ry} 0 0 0 ${c + rx} ${c}`}
+        d={`M ${c - r * 1.25} ${c - r * 0.35} A ${r * 1.3} ${r * 1.3} 0 0 1 ${c + r * 1.25} ${c - r * 0.35}`}
         fill="none"
-        stroke={color.cable}
+        stroke={color.primarySoft}
+        strokeWidth={1.1}
+        strokeLinecap="round"
+        opacity={0.7}
+      />
+      <Path
+        d={arco(rx, ry, 0)}
+        fill="none"
+        stroke="url(#discoCentro)"
         strokeWidth={2.6}
         strokeLinecap="round"
-        transform={`rotate(-16 ${c} ${c})`}
+        transform={giro}
       />
+      <Path
+        d={arco(rx * 0.8, ry * 0.8, 0)}
+        fill="none"
+        stroke={color.primarySoft}
+        strokeWidth={1}
+        opacity={0.7}
+        transform={giro}
+      />
+      {polvo}
     </>
   );
 }
@@ -631,40 +712,15 @@ export default function TiempoVista({
                   strokeWidth={1.5}
                   strokeDasharray="3 4"
                 />
-                <CentroTiempo c={c} r={r.radios.centro} tipo={centro} />
+                <CentroTiempo
+                  c={c}
+                  r={r.radios.centro}
+                  rHoy={r.radios.hoy}
+                  tipo={centro}
+                />
               </Svg>
             </View>
           </GestureDetector>
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: c - r.radios.centro,
-              top: c - r.radios.centro,
-              width: 2 * r.radios.centro,
-              height: 2 * r.radios.centro,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Txt
-              variant="caption"
-              weight={800}
-              tone={centro === "esfera" ? "ink" : "onPrimary"}
-            >
-              Hoy
-            </Txt>
-            <Txt
-              variant="caption"
-              tone={centro === "esfera" ? "ink" : "onPrimary"}
-              numberOfLines={1}
-            >
-              {new Date(now).toLocaleDateString("es-CL", {
-                weekday: "short",
-                day: "numeric",
-              })}
-            </Txt>
-          </View>
           <View
             pointerEvents="none"
             style={{
@@ -675,6 +731,7 @@ export default function TiempoVista({
               height: lado,
             }}
           >
+            {etiquetaAnillo("HOY", r.radios.hoy)}
             {etiquetaAnillo("MAÑANA", r.radios.manana)}
             {etiquetaAnillo(
               BANDA[ventana],
