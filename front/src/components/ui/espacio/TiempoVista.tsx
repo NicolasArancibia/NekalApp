@@ -41,6 +41,7 @@ import { PressableScale, Txt } from "../base";
 import { Centro } from "../../../utils/prefsEspacio";
 import { atenuado, Foco, PasoIntro } from "../../../utils/introEspacio";
 import CentroTiempo from "./CentroTiempo";
+import LogoOrigen from "./LogoOrigen";
 import ParticulasCentro from "./ParticulasCentro";
 import AvisoBorde from "./AvisoBorde";
 import CapaConexiones from "./CapaConexiones";
@@ -198,7 +199,7 @@ function Punto({
       ],
     };
   });
-  // De dónde viene: G de Google, O de Outlook, N de Nekal (maqueta 10).
+  // De dónde viene: el logo de Google, de Outlook o de Nekal (I4).
   const proveedor = item.origen?.proveedor;
   const origen =
     proveedor === "google"
@@ -206,8 +207,12 @@ function Punto({
       : proveedor === "microsoft"
         ? color.origenOutlook
         : color.primary;
-  const letra =
-    proveedor === "google" ? "G" : proveedor === "microsoft" ? "O" : "N";
+  const logo =
+    proveedor === "google"
+      ? "google"
+      : proveedor === "microsoft"
+        ? "outlook"
+        : "nekal";
   const hoy = n.estado === "hoy";
   const hecho = n.estado === "hecho";
   const hueco = n.estado === "hueco";
@@ -274,13 +279,7 @@ function Punto({
           {hecho ? (
             <Ionicons name="checkmark" size={10} color={color.inkDone} />
           ) : (
-            <Txt
-              variant="caption"
-              weight={800}
-              style={{ color: hoy ? color.onPrimary : origen, lineHeight: 12 }}
-            >
-              {letra}
-            </Txt>
+            <LogoOrigen origen={logo} size={11} claro={hoy} />
           )}
         </View>
         {item.priority === "urgente" && !hecho && (

@@ -38,9 +38,9 @@ export const PASOS_INTRO: PasoIntro[] = [
   },
   {
     id: "origen",
-    titulo: "Cada letra es de dónde viene",
+    titulo: "Cada logo es de dónde viene",
     texto:
-      "G de Google, O de Outlook, N de Nekal. Un punto rojo es urgente. Toca uno para ver qué es.",
+      "Google, Outlook o Nekal. Un punto rojo es urgente. Toca uno para ver qué es.",
     foco: ["pts", "centro", "hoy", "leyenda"],
   },
 ];

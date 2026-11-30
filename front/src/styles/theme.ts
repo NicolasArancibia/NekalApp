@@ -34,6 +34,12 @@ export const color = {
   // Espacio (maqueta I4/10): de dónde viene cada cosa, con la letra de su origen.
   origenGoogle: "#1F7A52",
   origenOutlook: "#B4531F",
+  // Colores de los logos de origen (I4); salen de las marcas, no del sistema.
+  marcaGoogleAzul: "#4285F4",
+  marcaGoogleVerde: "#34A853",
+  marcaGoogleAmarillo: "#FBBC05",
+  marcaGoogleRojo: "#EA4335",
+  marcaOutlook: "#0078D4",
 } as const;
 // Tonos del heatmap de tus días, de 0 (nada) a 4 (todo listo). Spec E §4.
 export const heat = [

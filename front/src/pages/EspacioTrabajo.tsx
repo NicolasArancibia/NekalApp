@@ -22,6 +22,7 @@ import {
 import HojaAtrasadas from "../components/ui/espacio/HojaAtrasadas";
 import IntroEspacio from "../components/ui/espacio/IntroEspacio";
 import TiempoVista from "../components/ui/espacio/TiempoVista";
+import LogoOrigen from "../components/ui/espacio/LogoOrigen";
 import { color, radius, shadow, size, space } from "../styles/theme";
 import { useApp } from "../utils/AppContext";
 import { atrasadas } from "../utils/espacio";
@@ -146,7 +147,7 @@ export default function EspacioTrabajo() {
           </Txt>
           <View
             accessible
-            accessibilityLabel="Origen de cada cosa: G Google, O Outlook, N Nekal"
+            accessibilityLabel="Origen de cada cosa: Google, Outlook o Nekal"
             style={{
               flexDirection: "row",
               alignItems: "center",
@@ -155,11 +156,11 @@ export default function EspacioTrabajo() {
           >
             {(
               [
-                ["G", "Google", color.origenGoogle],
-                ["O", "Outlook", color.origenOutlook],
-                ["N", "Nekal", color.primary],
+                ["google", "Google", color.origenGoogle],
+                ["outlook", "Outlook", color.origenOutlook],
+                ["nekal", "Nekal", color.primary],
               ] as const
-            ).map(([letra, nombre, tono]) => (
+            ).map(([logo, nombre, tono]) => (
               <View
                 key={nombre}
                 style={{
@@ -180,13 +181,7 @@ export default function EspacioTrabajo() {
                     justifyContent: "center",
                   }}
                 >
-                  <Txt
-                    variant="caption"
-                    weight={800}
-                    style={{ color: tono, lineHeight: 12 }}
-                  >
-                    {letra}
-                  </Txt>
+                  <LogoOrigen origen={logo} size={10} />
                 </View>
                 <Txt variant="caption" weight={700} tone="secondary">
                   {nombre}
