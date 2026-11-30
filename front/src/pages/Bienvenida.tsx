@@ -50,7 +50,7 @@ export default function Bienvenida() {
                 Nekal
               </Txt>
               <Txt tone="secondary" align="center">
-                Organiza tu día. Neka te avisa si algo choca.
+                Tu correo y tus calendarios, juntos y en el tiempo.
               </Txt>
             </View>
             <Login onGuest={enterGuest} />

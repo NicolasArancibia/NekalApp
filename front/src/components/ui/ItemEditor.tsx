@@ -21,8 +21,11 @@ import {
   uid,
 } from "../../utils/model";
 import { color, size, space } from "../../styles/theme";
+import { etiquetaTipo } from "../../utils/etiquetaTipo";
+import { MESAS_ACTIVAS } from "../../utils/vistasActivas";
 import {
   Button,
+  CampoFecha,
   Card,
   Chip,
   Disclosure,
@@ -208,7 +211,7 @@ export default function ItemEditor({
           {TYPES.map((type) => (
             <Chip
               key={type}
-              title={type}
+              title={etiquetaTipo(type)}
               selected={draft.type === type}
               onPress={() =>
                 patch({
@@ -220,7 +223,7 @@ export default function ItemEditor({
           ))}
         </ScrollView>
       ) : (
-        <Tag text={draft.type} tone="primary" />
+        <Tag text={etiquetaTipo(draft.type)} tone="primary" />
       )}
       {acciones}
       {!!draft.origen && <AvisoOrigen enlaces={enlaces(draft)} />}
@@ -284,30 +287,30 @@ export default function ItemEditor({
       </Section>
 
       <Section title="Cuándo">
-        <Field
+        <CampoFecha
           label="Fecha de inicio"
+          modo="fecha"
           value={draft.startDate}
           onChange={(startDate) => patch({ startDate })}
-          placeholder="AAAA-MM-DD"
         />
         {!isPassive && (
           <>
-            <Field
+            <CampoFecha
               label={appointment ? "Fecha y hora" : "Horario (opcional)"}
+              modo="fechaHora"
               value={scheduled}
               onChange={setScheduled}
-              placeholder="AAAA-MM-DD HH:mm"
             />
             {!appointment && (
-              <Field
+              <CampoFecha
                 label={
                   draft.type === "Deadline"
                     ? "Fecha límite"
                     : "Fecha límite (opcional)"
                 }
+                modo="fechaHora"
                 value={due}
                 onChange={setDue}
-                placeholder="AAAA-MM-DD HH:mm"
               />
             )}
             <Field
@@ -330,66 +333,8 @@ export default function ItemEditor({
         )}
       </Section>
 
-      {!isPassive && draft.type !== "Goal" && draft.type !== "Deadline" && (
-        <Section title="Detalles">
-          <Field
-            label={draft.type === "Visita" ? "Ubicación" : "Ubicación o enlace"}
-            value={draft.location}
-            onChange={(location) => patch({ location })}
-          />
-          {draft.type === "Visita" && (
-            <Field
-              label="Persona o motivo de la visita"
-              value={draft.visitReason}
-              onChange={(visitReason) => patch({ visitReason })}
-            />
-          )}
-          {draft.type === "Meeting" && (
-            <>
-              <Field
-                label="Participantes"
-                value={draft.participants}
-                onChange={(participants) => patch({ participants })}
-                placeholder="Nombres separados por comas"
-              />
-              <Field
-                label="Agenda"
-                value={draft.agenda}
-                onChange={(agenda) => patch({ agenda })}
-                multiline
-              />
-            </>
-          )}
-          {appointment && (
-            <>
-              <Toggle
-                label="Cuenta para mi puntaje"
-                value={draft.countsForScore}
-                onChange={(countsForScore) => patch({ countsForScore })}
-              />
-              {draft.countsForScore && (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    flexWrap: "wrap",
-                    gap: space.sm,
-                  }}
-                >
-                  {([1, 2, 3] as const).map((difficulty) => (
-                    <Chip
-                      key={difficulty}
-                      title={["Baja", "Media", "Alta"][difficulty - 1]}
-                      selected={draft.difficulty === difficulty}
-                      onPress={() => patch({ difficulty })}
-                    />
-                  ))}
-                </View>
-              )}
-            </>
-          )}
-        </Section>
-      )}
-
+      {!isPassive && (
+        <Disclosure title="Más opciones">
       {!isPassive && !appointment && (
         <Section title={draft.type === "Goal" ? "Hitos" : "Subtareas"}>
           {draft.steps.map((st) => (
@@ -466,117 +411,193 @@ export default function ItemEditor({
           </View>
         </Section>
       )}
-
-      {!isPassive && (
-        <Section title="Estado y prioridad">
-          <View
-            style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}
-          >
-            {(sinCompletar
-              ? (["pendiente", "en curso"] as const)
-              : (["pendiente", "en curso", "completado"] as const)
-            ).map(
-              (status) => (
-                <Chip
-                  key={status}
-                  title={status}
-                  selected={draft.status === status}
-                  onPress={() => patch({ status })}
-                />
-              ),
-            )}
-          </View>
-          {sinCompletar && (
-            <Txt variant="caption" tone="secondary">
-              Es el modelo de la rutina: se copia en cada día que toca y ahí se
-              completa.
-            </Txt>
-          )}
-          <View
-            style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}
-          >
-            {(["baja", "media", "urgente"] as const).map((priority) => (
-              <Chip
-                key={priority}
-                title={priority}
-                selected={draft.priority === priority}
-                onPress={() => patch({ priority })}
+          {draft.type !== "Goal" && draft.type !== "Deadline" && (
+            <Section title="Detalles">
+              <Field
+                label={
+                  draft.type === "Visita" ? "Ubicación" : "Ubicación o enlace"
+                }
+                value={draft.location}
+                onChange={(location) => patch({ location })}
               />
-            ))}
-          </View>
-          <Txt variant="caption" tone="secondary">
-            {frozenPoints ?? pointsFor(estimatedItem, data.items)} pts{" "}
-            {frozenPoints === undefined ? "estimados" : "asignados"}
-            {bonusHasta && ` (+20% si lo terminas ${bonusHasta})`} · dificultad{" "}
-            {["baja", "media", "alta"][difficultyOf(estimatedItem) - 1]}
-          </Txt>
-        </Section>
+              {draft.type === "Visita" && (
+                <Field
+                  label="Persona o motivo de la visita"
+                  value={draft.visitReason}
+                  onChange={(visitReason) => patch({ visitReason })}
+                />
+              )}
+              {draft.type === "Meeting" && (
+                <>
+                  <Field
+                    label="Participantes"
+                    value={draft.participants}
+                    onChange={(participants) => patch({ participants })}
+                    placeholder="Nombres separados por comas"
+                  />
+                  <Field
+                    label="Agenda"
+                    value={draft.agenda}
+                    onChange={(agenda) => patch({ agenda })}
+                    multiline
+                  />
+                </>
+              )}
+              {appointment && (
+                <>
+                  <Toggle
+                    label="Cuenta para mi puntaje"
+                    value={draft.countsForScore}
+                    onChange={(countsForScore) => patch({ countsForScore })}
+                  />
+                  {draft.countsForScore && (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        flexWrap: "wrap",
+                        gap: space.sm,
+                      }}
+                    >
+                      {([1, 2, 3] as const).map((difficulty) => (
+                        <Chip
+                          key={difficulty}
+                          title={["Baja", "Media", "Alta"][difficulty - 1]}
+                          selected={draft.difficulty === difficulty}
+                          onPress={() => patch({ difficulty })}
+                        />
+                      ))}
+                    </View>
+                  )}
+                </>
+              )}
+            </Section>
+          )}
+
+          {!isPassive && (
+            <Section title="Estado y prioridad">
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: space.sm,
+                }}
+              >
+                {(sinCompletar
+                  ? (["pendiente", "en curso"] as const)
+                  : (["pendiente", "en curso", "completado"] as const)
+                ).map((status) => (
+                  <Chip
+                    key={status}
+                    title={status}
+                    selected={draft.status === status}
+                    onPress={() => patch({ status })}
+                  />
+                ))}
+              </View>
+              {sinCompletar && (
+                <Txt variant="caption" tone="secondary">
+                  Es el modelo de la rutina: se copia en cada día que toca y ahí
+                  se completa.
+                </Txt>
+              )}
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: space.sm,
+                }}
+              >
+                {(["baja", "media", "urgente"] as const).map((priority) => (
+                  <Chip
+                    key={priority}
+                    title={priority}
+                    selected={draft.priority === priority}
+                    onPress={() => patch({ priority })}
+                  />
+                ))}
+              </View>
+              <Txt variant="caption" tone="secondary">
+                {frozenPoints ?? pointsFor(estimatedItem, data.items)} pts{" "}
+                {frozenPoints === undefined ? "estimados" : "asignados"}
+                {bonusHasta && ` (+20% si lo terminas ${bonusHasta})`} ·
+                dificultad{" "}
+                {["baja", "media", "alta"][difficultyOf(estimatedItem) - 1]}
+              </Txt>
+            </Section>
+          )}
+        </Disclosure>
       )}
 
-      <Disclosure title={`Espacio y relaciones · ${spaceName}`}>
-        <Txt variant="callout" weight={600}>
-          Espacio
-        </Txt>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-          {data.workspaces.map((w) => (
-            <Chip
-              key={w.id}
-              title={w.name}
-              selected={draft.workspaceId === w.id}
-              onPress={() => patch({ workspaceId: w.id, groupId: "" })}
-            />
-          ))}
-        </View>
-        <Txt variant="callout" weight={600}>
-          Rutina o grupo
-        </Txt>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-          <Chip
-            title="Sin grupo"
-            selected={!draft.groupId}
-            onPress={() => patch({ groupId: "" })}
-          />
-          {data.groups
-            .filter((g) => g.workspaceId === draft.workspaceId)
-            .map((g) => (
+      {MESAS_ACTIVAS && (
+        <Disclosure title={`Espacio y relaciones · ${spaceName}`}>
+          <Txt variant="callout" weight={600}>
+            Espacio
+          </Txt>
+          <View
+            style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}
+          >
+            {data.workspaces.map((w) => (
               <Chip
-                key={g.id}
-                title={g.name}
-                selected={draft.groupId === g.id}
-                onPress={() => patch({ groupId: g.id })}
+                key={w.id}
+                title={w.name}
+                selected={draft.workspaceId === w.id}
+                onPress={() => patch({ workspaceId: w.id, groupId: "" })}
               />
             ))}
-        </View>
-        {!isPassive && (
-          <>
-            <Txt variant="callout" weight={600}>
-              Depende de
-            </Txt>
-            <Txt variant="caption" tone="secondary">
-              Lo marcado debe completarse antes de terminar este ítem.
-            </Txt>
-            {linkable.map((i) => (
-              <Toggle
-                key={i.id}
-                label={i.title}
-                value={draft.dependencies.includes(i.id)}
-                onChange={(checked) =>
-                  patch({
-                    dependencies: checked
-                      ? [...draft.dependencies, i.id]
-                      : draft.dependencies.filter((id) => id !== i.id),
-                  })
-                }
-              />
-            ))}
-            {!linkable.length && (
-              <Txt variant="caption" tone="secondary">
-                Crea otro ítem accionable para vincularlo.
+          </View>
+          <Txt variant="callout" weight={600}>
+            Rutina o grupo
+          </Txt>
+          <View
+            style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}
+          >
+            <Chip
+              title="Sin grupo"
+              selected={!draft.groupId}
+              onPress={() => patch({ groupId: "" })}
+            />
+            {data.groups
+              .filter((g) => g.workspaceId === draft.workspaceId)
+              .map((g) => (
+                <Chip
+                  key={g.id}
+                  title={g.name}
+                  selected={draft.groupId === g.id}
+                  onPress={() => patch({ groupId: g.id })}
+                />
+              ))}
+          </View>
+          {!isPassive && (
+            <>
+              <Txt variant="callout" weight={600}>
+                Depende de
               </Txt>
-            )}
-          </>
-        )}
-      </Disclosure>
+              <Txt variant="caption" tone="secondary">
+                Lo marcado debe completarse antes de terminar este ítem.
+              </Txt>
+              {linkable.map((i) => (
+                <Toggle
+                  key={i.id}
+                  label={i.title}
+                  value={draft.dependencies.includes(i.id)}
+                  onChange={(checked) =>
+                    patch({
+                      dependencies: checked
+                        ? [...draft.dependencies, i.id]
+                        : draft.dependencies.filter((id) => id !== i.id),
+                    })
+                  }
+                />
+              ))}
+              {!linkable.length && (
+                <Txt variant="caption" tone="secondary">
+                  Crea otro ítem accionable para vincularlo.
+                </Txt>
+              )}
+            </>
+          )}
+        </Disclosure>
+      )}
 
       {draft.type === "Nota" && (
         <Disclosure title={`Adjuntos (${draft.attachments.length}/3)`}>

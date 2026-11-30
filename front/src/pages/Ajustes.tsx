@@ -19,6 +19,7 @@ import {
   Txt,
 } from "../components/ui/base";
 import { SeccionCuentas } from "../components/ui/conexiones";
+import HojaPlanes from "../components/ui/planes/HojaPlanes";
 
 type Where = "neka" | "jornada" | "backup" | "json" | "trash";
 
@@ -70,6 +71,7 @@ export default function Ajustes({
     conflict,
   } = useApp();
   const [cuentaError, setCuentaError] = useState("");
+  const [planes, setPlanes] = useState(false);
   const [json, setJson] = useState(""),
     [showJson, setShowJson] = useState(false),
     [confirmRecovery, setConfirmRecovery] = useState(false);
@@ -233,6 +235,17 @@ export default function Ajustes({
       <Section title="Cuentas conectadas">
         <SeccionCuentas />
       </Section>
+      <Section title="Plan">
+        <Txt variant="headline">Plan Pro · activo en esta cuenta</Txt>
+        <Txt variant="callout" tone="secondary">
+          Por ahora todas las cuentas tienen todo incluido.
+        </Txt>
+        <Button
+          title="Suscribirme"
+          variant="secondary"
+          onPress={() => setPlanes(true)}
+        />
+      </Section>
       <Section title="Neka">
         <Toggle
           label="Avisos suaves"
@@ -259,7 +272,7 @@ export default function Ajustes({
           }}
           detail={
             Platform.OS === "web"
-              ? "Actívalos desde Expo Go en tu iPhone."
+              ? "En iPhone funcionan al instalar Nekal en tu pantalla de inicio (iOS 16.4 o más nuevo)."
               : "10 minutos antes, respetando las horas de silencio."
           }
         />
@@ -505,33 +518,24 @@ export default function Ajustes({
       <Section title="Sobre Nekal">
         <Disclosure title="¿Cómo se calculan los puntos?">
           <Txt>
-            Base = 10 × dificultad × prioridad. La dificultad sale de los pasos
-            (el lugar cuenta como uno más): 0 o 1 es baja, de 2 a 4 media y 5 o
-            más alta. Prioridad: baja ×1, media ×1,5, urgente ×2.
-          </Txt>
-          <Txt>
-            Si la cosa tiene fecha límite y la completas antes, suma un 20% más.
-          </Txt>
-          <Txt>
-            Desbloquear dependencias suma 5 puntos por ítem, hasta 15 extra.
-            Notas e ideas no suman. Eventos, visitas y reuniones solo suman si
-            lo activas.
-          </Txt>
-          <Txt>
-            Las metas entregan hasta el 80% con sus hitos y el resto al
-            completarlas. Reabrir o marcar otra vez no duplica puntos.
-          </Txt>
-          <Txt>
-            Cada nivel cuesta 100 puntos más que el anterior: el 2 llega a los
-            100, el 3 a los 300, el 4 a los 600 y el 5 a los 1.000.
+            Los puntos muestran lo que haces en Nekal. Las tareas que creas aquí
+            suman al marcarlas hechas (más si tienen fecha límite y las haces
+            antes, y más si son urgentes). Cada nivel cuesta 100 puntos más que
+            el anterior.
           </Txt>
         </Disclosure>
         <Disclosure title="Privacidad">
           <Txt>
             Tú revisas y aceptas cada cambio que propone Neka. Para entenderte,
-            Neka manda a Gemini de Google tu mensaje, tus mesas y grupos y tus
-            cosas desde ayer hasta dentro de 14 días, sin adjuntos ni el
-            contenido de tus notas; tus audios se transcriben y no se guardan.
+            Neka manda a Gemini de Google tu mensaje y tus cosas desde ayer
+            hasta dentro de 14 días, sin adjuntos ni el contenido de tus notas;
+            tus audios se transcriben y no se guardan.
+          </Txt>
+          <Txt>
+            Si conectas Gmail u Outlook, Neka lee solo el remitente, el asunto y
+            las primeras líneas de los correos de los últimos 7 días, en tu
+            dispositivo. Los correos no se guardan y los permisos de Google y
+            Microsoft quedan solo en este dispositivo.
           </Txt>
           <Txt>
             En el plan gratis de Gemini, Google puede usar esos mensajes para
@@ -548,9 +552,10 @@ export default function Ajustes({
           </Txt>
         </Disclosure>
         <Txt variant="caption" tone="secondary">
-          Nekal · V2
+          Nekal V2 · versión de prueba
         </Txt>
       </Section>
+      <HojaPlanes visible={planes} onClose={() => setPlanes(false)} />
     </Sheet>
   );
 }

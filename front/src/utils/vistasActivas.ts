@@ -2,3 +2,14 @@
 // veía bien en el iPhone (2 nov 2026). Para volver a mostrarlo basta con poner
 // esto en `true`; ni el código ni los datos se tocaron.
 export const PLANO_ACTIVO = false;
+
+// V2/I (29 nov 2026): Nekal se simplifica a juntar, entender y reajustar.
+// Mesas, grupos, rutinas y metas siguen en el código y en los datos, pero no se
+// ofrecen: ponerlo en `true` los vuelve a mostrar en «Nuevo», el editor, el
+// calendario y el perfil.
+export const MESAS_ACTIVAS = false;
+
+// Como en un calendario normal: lo que ya pasó, pasó. Apagado, no existen las
+// «atrasadas» (ni la lista, ni la pregunta de Neka, ni el contador) y lo pasado
+// sale del círculo, pero sigue en el calendario en su día.
+export const ATRASADAS_ACTIVAS = false;

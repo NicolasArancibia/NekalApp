@@ -7,6 +7,8 @@ import { moverAFecha } from "../../../utils/espacio";
 import { Destino, GENERAL, hijosDe } from "../../../utils/estructura";
 import { haptic } from "../../../utils/haptics";
 import { Item, ItemType, newItem, passive, TYPES } from "../../../utils/model";
+import { etiquetaTipo, TIPOS_AL_CREAR } from "../../../utils/etiquetaTipo";
+import { MESAS_ACTIVAS } from "../../../utils/vistasActivas";
 import { PressableScale, Sheet, Txt } from "../base";
 import { typeIcons } from "../ItemCard";
 import FormGrupo from "./FormGrupo";
@@ -101,7 +103,7 @@ export default function MenuCrear({
       item,
       aviso:
         desdeTiempo && passive(item)
-          ? `Quedará en ${mesa?.name ?? "General"}: las notas e ideas no aparecen en Tiempo.`
+          ? "Las notas e ideas no aparecen en el círculo del tiempo."
           : undefined,
     });
   };
@@ -109,27 +111,33 @@ export default function MenuCrear({
     setAbierto(null);
     onClose();
   };
-  const filas = [TYPES.slice(0, 4), TYPES.slice(4, 8)];
+  // Simple: Tarea, Evento, Entrega y Nota. Con MESAS_ACTIVAS vuelven los 8 tipos.
+  const tipos: readonly ItemType[] = MESAS_ACTIVAS ? TYPES : TIPOS_AL_CREAR;
+  const filas = [tipos.slice(0, 4), tipos.slice(4, 8)].filter((f) => f.length);
   return (
     <Sheet visible={visible} size="auto" title="Nuevo" onClose={onClose}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-        {[mesa?.name, grupo?.name, destino.dia && diaCorto(destino.dia)]
+        {[
+          MESAS_ACTIVAS ? mesa?.name : undefined,
+          MESAS_ACTIVAS ? grupo?.name : undefined,
+          destino.dia && diaCorto(destino.dia),
+        ]
           .filter(Boolean)
           .map((t) => (
-          <View
-            key={t}
-            style={{
-              paddingHorizontal: space.md,
-              paddingVertical: space.xs,
-              borderRadius: radius.pill,
-              backgroundColor: color.primarySoft,
-            }}
-          >
-            <Txt variant="caption" weight={600} tone="primary">
-              {t}
-            </Txt>
-          </View>
-        ))}
+            <View
+              key={t}
+              style={{
+                paddingHorizontal: space.md,
+                paddingVertical: space.xs,
+                borderRadius: radius.pill,
+                backgroundColor: color.primarySoft,
+              }}
+            >
+              <Txt variant="caption" weight={600} tone="primary">
+                {t}
+              </Txt>
+            </View>
+          ))}
       </View>
       {filas.map((fila, k) => (
         <View key={k} style={{ flexDirection: "row", gap: space.sm }}>
@@ -137,34 +145,38 @@ export default function MenuCrear({
             <Celda
               key={t}
               icono={typeIcons[t]}
-              texto={t}
+              texto={etiquetaTipo(t)}
               onPress={() => elegir(t)}
             />
           ))}
         </View>
       ))}
-      <View style={{ flexDirection: "row", gap: space.sm }}>
-        <Celda
-          icono="albums-outline"
-          texto="Grupo"
-          onPress={() => setAbierto({ tipo: "grupo", rutina: false })}
-        />
-        <Celda
-          icono="repeat-outline"
-          texto="Rutina"
-          onPress={() => setAbierto({ tipo: "grupo", rutina: true })}
-        />
-        {destino.workspaceId === GENERAL && !destino.groupId && (
+      {MESAS_ACTIVAS && (
+        <View style={{ flexDirection: "row", gap: space.sm }}>
           <Celda
-            icono="cube-outline"
-            texto="Mesa"
-            onPress={() => setAbierto({ tipo: "mesa" })}
+            icono="albums-outline"
+            texto="Grupo"
+            onPress={() => setAbierto({ tipo: "grupo", rutina: false })}
           />
-        )}
-      </View>
-      <Txt variant="caption" tone="secondary">
-        Lo que viene relleno depende de dónde tocaste.
-      </Txt>
+          <Celda
+            icono="repeat-outline"
+            texto="Rutina"
+            onPress={() => setAbierto({ tipo: "grupo", rutina: true })}
+          />
+          {destino.workspaceId === GENERAL && !destino.groupId && (
+            <Celda
+              icono="cube-outline"
+              texto="Mesa"
+              onPress={() => setAbierto({ tipo: "mesa" })}
+            />
+          )}
+        </View>
+      )}
+      {MESAS_ACTIVAS && (
+        <Txt variant="caption" tone="secondary">
+          Lo que viene relleno depende de dónde tocaste.
+        </Txt>
+      )}
       {abierto?.tipo === "cosa" && (
         <HojaCosa
           item={abierto.item}

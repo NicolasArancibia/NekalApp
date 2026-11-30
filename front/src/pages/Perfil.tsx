@@ -10,6 +10,8 @@ import { useProgreso } from "../utils/useProgreso";
 import { useAmigos } from "../utils/AmigosContext";
 import { mergeValue, recordsOf } from "../utils/syncModel";
 import { LOGRO_IDS } from "../utils/model";
+import { diferencias } from "../utils/conflictoLegible";
+import { MESAS_ACTIVAS } from "../utils/vistasActivas";
 import { color, radius, size, space } from "../styles/theme";
 import {
   Button,
@@ -180,6 +182,8 @@ export default function Perfil() {
         hechos={progreso.hechos}
         onVerTodos={() => setVerLogros(true)}
       />
+      {MESAS_ACTIVAS && (
+        <>
       <SectionTitle title="Tus mesas" detail="cómo vas en cada una" />
       <Card style={{ gap: space.sm }}>
         {progreso.mesas.length ? (
@@ -200,6 +204,8 @@ export default function Perfil() {
           </Txt>
         )}
       </Card>
+        </>
+      )}
       <HojaAmigos
         pagina={hoja}
         onPagina={setHoja}
@@ -296,8 +302,7 @@ export default function Perfil() {
       >
         <Txt>{conflict?.reason ?? "No quedan conflictos pendientes."}</Txt>
         <Txt variant="callout" tone="secondary">
-          Se guardan las dos versiones. Lo que elijas se aplica a los cambios
-          pendientes de este dispositivo, y antes queda una copia en Ajustes.
+          Cambiaste lo mismo en dos lugares a la vez. Elige con cuál quedarte.
         </Txt>
         {conflict?.paths.map((path) => (
           <Card key={path}>
@@ -306,24 +311,37 @@ export default function Perfil() {
                 recordsOf(data)[path]?.name ??
                 path}
             </Txt>
-            <Txt variant="callout" weight={600}>
-              Este dispositivo
-            </Txt>
-            <Txt selectable variant="caption" tone="secondary">
-              {JSON.stringify(recordsOf(data)[path] ?? "Eliminado", null, 2)}
-            </Txt>
-            <Txt variant="callout" weight={600}>
-              Firebase
-            </Txt>
-            <Txt selectable variant="caption" tone="secondary">
-              {JSON.stringify(
-                remoteData
-                  ? (recordsOf(remoteData)[path] ?? "Eliminado")
-                  : "Pendiente de cargar",
-                null,
-                2,
-              )}
-            </Txt>
+            {remoteData ? (
+              (() => {
+                const lineas = diferencias(
+                  recordsOf(data)[path],
+                  recordsOf(remoteData)[path],
+                );
+                return lineas.length ? (
+                  lineas.map((l) => (
+                    <View key={l.campo}>
+                      <Txt variant="callout" weight={600}>
+                        {l.campo}
+                      </Txt>
+                      <Txt variant="callout" tone="secondary">
+                        Este dispositivo: {l.local}
+                      </Txt>
+                      <Txt variant="callout" tone="secondary">
+                        La nube: {l.remoto}
+                      </Txt>
+                    </View>
+                  ))
+                ) : (
+                  <Txt variant="callout" tone="secondary">
+                    Son casi iguales: cambia algo interno
+                  </Txt>
+                );
+              })()
+            ) : (
+              <Txt variant="callout" tone="secondary">
+                Pendiente de cargar
+              </Txt>
+            )}
           </Card>
         ))}
         <Button

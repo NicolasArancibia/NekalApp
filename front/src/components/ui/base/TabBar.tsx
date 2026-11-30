@@ -7,53 +7,82 @@ import Animated, {
   useReducedMotion,
   withSpring,
 } from "react-native-reanimated";
-import { color, motion, size } from "../../../styles/theme";
+import { color, motion, radius, size, space } from "../../../styles/theme";
 import { haptic } from "../../../utils/haptics";
 import PressableScale from "./PressableScale";
 import { useNeka } from "../../../utils/NekaContext";
 import { useAmigos } from "../../../utils/AmigosContext";
 import Contador from "./Contador";
+import Txt from "./Txt";
 
 const tabs: Record<
   string,
-  { icon: keyof typeof Ionicons.glyphMap; label: string }
+  { icon: keyof typeof Ionicons.glyphMap; label: string; corto: string }
 > = {
-  Resumen: { icon: "grid-outline", label: "Resumen" },
-  Calendario: { icon: "calendar-outline", label: "Calendario" },
-  EspacioTrabajo: { icon: "git-network-outline", label: "Espacio" },
-  Chat: { icon: "sparkles-outline", label: "IA: chat y correo" },
-  Perfil: { icon: "person-outline", label: "Perfil" },
+  Resumen: { icon: "grid-outline", label: "Resumen", corto: "Resumen" },
+  Calendario: {
+    icon: "calendar-outline",
+    label: "Calendario",
+    corto: "Calendario",
+  },
+  EspacioTrabajo: {
+    icon: "git-network-outline",
+    label: "Espacio",
+    corto: "Espacio",
+  },
+  Chat: { icon: "sparkles-outline", label: "IA: chat y correo", corto: "IA" },
+  Perfil: { icon: "person-outline", label: "Perfil", corto: "Perfil" },
 };
 
+const SUBE = 4; // cuánto se levanta el ícono de la pestaña activa
+
+// Solo la pestaña activa muestra su nombre: el ícono sube un poco y el nombre
+// aparece debajo.
 function TabIcon({
   name,
+  label,
   active,
 }: {
   name: keyof typeof Ionicons.glyphMap;
+  label: string;
   active: boolean;
 }) {
   const reduced = useReducedMotion();
-  const target = active ? 1 : size.tabIcon / size.tabIconActive;
-  const scaled = useAnimatedStyle(
+  const to = (v: number) => (reduced ? v : withSpring(v, motion.snappy));
+  const target = active ? 1 : 0;
+  const icono = useAnimatedStyle(
+    () => ({ transform: [{ translateY: to(-SUBE * target) }] }),
+    [target, reduced],
+  );
+  const nombre = useAnimatedStyle(
     () => ({
-      transform: [
-        { scale: reduced ? target : withSpring(target, motion.snappy) },
-      ],
+      opacity: to(target),
+      transform: [{ translateY: to(4 * (1 - target)) }],
     }),
     [target, reduced],
   );
   return (
-    <Animated.View style={scaled}>
-      <Ionicons
-        name={name}
-        size={size.tabIconActive}
-        color={active ? color.primary : color.inkSecondary}
-      />
-    </Animated.View>
+    <View style={{ alignItems: "center", justifyContent: "center" }}>
+      <Animated.View style={icono}>
+        <Ionicons
+          name={name}
+          size={size.tabIcon + 2}
+          color={active ? color.primary : color.inkSecondary}
+        />
+      </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        style={[{ position: "absolute", bottom: -space.sm - 8 }, nombre]}
+      >
+        <Txt variant="caption" tone="primary" weight={700} numberOfLines={1}>
+          {label}
+        </Txt>
+      </Animated.View>
+    </View>
   );
 }
 
-// Barra inferior a todo el ancho, solo íconos (spec A, sección 5).
+// Barra inferior a todo el ancho: íconos, y el nombre solo en la activa.
 export default function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const neka = useNeka();
@@ -75,6 +104,7 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
         const tab = tabs[route.name] ?? {
           icon: "ellipse-outline",
           label: route.name,
+          corto: route.name,
         };
         const onPress = () => {
           const event = navigation.emit({
@@ -117,7 +147,7 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
             }}
           >
             <View>
-              <TabIcon name={tab.icon} active={active} />
+              <TabIcon name={tab.icon} label={tab.corto} active={active} />
               {n > 0 && (
                 <Contador
                   n={n}

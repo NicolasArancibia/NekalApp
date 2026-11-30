@@ -16,6 +16,7 @@ const build = spawnSync(
     "src/utils/syncStorage.ts",
     "src/utils/neka.ts",
     "src/utils/syncBanner.ts",
+    "src/utils/conflictoLegible.ts",
     "src/utils/acomodo/proyeccion.ts",
     "src/utils/colores.ts",
     "src/utils/estructura.ts",
@@ -83,12 +84,25 @@ const theme = spawnSync(
   { cwd: root, stdio: "inherit" },
 );
 if (theme.status !== 0) process.exit(theme.status || 1);
+// Las pruebas de «atrasadas» (V2/H2) ejercitan esa lógica con el flag encendido; la
+// app lo trae apagado (V2/I) y tests/pasado.cjs prueba el comportamiento apagado.
+{
+  const fs = require("node:fs");
+  const f = path.join(root, ".test-build/vistasActivas.js");
+  fs.writeFileSync(
+    f,
+    fs
+      .readFileSync(f, "utf8")
+      .replace("exports.ATRASADAS_ACTIVAS = false", "exports.ATRASADAS_ACTIVAS = true"),
+  );
+}
 require("./rules.cjs");
 require("./sync.cjs");
 require("./outbox.cjs");
 require("./theme.cjs");
 require("./neka.cjs");
 require("./syncBanner.cjs");
+require("./conflictoLegible.cjs");
 require("./acomodo.cjs");
 require("./estructura.cjs");
 require("./espacio.cjs");
@@ -98,6 +112,7 @@ require("./agente.cjs");
 require("./gemini.cjs");
 require("./estabilidad.cjs");
 require("./vistas.cjs");
+require("./pasado.cjs");
 require("./progreso.cjs");
 require("./amigos.cjs");
 require("./conexiones.cjs");

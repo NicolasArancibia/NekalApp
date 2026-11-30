@@ -14,6 +14,8 @@ import {
   passive,
 } from "../utils/model";
 import { atrasadas, esExterno, timedItems } from "../utils/espacio";
+import { etiquetaTipo } from "../utils/etiquetaTipo";
+import { MESAS_ACTIVAS } from "../utils/vistasActivas";
 import { textoOrigen } from "../components/ui/conexiones/AvisoOrigen";
 import { enlaces } from "../utils/conexiones/espejo";
 import { agenda } from "../utils/agenda";
@@ -193,7 +195,7 @@ export default function Calendario({
       <Segmentos opciones={MODOS} valor={modo} onCambio={cambiarModo} />
     </>
   );
-  const chipsMesa = (
+  const chipsMesa = !MESAS_ACTIVAS ? null : (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
@@ -312,7 +314,9 @@ export default function Calendario({
                           : `hasta ${hhmm(f.fin)} · ${f.minutos} min`,
                         esExterno(f.item)
                           ? ""
-                          : (mesaDe(f.item.workspaceId)?.name ?? ""),
+                          : MESAS_ACTIVAS
+                            ? (mesaDe(f.item.workspaceId)?.name ?? "")
+                            : "",
                         textoOrigen(enlaces(f.item)),
                       ]
                         .filter(Boolean)
@@ -525,7 +529,7 @@ export default function Calendario({
               {TYPES.map((t) => (
                 <Chip
                   key={t}
-                  title={t}
+                  title={etiquetaTipo(t)}
                   selected={type === t}
                   onPress={() => setType(t)}
                 />

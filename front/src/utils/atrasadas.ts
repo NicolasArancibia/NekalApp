@@ -1,6 +1,7 @@
 import { atrasadas, esImportante } from "./espacio";
 import { AppData, Item, deleteItem, localDay, saveItem } from "./model";
 import { buscarHueco } from "./planner";
+import { ATRASADAS_ACTIVAS } from "./vistasActivas";
 
 // Acciones sobre lo atrasado (spec H2 §4). Puras: la interfaz las llama dentro
 // de `change`.
@@ -13,11 +14,12 @@ export function siguientePregunta(
   d: AppData,
   now: number,
   preguntadas: Record<string, string>,
+  activas = ATRASADAS_ACTIVAS,
 ): Item | null {
   const hoy = localDay(new Date(now));
   const rango = (i: Item) => (i.priority === "urgente" ? 0 : 1);
   return (
-    atrasadas(d, now)
+    atrasadas(d, now, activas)
       .filter((i) => esImportante(i) && preguntadas[i.id] !== hoy)
       .sort((a, b) => rango(a) - rango(b))[0] ?? null
   );

@@ -97,7 +97,7 @@ export default function TabNavigator() {
               <Tab.Screen name="Perfil" component={Perfil} />
             </Tab.Navigator>
             <CapaGrabando />
-          <HojaConectar />
+            <HojaConectar />
           </SafeAreaView>
         </NekaProvider>
       </ConexionesProvider>

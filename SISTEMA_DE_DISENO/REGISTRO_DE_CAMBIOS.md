@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 29/11/2026 · I1: Nekal más simple (sin commit, por revisar)
+- «Nuevo» ofrece solo Tarea, Evento, Entrega y Nota (nombres en español: `etiquetaTipo`); Grupo, Rutina y Mesa quedan ocultos con `MESAS_ACTIVAS = false`. Lo pasado ya no cuenta como atrasado ni aparece en el círculo (`ATRASADAS_ACTIVAS = false`); sigue en el calendario en su día.
+- Editor con selectores de fecha reales (`CampoFecha`) y «Más opciones» plegado. Hoja de conflictos en palabras, sin JSON. Barra de pestañas (`base/TabBar`): solo íconos; la activa se pone morada, sube un poco y muestra su nombre (sin pastilla ni guatita). Sección «Plan» en Ajustes, solo visible. Detalle en `DOCUMENTOS/V2/I1_REGISTRO_IMPLEMENTACION.md`.
+
 ## 19/11/2026 · H5 construido: correo con Neka (pestaña IA)
 - La pestaña Chat pasa a llamarse **IA** (ícono `sparkles-outline`, etiqueta «IA: chat y correo») con `Segmentos` Chat | Correo; el chat no cambia. Ya está en el código (aprobado en maqueta el 13/11).
 - Componentes nuevos en `front/src/components/ui/correo/` (maqueta 05 D1–D3): `FilaCorreo` (logo de la cuenta, remitente en 800 si no está leído, asunto, por qué está ahí en `primary` o el extracto, punto `primary` de no leído y botón `small` con la acción), `BandejaCorreo` (tarjeta de encabezado con «De N correos de esta semana, M son para ti» y botón de actualizar, avisos por cuenta, «Lo importante», «N correos más» plegable y una línea de privacidad) y `CorreoAbierto` (una sola hoja con el correo en texto plano y la respuesta: indicación para Neka, borrador editable, Enviar / Cancelar y «Nada se envía hasta que tocas Enviar.»).

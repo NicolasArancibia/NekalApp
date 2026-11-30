@@ -11,6 +11,7 @@ export { default as Tag } from "./Tag";
 export type { TagTone } from "./Tag";
 export { default as IconBadge } from "./IconBadge";
 export { default as Field } from "./Field";
+export { default as CampoFecha } from "./CampoFecha";
 export { default as Toggle } from "./Toggle";
 export { default as Disclosure } from "./Disclosure";
 export { default as EmptyState } from "./EmptyState";

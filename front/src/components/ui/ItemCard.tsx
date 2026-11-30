@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Item, displayDate, passive } from "../../utils/model";
+import { etiquetaTipo } from "../../utils/etiquetaTipo";
 import { color, size, space } from "../../styles/theme";
 import { Card, IconBadge, ProgressBar, Tag, Txt } from "./base";
 
@@ -40,7 +41,7 @@ export default function ItemCard({
             {item.title}
           </Txt>
           <Txt variant="callout" tone="secondary" numberOfLines={1}>
-            {item.type}
+            {etiquetaTipo(item.type)}
             {passive(item) ? "" : ` · ${item.status}`}
             {item.scheduledAt || item.dueAt
               ? ` · ${displayDate(item.scheduledAt || item.dueAt)}${item.scheduledAt ? "" : " (límite)"}`

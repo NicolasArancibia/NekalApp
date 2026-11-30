@@ -8,6 +8,7 @@ import {
   passive,
   Workspace,
 } from "./model";
+import { ATRASADAS_ACTIVAS } from "./vistasActivas";
 
 // Cerebro común de las tres vistas del Espacio (spec B §3–4). Puro.
 export type Ventana = "hoy" | "semana" | "2semanas" | "todo";
@@ -51,7 +52,12 @@ export function estaAtrasada(i: Item, now: number): boolean {
   );
 }
 // Más recientes primero.
-export function atrasadas(d: AppData, now: number): Item[] {
+export function atrasadas(
+  d: AppData,
+  now: number,
+  activas = ATRASADAS_ACTIVAS,
+): Item[] {
+  if (!activas) return [];
   return timedItems(d)
     .filter((i) => estaAtrasada(i, now))
     .sort((a, b) => fechaDe(b).localeCompare(fechaDe(a)));
@@ -61,10 +67,17 @@ export const esImportante = (i: Item) =>
   i.priority === "urgente" || !!i.dueAt || i.type === "Deadline";
 
 // Lo atrasado sin completar cuenta como dentro; lo que se ve siempre, también.
-export function enVentana(i: Item, v: Ventana, now: number): boolean {
+export function enVentana(
+  i: Item,
+  v: Ventana,
+  now: number,
+  activas = ATRASADAS_ACTIVAS,
+): boolean {
   if (siempreVisible(i)) return true;
   const dias = diasHasta(fechaDe(i), now);
-  return dias < 0 ? i.status !== "completado" : dias < DIAS_VENTANA[v];
+  // Como en un calendario: lo que ya pasó, pasó (sigue en su día del calendario).
+  if (dias < 0) return activas && i.status !== "completado";
+  return dias < DIAS_VENTANA[v];
 }
 
 export function estadoDe(i: Item, d: AppData, v: Ventana, now: number): Estado {
@@ -89,7 +102,7 @@ export function cargaDe(i: Item, now: number): number {
 // El grupo y todos los que tiene adentro; groupId "" = la mesa entera.
 export function gruposBajo(d: AppData, a: Destino): Set<string> {
   const grupos = new Set([a.groupId]);
-  for (let creció = true; creció; ) {
+  for (let creció = true; creció;) {
     creció = false;
     for (const g of d.groups)
       if (
@@ -105,11 +118,7 @@ export function gruposBajo(d: AppData, a: Destino): Set<string> {
 }
 
 // Incluye subgrupos. Sin modelos de rutina.
-export function cargaDeContenedor(
-  d: AppData,
-  a: Destino,
-  now: number,
-): number {
+export function cargaDeContenedor(d: AppData, a: Destino, now: number): number {
   const grupos = gruposBajo(d, a);
   return timedItems(d)
     .filter((i) => i.workspaceId === a.workspaceId && grupos.has(i.groupId))
@@ -199,4 +208,3 @@ export function moverAFecha(
     startDate: dia < i.startDate ? dia : i.startDate,
   };
 }
-
