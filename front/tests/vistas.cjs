@@ -230,6 +230,50 @@ test("agruparNodos: la burbuja queda en el centro de lo que agrupa", () => {
   assert.equal(b.x, 55);
   assert.equal(b.y, 110);
 });
+// I4: con un solo sector (sin mesas) todo cae en un círculo completo.
+test("capacidadAnillos: crece con el anillo y descuenta el pasillo", () => {
+  const rs = tiempo.radiosPara(334);
+  const cap = tiempo.capacidadAnillos(rs, 40);
+  assert.ok(cap.hoy >= 6);
+  assert.ok(cap.hoy < cap.manana && cap.manana < cap.ventana);
+  assert.ok(cap.ventana < cap.sinFecha);
+  assert.ok(tiempo.capacidadAnillos(rs, 0).hoy > cap.hoy);
+});
+test("agruparNodos: con la capacidad del anillo no se agrupa lo que cabe", () => {
+  const rs = tiempo.radiosPara(334);
+  const nodos = fila("u", "ventana", 28);
+  const r = tiempo.agruparNodos(nodos, tiempo.capacidadAnillos(rs, 40));
+  assert.equal(r.puntos.length, 28);
+  assert.deepEqual(r.burbujas, []);
+});
+test("agruparNodos: con el centro, la burbuja queda sobre su anillo y no en medio", () => {
+  const c = 150;
+  const rd = 100;
+  // 8 puntos repartidos por todo el círculo a distancia 100 del centro.
+  const nodos = Array.from({ length: 8 }, (_, k) => {
+    const a = (k * 2 * Math.PI) / 8;
+    return nodo("n" + k, "u", "ventana", c + rd * Math.sin(a), c - rd * Math.cos(a));
+  });
+  const b = tiempo.agruparNodos(nodos, 6, c).burbujas[0];
+  const dist = Math.hypot(b.x - c, b.y - c);
+  assert.ok(Math.abs(dist - rd) < 1, "distancia " + dist);
+});
+test("agruparNodos: con el centro, la burbuja apunta hacia lo que agrupa", () => {
+  const c = 150;
+  const rd = 100;
+  // 3 a la vista y 4 apretados hacia la derecha (90°).
+  const arriba = [0, 10, 350].map((g, k) => {
+    const a = (g * Math.PI) / 180;
+    return nodo("a" + k, "u", "hoy", c + rd * Math.sin(a), c - rd * Math.cos(a));
+  });
+  const derecha = [80, 85, 90, 95].map((g, k) => {
+    const a = (g * Math.PI) / 180;
+    return nodo("d" + k, "u", "hoy", c + rd * Math.sin(a), c - rd * Math.cos(a));
+  });
+  const b = tiempo.agruparNodos([...arriba, ...derecha], 6, c).burbujas[0];
+  assert.ok(b.x > c + 90, "x " + b.x);
+  assert.ok(Math.abs(b.y - c) < 15, "y " + b.y);
+});
 test("agruparNodos: sectores y anillos distintos no se mezclan", () => {
   const nodos = [
     ...fila("u", "hoy", 4),

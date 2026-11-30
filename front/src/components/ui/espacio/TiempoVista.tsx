@@ -15,6 +15,7 @@ import { useApp } from "../../../utils/AppContext";
 import {
   acomodoTiempo,
   agruparNodos,
+  capacidadAnillos,
   Burbuja,
   diaDesdeRadio,
   NodoTiempo,
@@ -374,8 +375,15 @@ export default function TiempoVista({
   const mesas = new Map(data.workspaces.map((w) => [w.id, w]));
   const enSeleccion = seleccion.length > 0;
   const nodos = new Map((r?.nodos ?? []).map((n) => [n.id, n]));
-  // Más de 6 en un mismo sector y anillo: 3 puntos y una burbuja «+N».
-  const { puntos, burbujas } = useMemo(() => agruparNodos(r?.nodos ?? []), [r]);
+  // Lo que no cabe en una fila del anillo se junta en una burbuja «+N» sobre ese
+  // mismo anillo (I4: antes eran 6 por sector y la burbuja caía cerca del centro).
+  const { puntos, burbujas } = useMemo(
+    () =>
+      r
+        ? agruparNodos(r.nodos, capacidadAnillos(r.radios, PASILLO), c)
+        : agruparNodos([]),
+    [r, c],
+  );
   useEffect(() => {
     onCuenta?.(r ? r.nodos.length : 0);
   }, [r]);
