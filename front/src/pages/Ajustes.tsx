@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Platform, Share, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import { signOut } from "firebase/auth";
@@ -22,6 +23,7 @@ import { SeccionCuentas } from "../components/ui/conexiones";
 import HojaPlanes from "../components/ui/planes/HojaPlanes";
 import HojaTerminos from "../components/ui/legal/HojaTerminos";
 import { useEspacioPrefs } from "../components/ui/espacio/useEspacioPrefs";
+import { CLAVE_INTRO } from "../utils/introEspacio";
 import { pedirTutorial } from "../components/ui/tutorial";
 
 type Where = "neka" | "jornada" | "backup" | "json" | "trash";
@@ -529,6 +531,15 @@ export default function Ajustes({
               espacio.centro === "agujero" ? "esfera" : "agujero",
             )
           }
+        />
+        <Button
+          title="Ver la guía del Espacio"
+          variant="secondary"
+          onPress={() => {
+            // Se vuelve a mostrar la próxima vez que entres al Espacio.
+            AsyncStorage.removeItem(CLAVE_INTRO).catch(() => {});
+            onClose();
+          }}
         />
         <Button
           title="Ver tutorial"

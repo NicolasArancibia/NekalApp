@@ -8,7 +8,10 @@ Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anterio
 - Origen con letra en el punto: **G** Google, **O** Outlook, **N** Nekal. Colores nuevos en `theme.ts`: `color.origenGoogle` (`#1F7A52`) y `color.origenOutlook` (`#B4531F`), tomados de la maqueta. El traspaso decía logos: queda **pendiente la decisión de marca** (ver `DOCUMENTOS/V2/I4_REGISTRO_IMPLEMENTACION.md`).
 - Rótulos de anillos arriba, en columna, con un pasillo libre de 24° (`acomodoTiempo(..., pasillo)`).
 - Centro elegible: agujero negro (por defecto) o esfera de puntos. Se elige con el botón del encabezado y se guarda en el dispositivo (`nekal:espacio`).
-- Pendiente de esta parte: polvo estelar, partículas, easter egg de Neka en cohete, intro de cinco pasos y la esfera girando.
+- Leyenda Google · Outlook · Nekal junto al conteo, rótulo HOY, centro con brillo, disco y polvo, sin «Hoy lun 30». El centro se elige también en Ajustes.
+- Partículas que entran al centro y, muy rara vez, Neka en cohete (`ParticulasCentro`); sin movimiento con «Reducir movimiento».
+- Intro de cuatro pasos la primera vez en el Espacio (`IntroEspacio`): tarjeta abajo, lo que no se explica baja a 15 % de opacidad, y elige el centro. Se repite desde Ajustes → «Ver la guía del Espacio».
+- Pendiente: polvo estelar (contador, «ting», que el centro se coma lo que llega a su día), esfera girando y el paso 5 de la intro. Ver `DOCUMENTOS/V2/I4_REGISTRO_IMPLEMENTACION.md`.
 
 ## 29/11/2026 · Tutorial de primer uso (sin commit, por revisar)
 - Construido el tutorial de la maqueta `H_MAQUETA/04` (parte B): bienvenida con Neka (pose 3), seis pasos que iluminan una zona con un agujero y anillo (Resumen, Calendario, Espacio, IA y Perfil en la barra inferior; Ajustes en el engranaje del Perfil) y «Todo listo» (pose 1) con «Crear mi primera cosa» / «Ir al Resumen». Burbuja con Neka pose 15, puntos de avance, «Saltar» y «Siguiente»/«Terminar»; el agujero viaja con `motion.gentle`.

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import type { TabParamList } from "../navigation/TabNavigator";
 import {
@@ -19,11 +20,19 @@ import {
   useEspacioPrefs,
 } from "../components/ui/espacio";
 import HojaAtrasadas from "../components/ui/espacio/HojaAtrasadas";
+import IntroEspacio from "../components/ui/espacio/IntroEspacio";
 import TiempoVista from "../components/ui/espacio/TiempoVista";
 import { color, radius, shadow, size, space } from "../styles/theme";
 import { useApp } from "../utils/AppContext";
 import { atrasadas } from "../utils/espacio";
 import { Destino, GENERAL } from "../utils/estructura";
+import { abrirHoja, useHojasAbiertas } from "../utils/hojasAbiertas";
+import {
+  CLAVE_INTRO,
+  mostrarIntro,
+  PASOS_INTRO,
+  siguienteIntro,
+} from "../utils/introEspacio";
 import { activeItems, Item, Workspace } from "../utils/model";
 
 // El Espacio (spec H2 §4): una sola vista, el círculo del tiempo. El Plano
@@ -65,6 +74,37 @@ export default function EspacioTrabajo() {
       destino,
       marcada: marcadaId,
     });
+
+  // La guía de la primera vez (I4/10): una vez por dispositivo, cuando la
+  // pestaña está a la vista y no hay otra hoja ni el tutorial abiertos.
+  const hojas = useHojasAbiertas();
+  const enfocada = useIsFocused();
+  const [introVista, setIntroVista] = useState<boolean | null>(null);
+  const [paso, setPaso] = useState<number | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(CLAVE_INTRO)
+      .then((v) => setIntroVista(!mostrarIntro(v)))
+      .catch(() => setIntroVista(true));
+  }, [enfocada]);
+  useEffect(() => {
+    if (
+      introVista === false &&
+      paso === null &&
+      enfocada &&
+      hojas === 0 &&
+      !vacia &&
+      prefs.listo
+    )
+      setPaso(0);
+  }, [introVista, paso, enfocada, hojas, vacia, prefs.listo]);
+  // Mientras se ve, cuenta como hoja abierta: el modal de logro espera.
+  const enIntro = paso !== null;
+  useEffect(() => (enIntro ? abrirHoja() : undefined), [enIntro]);
+  const cerrarIntro = () => {
+    setPaso(null);
+    setIntroVista(true);
+    AsyncStorage.setItem(CLAVE_INTRO, "1").catch(() => {});
+  };
 
   if (!prefs.listo)
     return <View style={{ flex: 1, backgroundColor: color.background }} />;
@@ -187,6 +227,8 @@ export default function EspacioTrabajo() {
           <TiempoVista
             ventana={prefs.ventana}
             centro={prefs.centro}
+            quieto={enIntro}
+            paso={paso === null ? null : PASOS_INTRO[paso]}
             now={now}
             seleccion={seleccion}
             marcada={marcada}
@@ -202,6 +244,21 @@ export default function EspacioTrabajo() {
           />
         )}
       </View>
+
+      {paso !== null && (
+        <IntroEspacio
+          paso={PASOS_INTRO[paso]}
+          indice={paso}
+          centro={prefs.centro}
+          onCentro={prefs.setCentro}
+          onSiguiente={() => {
+            const sig = siguienteIntro(paso);
+            if (sig === null) cerrarIntro();
+            else setPaso(sig);
+          }}
+          onSaltar={cerrarIntro}
+        />
+      )}
 
       {!!aviso && (
         <View

@@ -23,6 +23,8 @@ const build = spawnSync(
     "src/utils/espacio.ts",
     "src/utils/rutinas.ts",
     "src/utils/acomodo/tiempo.ts",
+    "src/utils/acomodo/particulas.ts",
+    "src/utils/introEspacio.ts",
     "src/utils/acomodo/plano.ts",
     "src/utils/acomodo/mesas.ts",
     "src/utils/demo.ts",
@@ -106,6 +108,8 @@ require("./neka.cjs");
 require("./syncBanner.cjs");
 require("./conflictoLegible.cjs");
 require("./acomodo.cjs");
+require("./particulas.cjs");
+require("./introEspacio.cjs");
 require("./estructura.cjs");
 require("./espacio.cjs");
 require("./rutinas.cjs");
