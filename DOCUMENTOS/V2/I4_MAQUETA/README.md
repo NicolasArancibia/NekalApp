@@ -12,6 +12,7 @@ Maquetas de la renovación del Espacio. Son HTML para decidir, no pantallas de l
 | 06-elige-tu-centro.html | Intro con elección de centro (agujero o esfera) y polvo con «ting». |
 | **07-rotulos-con-pasillo.html** | **Aprobada por el autor (30/11/2026): rótulos de anillos arriba, en columna, con pasillo libre.** |
 | 09-neka-en-cohete.html | 08 con la imagen real de Neka en cohete (`img/neka-cohete-384.webp`; mandar con la carpeta `img/`). |
+| 11-selector-y-sin-fecha.html | 10 con el selector (Como ahora vs Propuesta) y «sin fecha» (anillo punteado vs cinturón que gira). Sin revisar en el navegador todavía. |
 | 10-mas-particulas.html | 09 con más partículas que entran al centro (cada 0,8 a 2,4 s, hasta 9 a la vez). |
 | 08-centro-que-se-lo-come-todo.html | 07 + partículas que entran al centro de vez en cuando y easter egg de Neka en cohete (dibujo provisorio hasta tener la imagen real). |
 
