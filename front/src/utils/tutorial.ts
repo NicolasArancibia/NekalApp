@@ -34,13 +34,13 @@ export const PASOS: PasoTutorial[] = [
       "En la Agenda ves cada día con sus horas y los choques. Neka puede arreglarlos por ti.",
   },
   {
-    // La pestaña Espacio se va a rediseñar: este texto es genérico a propósito.
+    // Al seguir desde aquí se abre la guía del Espacio (guiaEspacio.ts).
     id: "espacio",
     pestana: "EspacioTrabajo",
     objetivo: "tab:EspacioTrabajo",
     titulo: "Tu Espacio",
     texto:
-      "Todas tus cosas juntas, según qué tan pronto vienen. Toca una para ver qué es.",
+      "Todo lo que viene, de tus cuentas y de Nekal, en un solo círculo. El centro es hoy.",
   },
   {
     id: "ia",

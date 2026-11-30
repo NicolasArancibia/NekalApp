@@ -33,7 +33,7 @@ export const PASOS_INTRO: PasoIntro[] = [
     id: "anillos",
     titulo: "Más lejos, más adelante",
     texto:
-      "Cada anillo es un tramo de tiempo: mañana, esta semana, más adelante. El círculo punteado es lo que no tiene fecha.",
+      "Cada anillo es un tramo de tiempo: mañana, esta semana, más adelante. El cinturón de puntitos de afuera es lo que no tiene fecha.",
     foco: ["centro", "hoy", "manana", "vent", "sf"],
   },
   {

@@ -34,6 +34,10 @@ import {
   siguienteIntro,
 } from "../utils/introEspacio";
 import { activeItems, Item, Workspace } from "../utils/model";
+import {
+  terminarGuiaEspacio,
+  useGuiaEspacioPedida,
+} from "../utils/guiaEspacio";
 
 // El Espacio (spec H2 §4): una sola vista, el círculo del tiempo. El Plano
 // vive ahora en el Calendario; «Ver dónde está» lo abre ahí.
@@ -86,17 +90,23 @@ export default function EspacioTrabajo() {
       .then((v) => setIntroVista(!mostrarIntro(v)))
       .catch(() => setIntroVista(true));
   }, [enfocada]);
+  // El tutorial general puede pedir la guía al llegar al paso «Tu Espacio»: sale
+  // de inmediato, aunque no haya cosas todavía (el círculo se ve igual).
+  const pedida = useGuiaEspacioPedida();
   useEffect(() => {
+    if (pedida && paso === null && enfocada && prefs.listo) {
+      setPaso(0);
+      return;
+    }
     if (
       introVista === false &&
       paso === null &&
       enfocada &&
       hojas === 0 &&
-      !vacia &&
       prefs.listo
     )
       setPaso(0);
-  }, [introVista, paso, enfocada, hojas, vacia, prefs.listo]);
+  }, [pedida, introVista, paso, enfocada, hojas, prefs.listo]);
   // Mientras se ve, cuenta como hoja abierta: el modal de logro espera.
   const enIntro = paso !== null;
   useEffect(() => (enIntro ? abrirHoja() : undefined), [enIntro]);
@@ -104,7 +114,11 @@ export default function EspacioTrabajo() {
     setPaso(null);
     setIntroVista(true);
     AsyncStorage.setItem(CLAVE_INTRO, "1").catch(() => {});
+    terminarGuiaEspacio();
   };
+  // Con el Espacio vacío se ve el círculo hasta que la guía se haya visto; después,
+  // la invitación a crear la primera cosa.
+  const mostrarVacia = vacia && introVista === true && paso === null && !pedida;
 
   if (!prefs.listo)
     return <View style={{ flex: 1, backgroundColor: color.background }} />;
@@ -214,7 +228,7 @@ export default function EspacioTrabajo() {
       </View>
 
       <View style={{ flex: 1, marginTop: space.sm }}>
-        {vacia ? (
+        {mostrarVacia ? (
           <EmptyState
             pose={3}
             text="Crea tu primera cosa: una tarea, una nota o una mesa para ordenar lo tuyo."
@@ -289,7 +303,7 @@ export default function EspacioTrabajo() {
           <BarraSeleccion ids={seleccion} onListo={() => setSeleccion([])} />
         </View>
       ) : (
-        !vacia && (
+        !mostrarVacia && (
           <PressableScale
             onPress={() => setCrear({ workspaceId: GENERAL, groupId: "" })}
             accessibilityRole="button"
