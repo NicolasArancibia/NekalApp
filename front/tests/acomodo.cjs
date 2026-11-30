@@ -103,9 +103,12 @@ test("tiempo: notas e ideas no aparecen", () => {
     cosa({ id: "s" }),
   ]);
   const r = ti.acomodoTiempo(d, "semana", ahora, 300);
-  assert.deepEqual(r.nodos.map((x) => [x.id, x.anillo]), [["s", "sinFecha"]]);
+  assert.deepEqual(
+    r.nodos.map((x) => [x.id, x.anillo]),
+    [["s", "sinFecha"]],
+  );
 });
-test("tiempo: todo reparte hasta 30 días y lo posterior va al borde", () => {
+test("tiempo: todo reparte con escala progresiva (hasta 180 días), sin amontonar en el borde", () => {
   const d = conMesas([
     cosa({ id: "d2", dueAt: en(5) }),
     cosa({ id: "d30", dueAt: new Date(2030, 5, 2, 10).toISOString() }),
@@ -114,8 +117,8 @@ test("tiempo: todo reparte hasta 30 días y lo posterior va al borde", () => {
   const r = ti.acomodoTiempo(d, "todo", ahora, 300);
   const n = Object.fromEntries(r.nodos.map((x) => [x.id, radio(x, 300)]));
   assert.ok(Math.abs(n.d2 - r.radios.ventanaDesde) < 1e-6);
-  assert.ok(Math.abs(n.d30 - r.radios.ventanaHasta) < 1e-6);
-  assert.ok(Math.abs(n.d90 - r.radios.ventanaHasta) < 1e-6);
+  assert.ok(n.d30 > n.d2 && n.d30 < n.d90);
+  assert.ok(n.d90 < r.radios.ventanaHasta);
 });
 test("tiempo: sector de cada mesa con mínimo 30°", () => {
   const d = conMesas([
@@ -123,7 +126,10 @@ test("tiempo: sector de cada mesa con mínimo 30°", () => {
     cosa({ workspaceId: "a", dueAt: en(3) }),
   ]);
   const s = ti.sectores(d);
-  assert.deepEqual(s.map((x) => x.workspaceId), ["general", "a", "t"]);
+  assert.deepEqual(
+    s.map((x) => x.workspaceId),
+    ["general", "a", "t"],
+  );
   assert.equal(s[0].desde, 0);
   assert.equal(s.at(-1).hasta, 360);
   for (let k = 1; k < s.length; k++) assert.equal(s[k].desde, s[k - 1].hasta);
@@ -132,9 +138,15 @@ test("tiempo: sector de cada mesa con mínimo 30°", () => {
 });
 test("tiempo: sin solapes en un mismo anillo", () => {
   const d = conMesas([
-    ...Array.from({ length: 14 }, (_, k) => cosa({ id: `g${k}`, scheduledAt: en(3, 8 + (k % 10)) })),
-    ...Array.from({ length: 6 }, (_, k) => cosa({ id: `t${k}`, workspaceId: "t", dueAt: en(3, 12) })),
-    ...Array.from({ length: 9 }, (_, k) => cosa({ id: `v${k}`, dueAt: en(5 + (k % 4)) })),
+    ...Array.from({ length: 14 }, (_, k) =>
+      cosa({ id: `g${k}`, scheduledAt: en(3, 8 + (k % 10)) }),
+    ),
+    ...Array.from({ length: 6 }, (_, k) =>
+      cosa({ id: `t${k}`, workspaceId: "t", dueAt: en(3, 12) }),
+    ),
+    ...Array.from({ length: 9 }, (_, k) =>
+      cosa({ id: `v${k}`, dueAt: en(5 + (k % 4)) }),
+    ),
   ]);
   const r = ti.acomodoTiempo(d, "semana", ahora, 375);
   for (const anillo of ["hoy", "ventana"]) {
@@ -151,7 +163,14 @@ test("tiempo: sin solapes en un mismo anillo", () => {
 test("tiempo: diaDesdeRadio encaja por día", () => {
   const rs = ti.radiosPara(300);
   assert.deepEqual(
-    [rs.centro, rs.hoy, rs.manana, rs.ventanaDesde, rs.ventanaHasta, rs.sinFecha].map((x) => Math.round(x * 10) / 10),
+    [
+      rs.centro,
+      rs.hoy,
+      rs.manana,
+      rs.ventanaDesde,
+      rs.ventanaHasta,
+      rs.sinFecha,
+    ].map((x) => Math.round(x * 10) / 10),
     [21, 42, 72, 90, 120, 141],
   );
   const dia = (r, v = "semana") => ti.diaDesdeRadio(r, rs, v, ahora);
@@ -167,15 +186,28 @@ test("tiempo: diaDesdeRadio encaja por día", () => {
 test("tiempo: cuenta vacía", () => {
   const r = ti.acomodoTiempo(m.emptyData(), "semana", ahora, 300);
   assert.deepEqual(r.nodos, []);
-  assert.deepEqual(r.sectores, [{ workspaceId: "general", desde: 0, hasta: 360 }]);
+  assert.deepEqual(r.sectores, [
+    { workspaceId: "general", desde: 0, hasta: 360 },
+  ]);
 });
 
 // ---- Plano ----
 const pl = require("../.test-build/acomodo/plano.js");
-const g = (id, fields = {}) => ({ ...m.newGroup(id, "general"), id, ...fields });
+const g = (id, fields = {}) => ({
+  ...m.newGroup(id, "general"),
+  id,
+  ...fields,
+});
 const muchas = (n, fields) =>
-  Array.from({ length: n }, (_, k) => cosa({ id: `${fields.groupId || fields.workspaceId}-${k}`, x: k, ...fields }));
-const dentroDe = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+  Array.from({ length: n }, (_, k) =>
+    cosa({
+      id: `${fields.groupId || fields.workspaceId}-${k}`,
+      x: k,
+      ...fields,
+    }),
+  );
+const dentroDe = (p, r) =>
+  p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 
 test("plano: General primero y mesas en 2 columnas", () => {
   const d = {
@@ -195,40 +227,69 @@ test("plano: General primero y mesas en 2 columnas", () => {
     ],
   };
   const r = pl.acomodoPlanoLejos(d, "semana", ahora, 300);
-  assert.deepEqual(r.sueltas.map((i) => i.id), ["s1", "s2"]);
+  assert.deepEqual(
+    r.sueltas.map((i) => i.id),
+    ["s1", "s2"],
+  );
   assert.equal(r.masSueltas, 1);
-  assert.deepEqual(r.zonas.map((z) => [z.id, z.tipo, z.total]), [
-    ["casa", "grupo", 2],
-    ["a", "mesa", 9],
-    ["t", "mesa", 22],
-  ]);
+  assert.deepEqual(
+    r.zonas.map((z) => [z.id, z.tipo, z.total]),
+    [
+      ["casa", "grupo", 2],
+      ["a", "mesa", 9],
+      ["t", "mesa", 22],
+    ],
+  );
   const ancho = (300 - 2 * 12 - 8) / 2;
   const [casa, arte, trabajo] = r.zonas;
-  assert.deepEqual([casa.rect.x, arte.rect.x, casa.rect.w], [12, 12 + ancho + 8, ancho]);
+  assert.deepEqual(
+    [casa.rect.x, arte.rect.x, casa.rect.w],
+    [12, 12 + ancho + 8, ancho],
+  );
   assert.equal(casa.rect.y, arte.rect.y);
   assert.equal(casa.rect.h, 76);
   assert.ok(Math.abs(trabajo.rect.h - 38 * Math.sqrt(22)) < 1e-6);
   assert.equal(trabajo.rect.x, 12); // va a la columna más corta
-  assert.deepEqual(trabajo.hijos.map((z) => [z.nombre, z.total]), [["Lanzamiento", 14], ["Operación", 8]]);
+  assert.deepEqual(
+    trabajo.hijos.map((z) => [z.nombre, z.total]),
+    [
+      ["Lanzamiento", 14],
+      ["Operación", 8],
+    ],
+  );
   for (const z of r.zonas) assert.ok(r.alto >= z.rect.y + z.rect.h);
 });
 test("plano: puntos deterministas y dentro de su zona", () => {
   const ids = Array.from({ length: 12 }, (_, k) => `p${k}`);
   const rect = { x: 10, y: 20, w: 150, h: 100 };
   const a = pl.puntosEn(ids, rect, () => "on");
-  assert.deepEqual(pl.puntosEn(ids, rect, () => "on"), a);
+  assert.deepEqual(
+    pl.puntosEn(ids, rect, () => "on"),
+    a,
+  );
   for (const p of a)
     assert.ok(((p.x - 85) / 75) ** 2 + ((p.y - 70) / 50) ** 2 <= 1 + 1e-9);
   for (let i = 0; i < a.length; i++)
     for (let j = i + 1; j < a.length; j++)
       assert.ok(Math.hypot(a[i].x - a[j].x, a[i].y - a[j].y) >= 8);
-  const d = conMesas([...muchas(30, { workspaceId: "t" }), ...muchas(3, { workspaceId: "a" })]);
+  const d = conMesas([
+    ...muchas(30, { workspaceId: "t" }),
+    ...muchas(3, { workspaceId: "a" }),
+  ]);
   for (const z of pl.acomodoPlanoLejos(d, "semana", ahora, 375).zonas)
     for (const p of z.puntos) assert.ok(dentroDe(p, z.rect));
 });
 test("plano: grilla ordenada por x", () => {
-  const d = conMesas([cosa({ id: "a", x: 1 }), cosa({ id: "b", x: 2 }), cosa({ id: "c", x: 0 })]);
-  const r = pl.acomodoPlanoCerca(d, { workspaceId: "general", groupId: "" }, 300);
+  const d = conMesas([
+    cosa({ id: "a", x: 1 }),
+    cosa({ id: "b", x: 2 }),
+    cosa({ id: "c", x: 0 }),
+  ]);
+  const r = pl.acomodoPlanoCerca(
+    d,
+    { workspaceId: "general", groupId: "" },
+    300,
+  );
   const w = (300 - 2 * 12 - 8) / 2;
   assert.deepEqual(r.sueltas, [
     { id: "c", rect: { x: 12, y: 8, w, h: 50 } },
@@ -237,30 +298,54 @@ test("plano: grilla ordenada por x", () => {
   ]);
 });
 test("plano: tope de fichas", () => {
-  const d = { ...conMesas(muchas(60, { workspaceId: "t", groupId: "G" })), groups: [g("G", { workspaceId: "t" })] };
-  const [z] = pl.acomodoPlanoCerca(d, { workspaceId: "t", groupId: "" }, 375).zonas;
+  const d = {
+    ...conMesas(muchas(60, { workspaceId: "t", groupId: "G" })),
+    groups: [g("G", { workspaceId: "t" })],
+  };
+  const [z] = pl.acomodoPlanoCerca(
+    d,
+    { workspaceId: "t", groupId: "" },
+    375,
+  ).zonas;
   assert.equal(pl.TOPE_FICHAS, 8);
   assert.deepEqual([z.fichas.length, z.mas], [8, 52]);
-  assert.deepEqual(z.fichas.map((f) => f.id), muchas(8, { groupId: "G" }).map((i) => i.id));
+  assert.deepEqual(
+    z.fichas.map((f) => f.id),
+    muchas(8, { groupId: "G" }).map((i) => i.id),
+  );
 });
 test("plano: subgrupo debajo de su padre", () => {
   const d = {
-    ...conMesas([...muchas(3, { groupId: "A" }), ...muchas(1, { groupId: "B" })]),
+    ...conMesas([
+      ...muchas(3, { groupId: "A" }),
+      ...muchas(1, { groupId: "B" }),
+    ]),
     groups: [g("A", { name: "A" }), g("B", { name: "B", parentId: "A" })],
   };
-  const r = pl.acomodoPlanoCerca(d, { workspaceId: "general", groupId: "" }, 300);
+  const r = pl.acomodoPlanoCerca(
+    d,
+    { workspaceId: "general", groupId: "" },
+    300,
+  );
   const [a] = r.zonas;
   const [b] = a.hijos;
   const ultima = a.fichas.at(-1).rect;
   assert.ok(b.rect.y >= ultima.y + ultima.h);
   assert.ok(b.rect.x > a.rect.x && b.rect.x + b.rect.w < a.rect.x + a.rect.w);
   assert.ok(b.rect.y + b.rect.h <= a.rect.y + a.rect.h);
-  assert.deepEqual(b.fichas.map((f) => f.id), ["B-0"]);
+  assert.deepEqual(
+    b.fichas.map((f) => f.id),
+    ["B-0"],
+  );
   assert.ok(r.alto >= a.rect.y + a.rect.h);
 });
 test("plano: indiceEn al soltar entre dos fichas", () => {
   const d = conMesas(muchas(3, { workspaceId: "general" }));
-  const r = pl.acomodoPlanoCerca(d, { workspaceId: "general", groupId: "" }, 300);
+  const r = pl.acomodoPlanoCerca(
+    d,
+    { workspaceId: "general", groupId: "" },
+    300,
+  );
   const z = { fichas: r.sueltas };
   assert.equal(pl.indiceEn(z, 5, 2), 0);
   assert.equal(pl.indiceEn(z, 150, 30), 1);
@@ -270,7 +355,11 @@ test("plano: indiceEn al soltar entre dos fichas", () => {
 test("plano: cuenta vacía", () => {
   const lejos = pl.acomodoPlanoLejos(m.emptyData(), "semana", ahora, 375);
   assert.deepEqual([lejos.sueltas, lejos.masSueltas, lejos.zonas], [[], 0, []]);
-  const cerca = pl.acomodoPlanoCerca(m.emptyData(), { workspaceId: "general", groupId: "" }, 375);
+  const cerca = pl.acomodoPlanoCerca(
+    m.emptyData(),
+    { workspaceId: "general", groupId: "" },
+    375,
+  );
   assert.deepEqual([cerca.sueltas, cerca.zonas], [[], []]);
   assert.ok(lejos.alto >= 0 && cerca.alto >= 0);
 });
@@ -295,9 +384,15 @@ const tres = () => ({
 test("mesas: General arriba y mesas debajo en el mismo eje", () => {
   const { pisos } = me.acomodoMesas(tres(), arriba, "semana", ahora);
   const general = pisos.find((p) => p.id === "general");
-  assert.deepEqual([general.tipo, general.z, general.vidrio], ["general", 0, false]);
+  assert.deepEqual(
+    [general.tipo, general.z, general.vidrio],
+    ["general", 0, false],
+  );
   assert.deepEqual(centro(general), { x: 0, y: 0 });
-  assert.deepEqual(general.cubitos.map((c) => c.id), ["s1"]);
+  assert.deepEqual(
+    general.cubitos.map((c) => c.id),
+    ["s1"],
+  );
   const mesas = pisos.filter((p) => p.tipo === "mesa");
   assert.deepEqual(mesas.map((p) => p.id).sort(), ["a", "e", "t"]);
   for (const p of mesas) assert.equal(p.z, -150);
@@ -316,7 +411,11 @@ test("mesas: tamaño acotado", () => {
     ...m.emptyData(),
     workspaces: [
       ...m.emptyData().workspaces,
-      ...Array.from({ length: 25 }, (_, k) => ({ id: `w${k}`, name: `Mesa ${k}`, color: "#3366ff" })),
+      ...Array.from({ length: 25 }, (_, k) => ({
+        id: `w${k}`,
+        name: `Mesa ${k}`,
+        color: "#3366ff",
+      })),
     ],
     items: muchas(60, { workspaceId: "w0" }),
   };
@@ -326,9 +425,13 @@ test("mesas: tamaño acotado", () => {
   const nivel = pisos.filter((p) => p.z === -150);
   for (let i = 0; i < nivel.length; i++)
     for (let j = i + 1; j < nivel.length; j++) {
-      const a = nivel[i], b = nivel[j];
+      const a = nivel[i],
+        b = nivel[j];
       assert.ok(
-        a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y,
+        a.x + a.w <= b.x ||
+          b.x + b.w <= a.x ||
+          a.y + a.h <= b.y ||
+          b.y + b.h <= a.y,
         `${a.id} y ${b.id} se tapan`,
       );
     }
@@ -339,7 +442,12 @@ test("mesas: altura = carga y nota plana", () => {
   assert.equal(me.altoCubito(9), 20);
   assert.equal(me.altoCubito(100), 26);
   assert.deepEqual(
-    [me.grosorPiso(0, "mesa"), me.grosorPiso(1000, "general"), me.grosorPiso(0, "grupo"), me.grosorPiso(1000, "rutina")],
+    [
+      me.grosorPiso(0, "mesa"),
+      me.grosorPiso(1000, "general"),
+      me.grosorPiso(0, "grupo"),
+      me.grosorPiso(1000, "rutina"),
+    ],
     [10, 24, 5, 10],
   );
   assert.ok(me.grosorPiso(8, "mesa") > me.grosorPiso(2, "mesa"));
@@ -348,7 +456,13 @@ test("mesas: altura = carga y nota plana", () => {
     cosa({ id: "dura", type: "Meeting", difficulty: 3, duration: 180, x: 1 }),
   ]);
   const [general] = me.acomodoMesas(d, arriba, "semana", ahora).pisos;
-  assert.deepEqual(general.cubitos.map((c) => [c.id, c.alto]), [["nota", 1], ["dura", 20]]);
+  assert.deepEqual(
+    general.cubitos.map((c) => [c.id, c.alto]),
+    [
+      ["nota", 1],
+      ["dura", 20],
+    ],
+  );
   const [a, b] = general.cubitos;
   assert.equal(b.x - a.x, 56);
   assert.equal(a.lado, 48);
@@ -359,24 +473,46 @@ test("mesas: en una mesa, General es vidrio y aparecen sus grupos", () => {
     groups: [g("lan", { workspaceId: "t", name: "Lanzamiento" })],
   };
   d.items.push(cosa({ id: "l1", workspaceId: "t", groupId: "lan" }));
-  const { pisos, cables } = me.acomodoMesas(d, { workspaceId: "t", ruta: [] }, "semana", ahora);
+  const { pisos, cables } = me.acomodoMesas(
+    d,
+    { workspaceId: "t", ruta: [] },
+    "semana",
+    ahora,
+  );
   const p = Object.fromEntries(pisos.map((x) => [x.id, x]));
-  assert.deepEqual([p.general.vidrio, p.general.cubitos, p.general.puntos], [true, [], []]);
+  assert.deepEqual(
+    [p.general.vidrio, p.general.cubitos, p.general.puntos],
+    [true, [], []],
+  );
   assert.deepEqual([p.t.vidrio, p.t.z], [false, -150]);
-  assert.deepEqual(p.t.cubitos.map((c) => c.id), ["t-0", "t-1", "t-2", "t-3"]);
-  assert.deepEqual([p.lan.tipo, p.lan.z, p.lan.puntos.map((x) => x.id)], ["grupo", -290, ["l1"]]);
+  assert.deepEqual(
+    p.t.cubitos.map((c) => c.id),
+    ["t-0", "t-1", "t-2", "t-3"],
+  );
+  assert.deepEqual(
+    [p.lan.tipo, p.lan.z, p.lan.puntos.map((x) => x.id)],
+    ["grupo", -290, ["l1"]],
+  );
   assert.deepEqual([p.a.vidrio, p.e.vidrio], [true, true]);
   assert.deepEqual(cables, []);
   // Las mesas siguen en el mismo lugar que vistas desde arriba.
-  const desdeArriba = me.acomodoMesas(d, arriba, "semana", ahora).pisos.find((x) => x.id === "t");
+  const desdeArriba = me
+    .acomodoMesas(d, arriba, "semana", ahora)
+    .pisos.find((x) => x.id === "t");
   assert.deepEqual([p.t.x, p.t.y], [desdeArriba.x, desdeArriba.y]);
-  const sub = centro(p.lan), padre = centro(p.t);
+  const sub = centro(p.lan),
+    padre = centro(p.t);
   assert.ok(Math.hypot(sub.x - padre.x, sub.y - padre.y) < 1e-9);
 });
 test("mesas: mesa conectada sólida y con cable", () => {
   const d = tres();
   d.items.find((i) => i.id === "t-1").dependencies = ["a-0"];
-  const { pisos, cables } = me.acomodoMesas(d, { workspaceId: "t", ruta: [] }, "semana", ahora);
+  const { pisos, cables } = me.acomodoMesas(
+    d,
+    { workspaceId: "t", ruta: [] },
+    "semana",
+    ahora,
+  );
   const p = Object.fromEntries(pisos.map((x) => [x.id, x]));
   assert.deepEqual([p.a.vidrio, p.e.vidrio], [false, true]);
   assert.equal(p.a.puntos.length, 2);
@@ -384,23 +520,49 @@ test("mesas: mesa conectada sólida y con cable", () => {
   const cubo = p.t.cubitos.find((c) => c.id === "t-1");
   const punto = p.a.puntos.find((x) => x.id === "a-0");
   assert.deepEqual(cables[0].hasta, { x: punto.x, y: punto.y, z: -150 });
-  assert.deepEqual(cables[0].desde, { x: cubo.x + cubo.lado / 2, y: cubo.y + cubo.lado / 2, z: -150 + cubo.alto });
+  assert.deepEqual(cables[0].desde, {
+    x: cubo.x + cubo.lado / 2,
+    y: cubo.y + cubo.lado / 2,
+    z: -150 + cubo.alto,
+  });
 });
 test("mesas: elegir cubito antes que piso", () => {
-  const d = conMesas([cosa({ id: "c1", type: "Meeting", difficulty: 2, duration: 60 })]);
+  const d = conMesas([
+    cosa({ id: "c1", type: "Meeting", difficulty: 2, duration: 60 }),
+  ]);
   const { pisos } = me.acomodoMesas(d, arriba, "semana", ahora);
   const cam = { giro: 0.4, inclinacion: 0.95, zoom: 1, cx: 200, cy: 300 };
   const [general] = pisos;
   const c = general.cubitos[0];
-  const arribaDelCubo = pr.proyectar({ x: c.x + c.lado / 2, y: c.y + c.lado / 2, z: c.alto }, cam);
-  assert.deepEqual(me.elegir(pisos, cam, arribaDelCubo.x, arribaDelCubo.y), { tipo: "cubito", id: "c1" });
-  const esquina = pr.proyectar({ x: general.x + general.w - 6, y: general.y + general.h - 6, z: 0 }, cam);
-  assert.deepEqual(me.elegir(pisos, cam, esquina.x, esquina.y), { tipo: "piso", id: "general" });
+  const arribaDelCubo = pr.proyectar(
+    { x: c.x + c.lado / 2, y: c.y + c.lado / 2, z: c.alto },
+    cam,
+  );
+  assert.deepEqual(me.elegir(pisos, cam, arribaDelCubo.x, arribaDelCubo.y), {
+    tipo: "cubito",
+    id: "c1",
+  });
+  const esquina = pr.proyectar(
+    { x: general.x + general.w - 6, y: general.y + general.h - 6, z: 0 },
+    cam,
+  );
+  assert.deepEqual(me.elegir(pisos, cam, esquina.x, esquina.y), {
+    tipo: "piso",
+    id: "general",
+  });
   assert.equal(me.elegir(pisos, cam, -5000, -5000), null);
 });
 test("mesas: cuenta vacía", () => {
-  const { pisos, cables } = me.acomodoMesas(m.emptyData(), arriba, "semana", ahora);
-  assert.deepEqual(pisos.map((p) => [p.id, p.cubitos.length, p.puntos.length]), [["general", 0, 0]]);
+  const { pisos, cables } = me.acomodoMesas(
+    m.emptyData(),
+    arriba,
+    "semana",
+    ahora,
+  );
+  assert.deepEqual(
+    pisos.map((p) => [p.id, p.cubitos.length, p.puntos.length]),
+    [["general", 0, 0]],
+  );
   assert.deepEqual(cables, []);
 });
 
@@ -435,7 +597,10 @@ test("tiempo: sin pasillo, el acomodo es el de siempre", () => {
 });
 test("prefs del Espacio: centro por defecto y valores válidos", () => {
   const pe = require("../.test-build/prefsEspacio");
-  assert.deepEqual(pe.leerPrefs(null), { ventana: "semana", centro: "agujero" });
+  assert.deepEqual(pe.leerPrefs(null), {
+    ventana: "semana",
+    centro: "agujero",
+  });
   assert.deepEqual(pe.leerPrefs('{"ventana":"todo","centro":"esfera"}'), {
     ventana: "todo",
     centro: "esfera",

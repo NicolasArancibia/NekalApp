@@ -114,6 +114,7 @@ require("./conflictoLegible.cjs");
 require("./acomodo.cjs");
 require("./particulas.cjs");
 require("./centro.cjs");
+require("./selector.cjs");
 require("./introEspacio.cjs");
 require("./estructura.cjs");
 require("./espacio.cjs");
