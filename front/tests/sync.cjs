@@ -118,8 +118,37 @@ assert.deepEqual(
   assert.deepEqual(m.conflicts, []);
   assert.equal(m.records["items/a"].deletedAt, "2026-11-19T04:10:15.698Z");
 }
+// I1 (conflictos del espejo): dos dispositivos sincronizan a la vez y los dos
+// mandan a la papelera el mismo ítem (repetido o borrado afuera), cada uno con
+// su hora. Es la misma decisión: no es un conflicto; queda la hora más antigua.
+{
+  const nube = recordsOf(a);
+  nube["items/a"] = {
+    ...nube["items/a"],
+    deletedAt: "2026-11-29T10:00:05.000Z",
+    updatedAt: "2026-11-29T10:00:05.000Z",
+  };
+  const borradoAqui = {
+    ...a,
+    items: [
+      {
+        ...a.items[0],
+        deletedAt: "2026-11-29T10:00:07.000Z",
+        updatedAt: "2026-11-29T10:00:07.000Z",
+      },
+    ],
+  };
+  const m = mergeOperation(nube, operation(a, borradoAqui));
+  assert.deepEqual(m.conflicts, []);
+  assert.equal(m.records["items/a"].deletedAt, "2026-11-29T10:00:05.000Z");
+  // Uno lo borra y el otro le cambia el título: sigue siendo conflicto.
+  const titulo = edit(a, { title: "Otro" });
+  assert.deepEqual(mergeOperation(nube, operation(a, titulo)).conflicts, [
+    "items/a",
+  ]);
+}
 console.log(
-  "OK sync: normalization, field merge, same-field conflict, duplicate rewards, deletion conflict, missing settings record, layout-only difference",
+  "OK sync: normalization, field merge, same-field conflict, duplicate rewards, deletion conflict, missing settings record, layout-only difference, same deletion twice",
 );
 (async () => {
   let snapshot = { revision: 1, records: recordsOf(a) },

@@ -20,6 +20,8 @@ import {
 } from "../components/ui/base";
 import { SeccionCuentas } from "../components/ui/conexiones";
 import HojaPlanes from "../components/ui/planes/HojaPlanes";
+import HojaTerminos from "../components/ui/legal/HojaTerminos";
+import { pedirTutorial } from "../components/ui/tutorial";
 
 type Where = "neka" | "jornada" | "backup" | "json" | "trash";
 
@@ -72,6 +74,7 @@ export default function Ajustes({
   } = useApp();
   const [cuentaError, setCuentaError] = useState("");
   const [planes, setPlanes] = useState(false);
+  const [terminos, setTerminos] = useState(false);
   const [json, setJson] = useState(""),
     [showJson, setShowJson] = useState(false),
     [confirmRecovery, setConfirmRecovery] = useState(false);
@@ -516,6 +519,19 @@ export default function Ajustes({
         </Txt>
       </Section>
       <Section title="Sobre Nekal">
+        <Button
+          title="Ver tutorial"
+          variant="secondary"
+          onPress={() => {
+            onClose();
+            pedirTutorial();
+          }}
+        />
+        <Button
+          title="Términos y privacidad"
+          variant="secondary"
+          onPress={() => setTerminos(true)}
+        />
         <Disclosure title="¿Cómo se calculan los puntos?">
           <Txt>
             Los puntos muestran lo que haces en Nekal. Las tareas que creas aquí
@@ -556,6 +572,7 @@ export default function Ajustes({
         </Txt>
       </Section>
       <HojaPlanes visible={planes} onClose={() => setPlanes(false)} />
+      <HojaTerminos visible={terminos} onClose={() => setTerminos(false)} />
     </Sheet>
   );
 }

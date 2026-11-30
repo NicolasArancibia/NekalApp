@@ -28,6 +28,9 @@ export const color = {
   sombraPiso: "rgba(70, 40, 140, 0.20)",
   // Gamificación (subproyecto E): medalla bloqueada.
   medallaApagada: "#F6F3FC",
+  // Tutorial (maqueta H/04): la app se oscurece alrededor de lo que se ilumina.
+  spotlight: "rgba(32, 20, 54, 0.66)",
+  spotlightRing: "#BBA3F6",
 } as const;
 // Tonos del heatmap de tus días, de 0 (nada) a 4 (todo listo). Spec E §4.
 export const heat = [
@@ -51,6 +54,8 @@ export const radius = { sm: 12, badge: 14, md: 20, lg: 26, pill: 999 } as const;
 export const shadow = {
   card: "0px 6px 20px rgba(90, 51, 164, 0.08)",
   raised: "0px 12px 32px rgba(40, 20, 90, 0.18)",
+  // Agujero del tutorial: una sombra enorme oscurece todo menos la zona iluminada.
+  spotlight: "0px 0px 0px 2000px rgba(32, 20, 54, 0.66)",
 } as const;
 export type Weight = 400 | 500 | 600 | 700 | 800;
 export const font: Record<Weight, string> = {

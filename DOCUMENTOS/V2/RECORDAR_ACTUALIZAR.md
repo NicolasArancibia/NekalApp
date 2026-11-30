@@ -1,0 +1,24 @@
+# Recordar actualizar
+
+Hay piezas de Nekal que **describen** la app: el tutorial, los términos y la privacidad, la hoja de planes, la mega maqueta y el sistema de diseño. Cuando la app cambia, se quedan atrás sin avisar. Esta lista dice qué revisar después de cada cambio.
+
+**Regla:** al terminar cualquier corrida que cambie una pantalla, lo que se guarda o lo que se conecta, recorre esta tabla y marca en el registro de la corrida lo que actualizaste (o escribe «no aplica»).
+
+| Si cambia… | Revisa… |
+|---|---|
+| Una pestaña o lo que se ve en ella (por ejemplo, la **renovación del Espacio**: galaxia, ramas, agujero negro) | Los pasos del **tutorial** que apuntan a esa pestaña (texto y zona iluminada); la mega maqueta; `SISTEMA_DE_DISENO/` |
+| Lo que se guarda en la nube (Firestore) o en el dispositivo | **Privacidad** (qué se guarda y dónde); la sección «Privacidad» de Ajustes |
+| Las conexiones (Google, Outlook u otra cuenta, permisos nuevos) | **Términos y privacidad** (qué permisos se piden y para qué); el paso «Conecta tus cuentas» del tutorial |
+| Neka o la IA (modelo, qué lee, límites) | **Privacidad** (qué se manda a la IA); la hoja de **planes** si cambia el límite diario |
+| El puntaje, los logros o el nivel | El paso del **tutorial** que los explica; los textos de Ajustes sobre puntos |
+| Los planes o los precios | La **hoja de planes** (`components/ui/planes/HojaPlanes.tsx`); los **términos** (pago y cancelación) |
+| Amigos (qué se comparte) | **Privacidad** (qué ven tus amigos) |
+| El dominio o el hosting | **Términos** (dirección de la web); orígenes en Google, Microsoft y reCAPTCHA |
+
+## Dónde vive cada pieza
+
+- Tutorial: `front/src/components/ui/tutorial/` (los pasos están en una lista; cambiar un paso no exige tocar la lógica).
+- Términos y privacidad: el texto vive en el código de la app (Ajustes → «Términos y privacidad») y una copia en `DOCUMENTOS/V2/I_TERMINOS_Y_PRIVACIDAD.md`. Si cambias uno, cambia el otro.
+- Planes: `front/src/components/ui/planes/HojaPlanes.tsx`.
+- Mega maqueta: `DOCUMENTOS/V2/MEGA_MAQUETA/`.
+- Sistema de diseño: `SISTEMA_DE_DISENO/` (anota el cambio en `REGISTRO_DE_CAMBIOS.md`).

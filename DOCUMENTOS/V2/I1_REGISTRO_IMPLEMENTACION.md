@@ -43,6 +43,21 @@ Visto en el navegador, tamaño iPhone, modo invitado con datos de ejemplo: Resum
 - **Los sectores del círculo siguen siendo mesas** («General», «Casa»…). Se rehacen con la galaxia (corrida 4: ramas por Google, Outlook, Nekal).
 - **Logros** «Primera mesa», «Primera rutina» y «Primera meta» siguen en el catálogo (25) y en el contador del Perfil. No se tocaron para no mover el progreso ya ganado; se resuelve con el puntaje nuevo.
 - Al abrir «Tarea» desde «Nuevo» en el Espacio, el fondo mostró el Calendario. Hay que revisar si el toque atraviesa la hoja y cambia de pestaña.
-- **Aviso «.» de la consola** (`Unexpected text node: .`): el subagente lo ubicó en el `return` principal de `TiempoVista.tsx` (el círculo), pero no encontró la línea exacta; en la web no rompe nada. Hay que mirarlo antes de pasar a nativo.
+- **Aviso «.» de la consola** (`Unexpected text node: .`): **no es del círculo**. Revisado el 29/11:
+  - Aparece al cargar la app con la cuenta real, pero no en modo invitado.
+  - Cuando la app ya cargó, no queda ningún «.» suelto en el árbol de React, así que es un instante de la carga y depende de los datos de la cuenta.
+  - En la web no rompe nada. En nativo podría hacer caer la pantalla, así que hay que buscarlo antes de probar en el iPhone. La forma de hacerlo es registrar `console.error` antes de que cargue la app.
 - Los ítems antiguos con tipo Visita o Meeting siguen existiendo y se ven como «Reunión».
-- Causa de los conflictos, dominio, hosting, términos, tutorial y MCP: corridas 2, 3 y 5.
+- Dominio, hosting y MCP: corridas 3 y 5.
+
+## Causa de los conflictos (29/11)
+
+Se encontró una causa y quedó demostrada con una prueba:
+
+- El espejo de calendarios corre en cada dispositivo. Si dos dispositivos sincronizan a la vez, los dos mandan a la papelera el mismo ítem (repetido, o borrado en Google u Outlook). Cada uno usa su propia hora en `deletedAt`.
+- La mezcla (`syncModel.ts` → `mergeOperation`) tomaba eso como «cambiaste lo mismo en dos lugares» y abría la hoja de conflictos.
+- **Arreglo:** si los dos lados borran algo que antes no estaba borrado, es la misma decisión. Queda la hora más antigua y no hay conflicto.
+- Si un lado borra y el otro cambia otra cosa, por ejemplo el título, sigue siendo conflicto, como corresponde.
+- La prueba está en `tests/sync.cjs` («same deletion twice»).
+
+Puede haber otras causas. Si vuelve a aparecer la hoja de conflictos, anota qué ítem era.

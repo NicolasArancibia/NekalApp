@@ -18,6 +18,7 @@ import HojaPlan from "../components/ui/neka/HojaPlan";
 import CapaGrabando from "../components/ui/neka/CapaGrabando";
 import LogroNuevo from "../components/ui/progreso/LogroNuevo";
 import { HojaConectar } from "../components/ui/conexiones";
+import { Tutorial } from "../components/ui/tutorial";
 
 export type TabParamList = {
   Resumen: undefined;
@@ -83,6 +84,7 @@ export default function TabNavigator() {
                   <LogroNuevo
                     onVerLogros={() => props.navigation.navigate("Perfil")}
                   />
+                  <Tutorial irA={(p) => props.navigation.navigate(p)} />
                 </>
               )}
             >

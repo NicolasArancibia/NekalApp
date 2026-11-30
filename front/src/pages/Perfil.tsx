@@ -28,6 +28,7 @@ import TarjetaNivel from "../components/ui/progreso/TarjetaNivel";
 import GrillaLogros from "../components/ui/progreso/GrillaLogros";
 import HojaLogros from "../components/ui/progreso/HojaLogros";
 import FilaMesa from "../components/ui/progreso/FilaMesa";
+import { useObjetivoTutorial } from "../components/ui/tutorial";
 import SeccionAmigos from "../components/ui/amigos/SeccionAmigos";
 import HojaAmigos, { Pagina } from "../components/ui/amigos/HojaAmigos";
 import Login from "./Login";
@@ -45,6 +46,7 @@ export default function Perfil() {
     [verLogros, setVerLogros] = useState(false),
     [hoja, setHoja] = useState<Pagina | null>(null);
   const amigos = useAmigos();
+  const botonAjustes = useObjetivoTutorial("ajustes");
   const [profileBase, setProfileBase] = useState(data.profile);
   const route = useRoute<RouteProp<TabParamList, "Perfil">>();
   const navigation = useNavigation();
@@ -104,23 +106,25 @@ export default function Perfil() {
                 )}
               </PressableScale>
             )}
-            <PressableScale
-              onPress={() => setSettings(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Ajustes"
-              style={{
-                width: size.minTouch,
-                height: size.minTouch,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Ionicons
-                name="settings-outline"
-                size={size.icon + 2}
-                color={color.primary}
-              />
-            </PressableScale>
+            <View ref={botonAjustes} collapsable={false}>
+              <PressableScale
+                onPress={() => setSettings(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Ajustes"
+                style={{
+                  width: size.minTouch,
+                  height: size.minTouch,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons
+                  name="settings-outline"
+                  size={size.icon + 2}
+                  color={color.primary}
+                />
+              </PressableScale>
+            </View>
           </View>
         }
       />

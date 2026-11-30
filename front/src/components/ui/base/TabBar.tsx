@@ -14,6 +14,7 @@ import { useNeka } from "../../../utils/NekaContext";
 import { useAmigos } from "../../../utils/AmigosContext";
 import Contador from "./Contador";
 import Txt from "./Txt";
+import { useBarraTutorial } from "../tutorial/registro";
 
 const tabs: Record<
   string,
@@ -87,8 +88,14 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const neka = useNeka();
   const { solicitudes } = useAmigos();
+  // El tutorial ilumina cada pestaña (components/ui/tutorial).
+  const barra = useBarraTutorial(
+    state.routes.map((r) => r.name),
+    size.tabBar,
+  );
   return (
     <View
+      ref={barra}
       accessibilityRole="tablist"
       style={{
         flexDirection: "row",

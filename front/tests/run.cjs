@@ -52,6 +52,8 @@ const build = spawnSync(
     "src/utils/conexiones/correo.ts",
     "src/utils/conexiones/correoNeka.ts",
     "src/utils/conexiones/bandeja.ts",
+    "src/utils/tutorial.ts",
+    "src/utils/legal.ts",
     "--outDir",
     ".test-build",
     "--module",
@@ -117,4 +119,6 @@ require("./progreso.cjs");
 require("./amigos.cjs");
 require("./conexiones.cjs");
 require("./correo.cjs");
+require("./tutorial.cjs");
+require("./legal.cjs");
 require("./styles.cjs");

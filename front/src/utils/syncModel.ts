@@ -195,11 +195,26 @@ export function mergeOperation(
   // (dataOf lo lee así): si no, el primer cambio de una cuenta vieja choca.
   const porDefecto = recordsOf(emptyData());
   for (const edit of op.edits) {
-    const current =
+    let current =
       remote[edit.path] ??
       (edit.path.startsWith("settings/") ? porDefecto[edit.path] : null) ??
       null;
-    let result = mergeValue(edit.before, edit.after, current);
+    let after = edit.after;
+    // Dos dispositivos mandan lo mismo a la papelera a la vez (el espejo de
+    // calendarios lo hace en cada uno): es la misma decisión, solo cambia la
+    // hora. Se deja la más antigua en los dos lados antes de comparar.
+    const ambosBorran =
+      edit.path.startsWith("items/") &&
+      !!edit.before &&
+      !edit.before.deletedAt &&
+      !!after?.deletedAt &&
+      !!current?.deletedAt;
+    if (ambosBorran) {
+      const primero = [after!.deletedAt, current!.deletedAt].sort()[0];
+      after = { ...after!, deletedAt: primero };
+      current = { ...current!, deletedAt: primero };
+    }
+    let result = mergeValue(edit.before, after, current);
     // El orden (x, y) no es contenido: dataOf reordena posiciones viejas sin
     // escribirlas, y eso no cuenta como un cambio de otro dispositivo.
     const sinOrden = (v: Value) => {
@@ -207,16 +222,17 @@ export function mergeOperation(
       return resto;
     };
     if (
+      !ambosBorran &&
       edit.path.startsWith("items/") &&
       edit.before &&
-      edit.after &&
+      after &&
       current &&
-      !equal(sinOrden(edit.after), sinOrden(current)) &&
+      !equal(sinOrden(after), sinOrden(current)) &&
       !equal(sinOrden(edit.before), sinOrden(current)) &&
       ["type", "deletedAt"].some(
         (k) =>
-          !equal(edit.before![k], current[k]) ||
-          !equal(edit.before![k], edit.after![k]),
+          !equal(edit.before![k], current![k]) ||
+          !equal(edit.before![k], after![k]),
       )
     )
       result = { value: current, conflict: true };

@@ -22,7 +22,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { color, motion, radius, shadow, space } from "../../../styles/theme";
 import { useApp } from "../../../utils/AppContext";
 import { haptic } from "../../../utils/haptics";
-import { useHojasAbiertas } from "../../../utils/hojasAbiertas";
+import { abrirHoja, useHojasAbiertas } from "../../../utils/hojasAbiertas";
 import { LogroId } from "../../../utils/model";
 import { useNeka } from "../../../utils/NekaContext";
 import { useAmigos } from "../../../utils/AmigosContext";
@@ -172,6 +172,8 @@ export default function LogroNuevo({
     const t = setTimeout(() => setMostrando(cola), 500);
     return () => clearTimeout(t);
   }, [cola, libre, mostrando]);
+  // Mientras se ve cuenta como hoja abierta: el tutorial espera a que se cierre.
+  useEffect(() => (mostrando ? abrirHoja() : undefined), [!!mostrando]);
 
   const entrada = useSharedValue(0),
     salto = useSharedValue(0),

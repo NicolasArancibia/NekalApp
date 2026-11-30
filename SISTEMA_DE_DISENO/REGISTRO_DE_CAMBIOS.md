@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 29/11/2026 · Tutorial de primer uso (sin commit, por revisar)
+- Construido el tutorial de la maqueta `H_MAQUETA/04` (parte B): bienvenida con Neka (pose 3), seis pasos que iluminan una zona con un agujero y anillo (Resumen, Calendario, Espacio, IA y Perfil en la barra inferior; Ajustes en el engranaje del Perfil) y «Todo listo» (pose 1) con «Crear mi primera cosa» / «Ir al Resumen». Burbuja con Neka pose 15, puntos de avance, «Saltar» y «Siguiente»/«Terminar»; el agujero viaja con `motion.gentle`.
+- Tokens nuevos en `theme.ts`: `color.spotlight` (oscuro de la maqueta, 0.66), `color.spotlightRing` (= `heat[2]`) y `shadow.spotlight` (sombra de 2000 px que hace el agujero). Componentes en `componentes/tutorial/`.
+- Diferencias con la maqueta, a pedido: los pasos son Resumen, Calendario, Espacio, IA, Perfil y Ajustes (la maqueta tenía Neka, tu día, Calendario, Espacio, Chat y Perfil) y se ilumina sobre todo la pestaña, no el contenido. Desde Ajustes → «Ver tutorial» parte directo en el paso 1. El texto del Espacio es genérico porque esa pestaña se rediseñará.
+
 ## 29/11/2026 · I1: Nekal más simple (sin commit, por revisar)
 - «Nuevo» ofrece solo Tarea, Evento, Entrega y Nota (nombres en español: `etiquetaTipo`); Grupo, Rutina y Mesa quedan ocultos con `MESAS_ACTIVAS = false`. Lo pasado ya no cuenta como atrasado ni aparece en el círculo (`ATRASADAS_ACTIVAS = false`); sigue en el calendario en su día.
 - Editor con selectores de fecha reales (`CampoFecha`) y «Más opciones» plegado. Hoja de conflictos en palabras, sin JSON. Barra de pestañas (`base/TabBar`): solo íconos; la activa se pone morada, sube un poco y muestra su nombre (sin pastilla ni guatita). Sección «Plan» en Ajustes, solo visible. Detalle en `DOCUMENTOS/V2/I1_REGISTRO_IMPLEMENTACION.md`.
