@@ -10,6 +10,7 @@ import Chat from "../pages/Chat";
 import Perfil from "../pages/Perfil";
 import type { Destino } from "../utils/estructura";
 import { useDemo } from "../utils/useDemo";
+import { usePolvo } from "../utils/usePolvo";
 import { useRutinas } from "../utils/useRutinas";
 import { NekaProvider } from "../utils/NekaContext";
 import { AmigosProvider } from "../utils/AmigosContext";
@@ -39,6 +40,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 export default function TabNavigator() {
   const rutinas = useRutinas();
   useDemo();
+  usePolvo();
   return (
     <AmigosProvider>
       <ConexionesProvider>

@@ -21,11 +21,13 @@ import {
 } from "../components/ui/espacio";
 import HojaAtrasadas from "../components/ui/espacio/HojaAtrasadas";
 import IntroEspacio from "../components/ui/espacio/IntroEspacio";
+import PolvoPastilla from "../components/ui/espacio/PolvoPastilla";
 import TiempoVista from "../components/ui/espacio/TiempoVista";
 import LogoOrigen from "../components/ui/espacio/LogoOrigen";
 import { color, radius, shadow, size, space } from "../styles/theme";
 import { useApp } from "../utils/AppContext";
 import { atrasadas } from "../utils/espacio";
+import { totalPolvo } from "../utils/progreso/polvo";
 import { Destino, GENERAL } from "../utils/estructura";
 import { abrirHoja, useHojasAbiertas } from "../utils/hojasAbiertas";
 import {
@@ -73,6 +75,7 @@ export default function EspacioTrabajo() {
     !data.groups.length &&
     data.workspaces.length === 1;
   const atrasadasN = atrasadas(data, now).length;
+  const polvo = useMemo(() => totalPolvo(data), [data]);
   const verPlano = (destino: Destino, marcadaId?: string) =>
     navigation.navigate("Calendario", {
       modo: "plano",
@@ -132,7 +135,13 @@ export default function EspacioTrabajo() {
           gap: space.sm,
         }}
       >
-        <ScreenHeader title="Espacio" />
+        {/* Por encima del selector: la explicación del polvo se abre hacia abajo. */}
+        <View style={{ zIndex: 20 }}>
+          <ScreenHeader
+            title="Espacio"
+            right={<PolvoPastilla polvo={polvo} />}
+          />
+        </View>
         <SelectorTiempo ventana={prefs.ventana} onCambio={prefs.setVentana} />
         <View
           style={{

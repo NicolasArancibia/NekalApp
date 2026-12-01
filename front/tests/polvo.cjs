@@ -179,3 +179,13 @@ test("polvo: cosasComidas cuenta solo las recompensas de polvo", () => {
   };
   assert.equal(pv.cosasComidas(d), 2);
 });
+
+// ——— Cuándo se paga (V2/J, tarea 6) ———
+test("polvo: no se paga mientras se espera a la nube", () => {
+  const nube = require("../.test-build/estadosNube.js");
+  assert.equal(pv.puedeGanarPolvo(nube.CONECTANDO, true), false);
+  assert.equal(pv.puedeGanarPolvo(nube.SINCRONIZANDO, true), false);
+  assert.equal(pv.puedeGanarPolvo("Al día", true), true);
+  assert.equal(pv.puedeGanarPolvo("Modo local", true), true);
+  assert.equal(pv.puedeGanarPolvo("Al día", false), false);
+});

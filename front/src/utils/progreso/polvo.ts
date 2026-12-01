@@ -1,6 +1,7 @@
 import { activeItems, AppData, Item, localDay, passive } from "../model";
 import { diasHasta, fechaDe } from "../espacio";
 import type { Rachas } from "./dias";
+import { esperandoNube } from "../conexiones/estado";
 import { sumarDias } from "./desde";
 
 // Polvo estelar (V2/J): cada cosa con fecha da 3 de polvo cuando llega su día,
@@ -100,3 +101,8 @@ export function polvoSemana(d: AppData, now: number): number {
     .filter((r) => esDePolvo(r.key) && Date.parse(r.at) >= lunes)
     .reduce((suma, r) => suma + r.points, 0);
 }
+
+// Antes de la primera sincronización con la nube los datos locales pueden estar
+// viejos o vacíos (dispositivo nuevo): no se paga hasta que terminen de cargar.
+export const puedeGanarPolvo = (estadoNube: string, ready: boolean): boolean =>
+  ready && !esperandoNube(estadoNube);
