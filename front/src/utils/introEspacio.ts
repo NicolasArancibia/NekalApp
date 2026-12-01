@@ -33,14 +33,14 @@ export const PASOS_INTRO: PasoIntro[] = [
     id: "anillos",
     titulo: "Más lejos, más adelante",
     texto:
-      "Cada anillo es un tramo de tiempo: mañana, esta semana, más adelante. El círculo punteado es lo que no tiene fecha.",
+      "Cada anillo es un tramo de tiempo: mañana, esta semana, más adelante. El cinturón de puntitos de afuera es lo que no tiene fecha.",
     foco: ["centro", "hoy", "manana", "vent", "sf"],
   },
   {
     id: "origen",
-    titulo: "Cada letra es de dónde viene",
+    titulo: "Cada logo es de dónde viene",
     texto:
-      "G de Google, O de Outlook, N de Nekal. Un punto rojo es urgente. Toca uno para ver qué es.",
+      "Google, Outlook o Nekal. Un punto rojo es urgente. Toca uno para ver qué es.",
     foco: ["pts", "centro", "hoy", "leyenda"],
   },
 ];

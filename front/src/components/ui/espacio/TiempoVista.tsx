@@ -3,18 +3,25 @@ import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  cancelAnimation,
+  Easing,
+  SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withRepeat,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import Svg, { Circle } from "react-native-svg";
+import Svg from "react-native-svg";
 import { color, motion, radius, shadow, space } from "../../../styles/theme";
 import { useApp } from "../../../utils/AppContext";
 import {
   acomodoTiempo,
   agruparNodos,
+  anillosVisibles,
+  capacidadAnillos,
   Burbuja,
   diaDesdeRadio,
   NodoTiempo,
@@ -34,11 +41,18 @@ import { PressableScale, Txt } from "../base";
 import { Centro } from "../../../utils/prefsEspacio";
 import { atenuado, Foco, PasoIntro } from "../../../utils/introEspacio";
 import CentroTiempo from "./CentroTiempo";
+import LogoOrigen from "./LogoOrigen";
 import ParticulasCentro from "./ParticulasCentro";
 import AvisoBorde from "./AvisoBorde";
 import CapaConexiones from "./CapaConexiones";
 import HojaCosas from "./HojaCosas";
-import { MESAS_ACTIVAS, PLANO_ACTIVO } from "../../../utils/vistasActivas";
+import AnillosTiempo from "./AnillosTiempo";
+import EtiquetaAnillo from "./EtiquetaAnillo";
+import {
+  ARRASTRAR_FECHA_ACTIVO,
+  MESAS_ACTIVAS,
+  PLANO_ACTIVO,
+} from "../../../utils/vistasActivas";
 
 const VENTANAS: Ventana[] = ["hoy", "semana", "2semanas", "todo"];
 const BANDA: Record<Ventana, string> = {
@@ -81,6 +95,8 @@ function Punto({
   onElegir,
   onMover,
   onSoltar,
+  c,
+  giro,
 }: {
   n: NodoTiempo;
   item: Item;
@@ -91,6 +107,9 @@ function Punto({
   onElegir: (id: string) => void;
   onMover: (id: string, x: number, y: number) => void;
   onSoltar: (id: string, x: number, y: number, movio: boolean) => void;
+  // Centro del círculo y, solo para lo sin fecha, el giro del cinturón.
+  c: number;
+  giro?: SharedValue<number>;
 }) {
   const reducido = useReducedMotion();
   const tx = useSharedValue(0),
@@ -99,6 +118,26 @@ function Punto({
     eligio = useSharedValue(0);
   const { id } = item;
   const { x, y } = n;
+  // Al cambiar de ventana el punto se desliza a su nuevo lugar; al aparecer, se
+  // enciende (I4, maqueta 11). Con «Reducir movimiento» no hay deslizamiento.
+  const ox = useSharedValue(0),
+    oy = useSharedValue(0),
+    aparece = useSharedValue(reducido ? 1 : 0);
+  const previo = useRef({ x, y });
+  useEffect(() => {
+    const dx = previo.current.x - x,
+      dy = previo.current.y - y;
+    previo.current = { x, y };
+    if (reducido || (!dx && !dy)) return;
+    ox.value = dx;
+    oy.value = dy;
+    const mover = { duration: 450, easing: Easing.out(Easing.cubic) };
+    ox.value = withTiming(0, mover);
+    oy.value = withTiming(0, mover);
+  }, [x, y]);
+  useEffect(() => {
+    aparece.value = reducido ? 1 : withTiming(1, { duration: 450 });
+  }, []);
   const pan = Gesture.Pan()
     .activateAfterLongPress(250)
     .onStart(() => {
@@ -137,15 +176,30 @@ function Punto({
     .onEnd((_e, ok) => {
       if (ok) scheduleOnRN(onTocar, id);
     });
-  const estilo = useAnimatedStyle(() => ({
-    zIndex: activo.value ? 10 : 1,
-    transform: [
-      { translateX: tx.value },
-      { translateY: ty.value },
-      { scale: activo.value ? 1.3 : 1 },
-    ],
-  }));
-  // De dónde viene: G de Google, O de Outlook, N de Nekal (maqueta 10).
+  const dx0 = x - c,
+    dy0 = y - c;
+  const estilo = useAnimatedStyle(() => {
+    // Lo sin fecha orbita con el cinturón: se gira alrededor del centro.
+    let ex = 0,
+      ey = 0;
+    if (giro) {
+      const a = (giro.value * Math.PI) / 180,
+        ca = Math.cos(a),
+        sa = Math.sin(a);
+      ex = dx0 * ca - dy0 * sa - dx0;
+      ey = dx0 * sa + dy0 * ca - dy0;
+    }
+    return {
+      opacity: aparece.value,
+      zIndex: activo.value ? 10 : 1,
+      transform: [
+        { translateX: tx.value + ox.value + ex },
+        { translateY: ty.value + oy.value + ey },
+        { scale: activo.value ? 1.3 : 1 },
+      ],
+    };
+  });
+  // De dónde viene: el logo de Google, de Outlook o de Nekal (I4).
   const proveedor = item.origen?.proveedor;
   const origen =
     proveedor === "google"
@@ -153,15 +207,23 @@ function Punto({
       : proveedor === "microsoft"
         ? color.origenOutlook
         : color.primary;
-  const letra =
-    proveedor === "google" ? "G" : proveedor === "microsoft" ? "O" : "N";
+  const logo =
+    proveedor === "google"
+      ? "google"
+      : proveedor === "microsoft"
+        ? "outlook"
+        : "nekal";
   const hoy = n.estado === "hoy";
   const hecho = n.estado === "hecho";
   const hueco = n.estado === "hueco";
   const fecha = fechaDe(item);
   return (
     <GestureDetector
-      gesture={Gesture.Exclusive(Gesture.Simultaneous(pan, larga), tap)}
+      gesture={
+        ARRASTRAR_FECHA_ACTIVO
+          ? Gesture.Exclusive(Gesture.Simultaneous(pan, larga), tap)
+          : Gesture.Exclusive(larga, tap)
+      }
     >
       <Animated.View
         accessible
@@ -170,7 +232,9 @@ function Punto({
         accessibilityHint={
           enSeleccion
             ? "Toca para elegir"
-            : "Toca para abrir; mantén y mueve para cambiar la fecha"
+            : ARRASTRAR_FECHA_ACTIVO
+              ? "Toca para abrir; mantén y mueve para cambiar la fecha"
+              : "Toca para abrir; mantén para elegir varias"
         }
         accessibilityActions={[{ name: "longpress", label: "Elegir varias" }]}
         onAccessibilityAction={() => onElegir(id)}
@@ -215,13 +279,7 @@ function Punto({
           {hecho ? (
             <Ionicons name="checkmark" size={10} color={color.inkDone} />
           ) : (
-            <Txt
-              variant="caption"
-              weight={800}
-              style={{ color: hoy ? color.onPrimary : origen, lineHeight: 12 }}
-            >
-              {letra}
-            </Txt>
+            <LogoOrigen origen={logo} size={11} claro={hoy} />
           )}
         </View>
         {item.priority === "urgente" && !hecho && (
@@ -366,6 +424,22 @@ export default function TiempoVista({
   const [lista, setLista] = useState<string[] | null>(null);
   const lado = Math.min(caja.w, caja.h);
   const c = lado / 2;
+  // El cinturón de «sin fecha» da una vuelta cada 2 minutos y medio. Se detiene
+  // mientras eliges algo, durante la intro y con «Reducir movimiento».
+  const reducidoVista = useReducedMotion();
+  const giro = useSharedValue(0);
+  const detenido = !!quieto || reducidoVista || !!marcada || seleccion.length > 0;
+  useEffect(() => {
+    if (detenido) {
+      cancelAnimation(giro);
+      return;
+    }
+    giro.value = withRepeat(
+      withTiming(giro.value + 360, { duration: 150000, easing: Easing.linear }),
+      -1,
+      false,
+    );
+  }, [detenido]);
   const r = useMemo(
     () => (lado ? acomodoTiempo(data, ventana, now, lado, PASILLO) : null),
     [data, ventana, now, lado],
@@ -374,8 +448,15 @@ export default function TiempoVista({
   const mesas = new Map(data.workspaces.map((w) => [w.id, w]));
   const enSeleccion = seleccion.length > 0;
   const nodos = new Map((r?.nodos ?? []).map((n) => [n.id, n]));
-  // Más de 6 en un mismo sector y anillo: 3 puntos y una burbuja «+N».
-  const { puntos, burbujas } = useMemo(() => agruparNodos(r?.nodos ?? []), [r]);
+  // Lo que no cabe en una fila del anillo se junta en una burbuja «+N» sobre ese
+  // mismo anillo (I4: antes eran 6 por sector y la burbuja caía cerca del centro).
+  const { puntos, burbujas } = useMemo(
+    () =>
+      r
+        ? agruparNodos(r.nodos, capacidadAnillos(r.radios, PASILLO), c)
+        : agruparNodos([]),
+    [r, c],
+  );
   useEffect(() => {
     onCuenta?.(r ? r.nodos.length : 0);
   }, [r]);
@@ -500,30 +581,6 @@ export default function TiempoVista({
 
   // Durante la intro, lo que el paso no explica baja de intensidad.
   const op = (parte: Foco) => (atenuado(paso, parte) ? 0.15 : 1);
-  const etiquetaAnillo = (texto: string, radio: number, parte: Foco) => {
-    // Los rótulos van arriba, en columna, dentro del pasillo libre (maqueta 10).
-    const p = enCirculo(c, radio, 0);
-    return (
-      <Txt
-        key={texto}
-        variant="caption"
-        weight={700}
-        tone="secondary"
-        style={{
-          opacity: op(parte),
-          position: "absolute",
-          left: p.x - 60,
-          top: p.y - 22,
-          width: 120,
-          textAlign: "center",
-          letterSpacing: 0.4,
-        }}
-      >
-        {texto}
-      </Txt>
-    );
-  };
-
   return (
     <View
       style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
@@ -547,34 +604,12 @@ export default function TiempoVista({
               }}
             >
               <Svg width={lado} height={lado}>
-                {(
-                  [
-                    [r.radios.hoy, "hoy"],
-                    [r.radios.manana, "manana"],
-                    [r.radios.ventanaDesde, "vent"],
-                    [r.radios.ventanaHasta, "vent"],
-                  ] as const
-                ).map(([radio, parte]) => (
-                  <Circle
-                    key={radio}
-                    cx={c}
-                    cy={c}
-                    r={radio}
-                    fill="none"
-                    stroke={color.mapEdge}
-                    strokeWidth={1.5}
-                    opacity={op(parte)}
-                  />
-                ))}
-                <Circle
-                  cx={c}
-                  cy={c}
-                  r={r.radios.sinFecha}
-                  fill="none"
-                  stroke={color.mapEdge}
-                  strokeWidth={1.5}
-                  strokeDasharray="3 4"
-                  opacity={op("sf")}
+                <AnillosTiempo
+                  c={c}
+                  radios={r.radios}
+                  visibles={anillosVisibles(ventana)}
+                  op={op}
+                  giro={giro}
                 />
                 <CentroTiempo
                   c={c}
@@ -602,14 +637,32 @@ export default function TiempoVista({
               height: lado,
             }}
           >
-            {etiquetaAnillo("HOY", r.radios.hoy, "hoy")}
-            {etiquetaAnillo("MAÑANA", r.radios.manana, "manana")}
-            {etiquetaAnillo(
-              BANDA[ventana],
-              (r.radios.ventanaDesde + r.radios.ventanaHasta) / 2,
-              "vent",
-            )}
-            {etiquetaAnillo("SIN FECHA", r.radios.sinFecha, "sf")}
+            <EtiquetaAnillo
+              texto="HOY"
+              radio={r.radios.hoy}
+              c={c}
+              opacidad={op("hoy")}
+            />
+            <EtiquetaAnillo
+              texto="MAÑANA"
+              radio={r.radios.manana}
+              c={c}
+              visible={anillosVisibles(ventana).manana}
+              opacidad={op("manana")}
+            />
+            <EtiquetaAnillo
+              texto={BANDA[ventana]}
+              radio={(r.radios.ventanaDesde + r.radios.ventanaHasta) / 2}
+              c={c}
+              visible={anillosVisibles(ventana).ventana}
+              opacidad={op("vent")}
+            />
+            <EtiquetaAnillo
+              texto="SIN FECHA"
+              radio={r.radios.sinFecha}
+              c={c}
+              opacidad={op("sf")}
+            />
           </View>
           {r.sectores.map((s) => {
             const w = mesas.get(s.workspaceId);
@@ -690,6 +743,8 @@ export default function TiempoVista({
                   onElegir={elegir}
                   onMover={mover}
                   onSoltar={soltar}
+                  c={c}
+                  giro={n.anillo === "sinFecha" ? giro : undefined}
                 />
               ) : null;
             })}

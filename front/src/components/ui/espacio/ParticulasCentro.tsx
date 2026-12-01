@@ -76,8 +76,6 @@ function Vuelo({
       style={[
         {
           position: "absolute",
-          // El fondo blanco de la imagen se funde con el fondo lavanda.
-          mixBlendMode: "multiply",
         },
         estilo,
       ]}

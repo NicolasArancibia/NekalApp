@@ -63,7 +63,9 @@ function TabIcon({
     [target, reduced],
   );
   return (
-    <View style={{ alignItems: "center", justifyContent: "center" }}>
+    <View
+      style={{ height: 48, alignItems: "center", justifyContent: "center" }}
+    >
       <Animated.View style={icono}>
         <Ionicons
           name={name}
@@ -73,7 +75,7 @@ function TabIcon({
       </Animated.View>
       <Animated.View
         pointerEvents="none"
-        style={[{ position: "absolute", bottom: -space.sm - 8 }, nombre]}
+        style={[{ position: "absolute", bottom: 0 }, nombre]}
       >
         <Txt variant="caption" tone="primary" weight={700} numberOfLines={1}>
           {label}

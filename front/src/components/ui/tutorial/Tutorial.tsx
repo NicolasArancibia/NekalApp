@@ -27,6 +27,7 @@ import { useApp } from "../../../utils/AppContext";
 import { useConexiones } from "../../../utils/ConexionesContext";
 import { esperandoNube } from "../../../utils/conexiones/estado";
 import { abrirHoja, useHojasAbiertas } from "../../../utils/hojasAbiertas";
+import { pedirGuiaEspacio } from "../../../utils/guiaEspacio";
 import { haptic } from "../../../utils/haptics";
 import { Item, newItem } from "../../../utils/model";
 import {
@@ -122,6 +123,8 @@ export default function Tutorial({
   const [pedido, setPedido] = useState(false);
   const [rect, setRect] = useState<Rect | null>(null);
   const [crear, setCrear] = useState<Item | null>(null);
+  // Mientras la guía del Espacio habla, el tutorial se hace a un lado.
+  const [cediendo, setCediendo] = useState(false);
   const atendidos = useRef(pedidos);
 
   useEffect(() => {
@@ -233,6 +236,15 @@ export default function Tutorial({
   const cerrar = () => setMomento(null);
   const avanzar = () => {
     haptic.selection();
+    if (paso?.id === "espacio") {
+      // La guía del Espacio sigue desde ahí; al terminar, el tutorial continúa.
+      setCediendo(true);
+      pedirGuiaEspacio(() => {
+        setCediendo(false);
+        setMomento((m) => (m === null ? m : siguiente(m)));
+      });
+      return;
+    }
     setMomento((m) => (m === null ? m : siguiente(m)));
   };
   const nombre = data.profile.name.trim().split(" ")[0];
@@ -423,7 +435,7 @@ export default function Tutorial({
 
   return (
     <>
-      {momento !== null && (
+      {momento !== null && !cediendo && (
         <Modal
           transparent
           visible

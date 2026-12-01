@@ -9,6 +9,18 @@ Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anterio
 - Beta instalada: ícono propio (Neka en cohete + «BETA», `hosting/beta/`) y nombre «Nekal beta».
 - Páginas públicas de condiciones y privacidad (HTML simple, claro y oscuro).
 
+## 30/11/2026 · I4: ajustes del Espacio (rama `claude/espacio-ajustes`, sin mezclar a main)
+- Maqueta aprobada: `DOCUMENTOS/V2/I4_MAQUETA/11-selector-y-sin-fecha.html`.
+- **Selector de tiempo con zoom:** en «Hoy» el anillo de hoy crece y se apagan mañana y la banda; en «Todo» la banda es progresiva (14 días = 60 %, hasta 180). Anillos, rótulos y puntos se deslizan al cambiar de ventana (450 ms; directo con «Reducir movimiento»). Lógica en `acomodo/tiempo.ts` (`radiosPara(lado, ventana)`, `anillosVisibles`, `escalaBanda`, `diasEnBanda`), con pruebas en `tests/selector.cjs`.
+- **«Sin fecha»:** cinturón de asteroides que gira (una vuelta cada 2 min 30 s); lo sin fecha orbita con él. Queda quieto al elegir algo, durante la guía y con «Reducir movimiento» (`AnillosTiempo.tsx`).
+- **Arrastrar para cambiar la fecha: apagado** con `ARRASTRAR_FECHA_ACTIVO = false` (`vistasActivas.ts`). Mantener quieto para elegir varias cosas sigue.
+- **Centro animado:** el polvo cae en espiral y la esfera gira (`acomodo/centro.ts`, `CentroTiempo.tsx`).
+- **Burbuja «+N»:** va sobre su anillo y cada anillo usa su capacidad (antes 6 por sector y la burbuja caía cerca de HOY).
+- **Logos de origen** en vez de letras: Google (G de colores, CC0), Outlook (`mdi:microsoft-outlook`, Apache 2.0) y Nekal (cabeza de Neka). Colores nuevos en `theme.ts`: `marcaGoogleAzul/Verde/Amarillo/Rojo` y `marcaOutlook`. **Revisar las guías de marca de Google y Microsoft antes de publicar.**
+- **Tutorial:** al apretar «Siguiente» en el paso «Tu Espacio» se abre la guía del Espacio (eliges tu centro) y después el tutorial sigue (`utils/guiaEspacio.ts`). Mientras la guía no se ha visto, el Espacio vacío muestra el círculo en vez de «crea tu primera cosa». Texto del paso: «Todo lo que viene, de tus cuentas y de Nekal, en un solo círculo. El centro es hoy.»
+- **Barra de pestañas:** el nombre de la activa queda dentro de la barra (antes iba 16 px más abajo y se cortaba).
+- Cohete: sin «multiplicar», porque la imagen nueva es transparente (`Neka_Cohete.webp`).
+
 ## 30/11/2026 · I4: galaxia del Espacio, primera parte (rama `espacio-galaxia-app`, sin commit final)
 - Maqueta aprobada: `DOCUMENTOS/V2/I4_MAQUETA/10-mas-particulas.html` (la 07 fue la primera aprobada). Se implementa la 10.
 - Anillos en morado (`color.mapEdge`), sin cuñas por mesa. Los nombres de mesa del sector quedan ocultos con `MESAS_ACTIVAS`.
