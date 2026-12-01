@@ -5,7 +5,7 @@
 export type Foco =
   "centro" | "hoy" | "manana" | "vent" | "sf" | "pts" | "leyenda" | "todo";
 export type PasoIntro = {
-  id: "centro" | "hoy" | "anillos" | "origen";
+  id: "centro" | "hoy" | "anillos" | "origen" | "polvo";
   titulo: string;
   texto: string;
   foco: Foco[]; // lo que se ve; lo demás baja de intensidad
@@ -42,6 +42,13 @@ export const PASOS_INTRO: PasoIntro[] = [
     texto:
       "Google, Outlook o Nekal. Un punto rojo es urgente. Toca uno para ver qué es.",
     foco: ["pts", "centro", "hoy", "leyenda"],
+  },
+  {
+    id: "polvo",
+    titulo: "Llega su día y se lo come",
+    texto:
+      "Cuando llega el día de algo, el centro se lo come y ganas polvo estelar.",
+    foco: ["todo"],
   },
 ];
 

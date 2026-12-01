@@ -31,3 +31,12 @@ Hay piezas de Nekal que **describen** la app: el tutorial, los términos y la pr
 - Mega maqueta: **pendiente** (botones «Entrar con Google/Outlook», ojo de contraseña, «Formas de entrar»).
 - Sistema de diseño: **anotado** en su registro. Planes: no aplica.
 
+
+## Revisión de la corrida J · polvo estelar (1/12/2026)
+
+- Tutorial: **actualizado** (pasos Resumen y Perfil hablan de polvo estelar, no de marcar hecho). La guía del Espacio suma un quinto paso: «Llega su día y se lo come».
+- Ajustes: «¿Qué es el polvo estelar?» reemplaza a «¿Cómo se calculan los puntos?». El editor de ítems ya no estima puntos.
+- Términos y privacidad: **no aplica** (el polvo se guarda en `rewards`, que ya existía).
+- Mega maqueta: **pendiente** (la pastilla de polvo en el Espacio, los logros nuevos, «de polvo» en lugar de «pts»).
+- Sistema de diseño: **anotado** en su registro; copia de `PolvoPastilla.tsx` en `componentes/espacio/`.
+- Sin cambiar: el mapa de calor «Tus días» y «Hoy: N de M listo» siguen midiendo lo completado.

@@ -214,7 +214,7 @@ export default function Resumen() {
 
       <SectionTitle
         title="Tus días"
-        detail={`+${miles(progreso.puntosSemana)} pts esta semana`}
+        detail={`+${miles(progreso.puntosSemana)} de polvo esta semana`}
       />
       <TusDias
         dias={progreso.semanas12}

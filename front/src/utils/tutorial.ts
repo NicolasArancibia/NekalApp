@@ -23,7 +23,7 @@ export const PASOS: PasoTutorial[] = [
     objetivo: "tab:Resumen",
     titulo: "Tu día, de un vistazo",
     texto:
-      "Neka te cuenta qué viene hoy. Toca el círculo de una cosa para marcarla hecha: suma puntos y sube tu nivel.",
+      "Neka te cuenta qué viene hoy. Cada cosa que llega a su día suma polvo estelar y sube tu nivel.",
   },
   {
     id: "calendario",
@@ -56,7 +56,7 @@ export const PASOS: PasoTutorial[] = [
     objetivo: "tab:Perfil",
     titulo: "Tu progreso",
     texto:
-      "Cada cosa que haces suma puntos, sube tu nivel y desbloquea logros. Con una cuenta, aquí también agregas amigos.",
+      "Tu polvo estelar sube tu nivel y desbloquea logros. Con una cuenta, aquí también agregas amigos.",
   },
   {
     id: "ajustes",

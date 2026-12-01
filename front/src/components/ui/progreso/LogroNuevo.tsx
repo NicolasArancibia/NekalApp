@@ -313,8 +313,8 @@ export default function LogroNuevo({
                 </Txt>
                 {mostrando.tipo === "resumen" && mostrando.lanzamiento && (
                   <Txt variant="callout" tone="secondary" align="center">
-                    Ahora cada nivel cuesta un poco más. Tus puntos siguen
-                    intactos.
+                    Ahora ganas polvo estelar: cada cosa que llega a su día
+                    suma.
                   </Txt>
                 )}
               </>

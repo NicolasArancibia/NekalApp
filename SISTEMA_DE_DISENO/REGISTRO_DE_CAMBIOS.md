@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 1/12/2026 · J: polvo estelar
+- **Pastilla del polvo** (`componentes/espacio/PolvoPastilla.tsx`) arriba a la derecha del Espacio: ícono `planet-outline` + total, «+N» que sube y rebote de resorte (`motion.snappy`) cuando el centro se come algo; al tocarla, una tarjeta explica qué es. Respeta «Reducir movimiento». Sin colores ni tamaños nuevos.
+- Textos: «pts» pasa a «de polvo» en Resumen, Perfil (tarjeta de nivel) y perfil de amigos; el editor de ítems ya no estima puntos; la guía del Espacio suma el paso «Llega su día y se lo come».
+- Logros: 21, con íconos `planet-outline` y `link-outline`. Detalle y decisiones en `DOCUMENTOS/V2/J_REGISTRO_IMPLEMENTACION.md`.
+
 ## 30/11/2026 · I2: inicio de sesión y beta
 - `Field`: las contraseñas tienen un ojo para mostrarlas (`eye-outline` / `eye-off-outline`, área táctil `size.minTouch`); el borde pasó al contenedor.
 - Login (solo web): botones secundarios «Entrar con Google» y «Entrar con Outlook».

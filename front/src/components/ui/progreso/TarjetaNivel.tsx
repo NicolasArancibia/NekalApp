@@ -22,7 +22,7 @@ export default function TarjetaNivel({
       >
         <Txt variant="title">Nivel {nivel.nivel}</Txt>
         <Txt variant="callout" tone="secondary">
-          {miles(puntos)} pts
+          {miles(puntos)} de polvo
         </Txt>
       </View>
       <ProgressBar
@@ -31,7 +31,7 @@ export default function TarjetaNivel({
         accessibilityLabel={`Avance al nivel ${nivel.nivel + 1}`}
       />
       <Txt variant="caption" tone="secondary">
-        {miles(nivel.hasta - puntos)} pts para el nivel {nivel.nivel + 1}
+        {miles(nivel.hasta - puntos)} de polvo para el nivel {nivel.nivel + 1}
       </Txt>
     </Card>
   );

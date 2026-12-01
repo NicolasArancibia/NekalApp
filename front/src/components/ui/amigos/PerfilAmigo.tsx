@@ -68,7 +68,7 @@ export default function PerfilAmigo({
             >
               <Txt variant="title">Nivel {t.nivel}</Txt>
               <Txt variant="callout" tone="secondary">
-                {miles(t.puntos)} pts
+                {miles(t.puntos)} de polvo
               </Txt>
             </View>
             <ProgressBar

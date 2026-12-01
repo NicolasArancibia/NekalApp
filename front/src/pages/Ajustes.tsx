@@ -424,7 +424,7 @@ export default function Ajustes({
         <Disclosure title="Respaldar o importar">
           <Txt tone="secondary">
             El respaldo incluye ítems, adjuntos, perfil, preferencias, chat y
-            puntos. Importar reemplaza tus datos actuales, pero antes guardamos
+            polvo estelar. Importar reemplaza tus datos actuales, pero antes guardamos
             una copia que puedes recuperar.
           </Txt>
           <Button
@@ -613,12 +613,13 @@ export default function Ajustes({
           variant="secondary"
           onPress={() => setTerminos(true)}
         />
-        <Disclosure title="¿Cómo se calculan los puntos?">
+        <Disclosure title="¿Qué es el polvo estelar?">
           <Txt>
-            Los puntos muestran lo que haces en Nekal. Las tareas que creas aquí
-            suman al marcarlas hechas (más si tienen fecha límite y las haces
-            antes, y más si son urgentes). Cada nivel cuesta 100 puntos más que
-            el anterior.
+            El polvo estelar es tu puntaje. Cada cosa con fecha, tuya o de tus
+            calendarios, suma 3 cuando llega su día: el centro del Espacio se la
+            come. No hay que hacer nada ni hay topes: ganas el que te toque
+            según cuántas cosas tengas. El polvo sube tu nivel y desbloquea
+            logros.
           </Txt>
         </Disclosure>
         <Disclosure title="Privacidad">

@@ -13,9 +13,15 @@ test("intro del Espacio: cada paso tiene título y texto, y no habla de lo que e
     assert.ok(p.titulo && p.texto && p.foco.length);
     assert.doesNotMatch(
       `${p.titulo} ${p.texto}`,
-      /mesa|grupo|rutina|atrasad|polvo|complet/i,
+      /mesa|grupo|rutina|atrasad|complet/i,
     );
   }
+});
+test("intro del Espacio: el último paso explica el polvo", () => {
+  const ultimo = ie.PASOS_INTRO[ie.PASOS_INTRO.length - 1];
+  assert.equal(ultimo.id, "polvo");
+  assert.match(ultimo.texto, /polvo estelar/);
+  assert.equal(ie.atenuado(ultimo, "pts"), false);
 });
 test("intro del Espacio: se avanza hasta el último y ahí termina", () => {
   let i = 0,

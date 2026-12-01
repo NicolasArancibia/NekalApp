@@ -13,13 +13,12 @@ import {
   activeItems,
   dateInput,
   deleteItem,
-  difficultyOf,
   parseDateInput,
   passive,
-  pointsFor,
   saveItem,
   uid,
 } from "../../utils/model";
+import { POLVO_POR_COSA } from "../../utils/progreso/polvo";
 import { color, size, space } from "../../styles/theme";
 import { etiquetaTipo } from "../../utils/etiquetaTipo";
 import { MESAS_ACTIVAS } from "../../utils/vistasActivas";
@@ -52,24 +51,6 @@ function Section({
   );
 }
 
-// «antes de las 18:00» (hoy), «antes del viernes» (esta semana) o «antes del 12 de noviembre».
-function antesDe(iso: string) {
-  const fecha = new Date(iso),
-    hoy = new Date();
-  const dias = Math.round(
-    (new Date(
-      fecha.getFullYear(),
-      fecha.getMonth(),
-      fecha.getDate(),
-    ).getTime() -
-      new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) /
-      86400000,
-  );
-  if (dias === 0)
-    return `antes de las ${fecha.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
-  return `antes del ${fecha.toLocaleDateString("es-CL", dias <= 6 ? { weekday: "long" } : { day: "numeric", month: "long" })}`;
-}
-
 // `acciones` va bajo el tipo (la hoja del Espacio agrega "Conectar con…" y
 // "Ver dónde está"). `sinCompletar`: el modelo de una rutina no se completa,
 // se completa cada día que toca (spec B §2.1).
@@ -99,25 +80,6 @@ export default function ItemEditor({
     appointment = ["Evento", "Visita", "Meeting"].includes(draft.type);
   const patch = (fields: Partial<Item>) =>
     setDraft((d) => ({ ...d, ...fields }));
-  let estimatedItem = draft;
-  try {
-    estimatedItem = {
-      ...draft,
-      dueAt: isPassive || appointment ? "" : parseDateInput(due),
-    };
-  } catch {
-    // An incomplete date is validated when saving; keep the last valid estimate.
-  }
-  const frozenPoints = data.rewards.find(
-    (r) => r.key === `${draft.id}:budget`,
-  )?.points;
-  // Spec E §3: el estimado ya trae el +20% si la fecha límite aún no pasa.
-  const bonusHasta =
-    frozenPoints === undefined &&
-    estimatedItem.dueAt &&
-    Date.parse(estimatedItem.dueAt) > Date.now()
-      ? antesDe(estimatedItem.dueAt)
-      : "";
   const save = () => {
     try {
       const result = {
@@ -281,7 +243,7 @@ export default function ItemEditor({
         )}
         {isPassive && (
           <Txt variant="caption" tone="secondary">
-            Las notas e ideas no tienen estado ni suman puntos.
+            Las notas e ideas no tienen estado ni dan polvo.
           </Txt>
         )}
       </Section>
@@ -517,11 +479,8 @@ export default function ItemEditor({
                 ))}
               </View>
               <Txt variant="caption" tone="secondary">
-                {frozenPoints ?? pointsFor(estimatedItem, data.items)} pts{" "}
-                {frozenPoints === undefined ? "estimados" : "asignados"}
-                {bonusHasta && ` (+20% si lo terminas ${bonusHasta})`} ·
-                dificultad{" "}
-                {["baja", "media", "alta"][difficultyOf(estimatedItem) - 1]}
+                Cada cosa con fecha suma {POLVO_POR_COSA} de polvo estelar
+                cuando llega su día.
               </Txt>
             </Section>
           )}
@@ -684,8 +643,8 @@ export default function ItemEditor({
         ) : (
           <Card variant="featured">
             <Txt>
-              Podrás restaurarlo desde Ajustes. Los puntos que ganaste se
-              conservan.
+              Podrás restaurarlo desde Ajustes. El polvo que ganaste se
+              conserva.
             </Txt>
             <Button
               title="Enviar a la papelera"

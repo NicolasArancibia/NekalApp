@@ -15,7 +15,7 @@
 | 1 · Simple y estable | Casi | El aviso «.» de consola (no encontrado); causa de fondo de los conflictos (se arregló un caso) |
 | 2 · Dominio y legal | Casi | **Borrar mi cuenta** (no existe; lo exige la ley); número de versión y fecha; términos: explicar que conectar una cuenta puede convertirla en forma de entrar; revisión legal |
 | 3 · Primer uso | Casi | **Ajustes reordenado** (jornada con selectores de hora, «Avanzado» plegado, Ayuda, Legal); paso «Conecta tus cuentas» por la vinculación |
-| 4 · Galaxia y puntaje | Mitad | La galaxia (el círculo) está. **Falta el puntaje nuevo** (polvo estelar: contador, «ting», que el centro se coma lo que llega a su día) y los **logros rehechos**; en Perfil, la galaxia en pequeño en vez de «Tus mesas». Decidir antes dónde se guarda el polvo |
+| 4 · Galaxia y puntaje | **Hecho** (1/12) | Polvo estelar, niveles y logros rehechos, pastilla y guía (`J_REGISTRO_IMPLEMENTACION.md`). Queda: probar en iPhone, la chispa y el sonido del «ting» (opcionales) y, en Perfil, la galaxia en pequeño en vez de «Tus mesas» |
 | 5 · MCP local | No empezada | Que Claude Desktop lea la semana y proponga cambios; si no alcanza, queda como proyección |
 | Fuera | — | Cobro real, LinkedIn, amigos con la U |
 
