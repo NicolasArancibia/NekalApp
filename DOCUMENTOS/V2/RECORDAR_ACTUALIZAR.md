@@ -22,3 +22,12 @@ Hay piezas de Nekal que **describen** la app: el tutorial, los términos y la pr
 - Planes: `front/src/components/ui/planes/HojaPlanes.tsx`.
 - Mega maqueta: `DOCUMENTOS/V2/MEGA_MAQUETA/`.
 - Sistema de diseño: `SISTEMA_DE_DISENO/` (anota el cambio en `REGISTRO_DE_CAMBIOS.md`).
+
+## Revisión de la corrida I2 · hosting e inicio de sesión (30/11/2026)
+
+- Términos y privacidad: **actualizados** (responsable, contacto, Google y Outlook; páginas públicas en `front/public/`). **Pendiente:** explicar que conectar una cuenta puede convertirla en forma de entrar.
+- Dominio: orígenes en Google, Microsoft, Firebase y reCAPTCHA **hechos** (`I2_REGISTRO_HOSTING.md`).
+- Tutorial: **pendiente** revisar el paso «Conecta tus cuentas» por la vinculación.
+- Mega maqueta: **pendiente** (botones «Entrar con Google/Outlook», ojo de contraseña, «Formas de entrar»).
+- Sistema de diseño: **anotado** en su registro. Planes: no aplica.
+

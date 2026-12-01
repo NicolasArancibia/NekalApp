@@ -35,7 +35,7 @@ export type CalendarioFuera = {
 export type PaseGoogle = { token: string; vence: number; scopes: string[] };
 export type Permisos = { calendario: boolean; correo: boolean };
 export type Vuelta =
-  | { ok: true; pase: PaseGoogle }
+  | { ok: true; pase: PaseGoogle; idToken?: string }
   | { ok: false; error: "state" | "cancelado" | "necesita_toque" | "sin_pase" };
 
 // Correo (V2/H5): se lee en vivo y nunca se guarda.

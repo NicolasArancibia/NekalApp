@@ -31,7 +31,7 @@ const SCOPES = [
 ];
 
 export type ResultadoMicrosoft =
-  | { ok: true; cuenta: { correo: string; nombre: string } }
+  | { ok: true; cuenta: { correo: string; nombre: string }; idToken?: string }
   | { ok: false; error: "cancelado" | "red" };
 
 let cliente: Promise<IPublicClientApplication> | null = null;
@@ -88,6 +88,7 @@ export async function recogerVueltaMicrosoft(): Promise<ResultadoMicrosoft | nul
         correo: r.account.username,
         nombre: r.account.name ?? r.account.username,
       },
+      idToken: r.idToken,
     };
   } catch (e) {
     return { ok: false, error: cancelado(e) ? "cancelado" : "red" };

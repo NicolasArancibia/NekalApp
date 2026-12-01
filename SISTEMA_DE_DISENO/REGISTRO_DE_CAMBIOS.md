@@ -2,6 +2,13 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 30/11/2026 · I2: inicio de sesión y beta
+- `Field`: las contraseñas tienen un ojo para mostrarlas (`eye-outline` / `eye-off-outline`, área táctil `size.minTouch`); el borde pasó al contenedor.
+- Login (solo web): botones secundarios «Entrar con Google» y «Entrar con Outlook».
+- Ajustes: sección «Formas de entrar» (lista y botones «Vincular»).
+- Beta instalada: ícono propio (Neka en cohete + «BETA», `hosting/beta/`) y nombre «Nekal beta».
+- Páginas públicas de condiciones y privacidad (HTML simple, claro y oscuro).
+
 ## 30/11/2026 · I4: galaxia del Espacio, primera parte (rama `espacio-galaxia-app`, sin commit final)
 - Maqueta aprobada: `DOCUMENTOS/V2/I4_MAQUETA/10-mas-particulas.html` (la 07 fue la primera aprobada). Se implementa la 10.
 - Anillos en morado (`color.mapEdge`), sin cuñas por mesa. Los nombres de mesa del sector quedan ocultos con `MESAS_ACTIVAS`.

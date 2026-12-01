@@ -56,6 +56,7 @@ const build = spawnSync(
     "src/utils/conexiones/bandeja.ts",
     "src/utils/tutorial.ts",
     "src/utils/legal.ts",
+    "src/utils/cuenta/formas.ts",
     "--outDir",
     ".test-build",
     "--module",
@@ -119,6 +120,7 @@ require("./gemini.cjs");
 require("./estabilidad.cjs");
 require("./vistas.cjs");
 require("./pasado.cjs");
+require("./formas.cjs");
 require("./progreso.cjs");
 require("./amigos.cjs");
 require("./conexiones.cjs");

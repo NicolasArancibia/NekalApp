@@ -24,8 +24,14 @@ export const googleDisponible = Platform.OS === "web" && !!CLIENT_ID;
 const CLAVE_STATE = "nekal:google:state";
 const clavePase = (correo: string) => `nekal:pase:google:${correo}`;
 
+// idToken: para vincular Google como forma de entrar (V2/I2).
 export type ResultadoGoogle =
-  | { ok: true; cuenta: { correo: string; nombre: string }; permisos: Permisos }
+  | {
+      ok: true;
+      cuenta: { correo: string; nombre: string };
+      permisos: Permisos;
+      idToken?: string;
+    }
   | {
       ok: false;
       error: "state" | "cancelado" | "necesita_toque" | "sin_pase" | "red";
@@ -81,6 +87,7 @@ export async function recogerVueltaGoogle(): Promise<ResultadoGoogle | null> {
       ok: true,
       cuenta: { correo: perfil.email, nombre: perfil.name ?? perfil.email },
       permisos: permisosGoogle(vuelta.pase.scopes),
+      idToken: vuelta.idToken,
     };
   } catch {
     return { ok: false, error: "red" };

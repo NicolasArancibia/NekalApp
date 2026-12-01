@@ -45,6 +45,7 @@ import {
   responderGoogle,
 } from "./conexiones/google";
 import { permisosGoogle } from "./conexiones/pase";
+import { vincularConVuelta } from "./cuenta/vincular";
 import {
   actualizarMicrosoft,
   borrarEventoGraph,
@@ -328,6 +329,8 @@ export function ConexionesProvider({
           }),
         }));
         setUltima({ proveedor, ok: true, correo, origen });
+        // La cuenta conectada también sirve para entrar a Nekal (V2/I2).
+        if (r.idToken) void vincularConVuelta(proveedor, r.idToken);
       } else setUltima({ proveedor, ok: false, error: r.error, origen });
     })();
   }, [disponible, change]);

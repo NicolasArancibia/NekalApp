@@ -21,15 +21,15 @@ export const TERMINOS: SeccionLegal[] = [
     id: "responsable",
     titulo: "Quién está a cargo",
     parrafos: [
-      "Responsable: [NOMBRE DEL RESPONSABLE].",
-      "Contacto para dudas, reclamos o para ejercer tus derechos: [CORREO DE CONTACTO].",
+      "Responsable: Nicolás Arancibia.",
+      "Contacto para dudas, reclamos o para ejercer tus derechos: nicoarancibia2003@gmail.com.",
     ],
   },
   {
     id: "cuenta",
     titulo: "Tu cuenta",
     parrafos: [
-      "Puedes crear una cuenta con correo y contraseña, o usar Nekal como invitado. Como invitado, tus datos quedan solo en ese dispositivo.",
+      "Puedes crear una cuenta con correo y contraseña, o entrar con tu cuenta de Google o de Outlook (Microsoft). Puedes vincular varias formas de entrar a la misma cuenta desde Ajustes. También puedes usar Nekal como invitado: en ese caso tus datos quedan solo en ese dispositivo.",
       "Cuida tu contraseña. Lo que se haga con tu cuenta es tu responsabilidad.",
     ],
   },
@@ -146,7 +146,7 @@ export const PRIVACIDAD: SeccionLegal[] = [
     parrafos: [
       "Según las leyes chilenas 19.628 y 21.719 puedes pedir: acceso (saber qué datos tuyos tenemos), rectificación (corregirlos), supresión (borrarlos), oposición (que no los usemos para algo) y portabilidad (recibirlos en un formato que puedas llevarte).",
       "Puedes corregir y borrar tus cosas desde la app, y desconectar tus cuentas en Ajustes → «Cuentas conectadas».",
-      "Por ahora la app no tiene un botón para borrar la cuenta. Para borrarla, o para cualquier otro derecho, escribe a [CORREO DE CONTACTO].",
+      "Por ahora la app no tiene un botón para borrar la cuenta. Para borrarla, o para cualquier otro derecho, escribe a nicoarancibia2003@gmail.com.",
     ],
   },
   {

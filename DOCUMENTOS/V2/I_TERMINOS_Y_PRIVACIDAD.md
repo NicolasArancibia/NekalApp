@@ -14,13 +14,13 @@ Nekal es parte de una tesis universitaria en Chile. Está en versión de prueba 
 
 ### Quién está a cargo
 
-Responsable: [NOMBRE DEL RESPONSABLE].
+Responsable: Nicolás Arancibia.
 
-Contacto para dudas, reclamos o para ejercer tus derechos: [CORREO DE CONTACTO].
+Contacto para dudas, reclamos o para ejercer tus derechos: nicoarancibia2003@gmail.com.
 
 ### Tu cuenta
 
-Puedes crear una cuenta con correo y contraseña, o usar Nekal como invitado. Como invitado, tus datos quedan solo en ese dispositivo.
+Puedes crear una cuenta con correo y contraseña, o entrar con tu cuenta de Google o de Outlook (Microsoft). Puedes vincular varias formas de entrar a la misma cuenta desde Ajustes. También puedes usar Nekal como invitado: en ese caso tus datos quedan solo en ese dispositivo.
 
 Cuida tu contraseña. Lo que se haga con tu cuenta es tu responsabilidad.
 
@@ -122,7 +122,7 @@ Según las leyes chilenas 19.628 y 21.719 puedes pedir: acceso (saber qué datos
 
 Puedes corregir y borrar tus cosas desde la app, y desconectar tus cuentas en Ajustes → «Cuentas conectadas».
 
-Por ahora la app no tiene un botón para borrar la cuenta. Para borrarla, o para cualquier otro derecho, escribe a [CORREO DE CONTACTO].
+Por ahora la app no tiene un botón para borrar la cuenta. Para borrarla, o para cualquier otro derecho, escribe a nicoarancibia2003@gmail.com.
 
 ### Seguridad
 

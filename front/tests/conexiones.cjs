@@ -20,7 +20,7 @@ test("conexiones: url de Google", () => {
   });
   assert.ok(url.startsWith("https://accounts.google.com/o/oauth2/v2/auth?"));
   const q = new URL(url).searchParams;
-  assert.equal(q.get("response_type"), "token");
+  assert.equal(q.get("response_type"), "token id_token");
   assert.equal(q.get("client_id"), "abc");
   assert.equal(q.get("redirect_uri"), "http://localhost:8081");
   assert.equal(q.get("state"), "g.x1");

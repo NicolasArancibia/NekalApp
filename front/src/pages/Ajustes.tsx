@@ -3,7 +3,12 @@ import { Platform, Share, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
-import { signOut } from "firebase/auth";
+import {
+  GoogleAuthProvider,
+  OAuthProvider,
+  linkWithPopup,
+  signOut,
+} from "firebase/auth";
 import { useApp } from "../utils/AppContext";
 import { auth } from "../utils/firebase";
 import { AppData, localDay, restoreItem } from "../utils/model";
@@ -25,6 +30,11 @@ import HojaTerminos from "../components/ui/legal/HojaTerminos";
 import { useEspacioPrefs } from "../components/ui/espacio/useEspacioPrefs";
 import { CLAVE_INTRO } from "../utils/introEspacio";
 import { pedirTutorial } from "../components/ui/tutorial";
+import {
+  FORMAS,
+  avisoVincular,
+  formasPorVincular,
+} from "../utils/cuenta/formas";
 
 type Where = "neka" | "jornada" | "backup" | "json" | "trash";
 
@@ -76,6 +86,22 @@ export default function Ajustes({
     conflict,
   } = useApp();
   const [cuentaError, setCuentaError] = useState("");
+  const [formasNota, setFormasNota] = useState(""),
+    [, setFormasVer] = useState(0);
+  // Vincula otra forma de entrar a la misma cuenta (no crea una nueva).
+  const vincularForma = async (
+    proveedor: GoogleAuthProvider | OAuthProvider,
+  ) => {
+    if (!auth?.currentUser) return;
+    setFormasNota("");
+    try {
+      await linkWithPopup(auth.currentUser, proveedor);
+      setFormasVer((v) => v + 1);
+      setFormasNota("Listo: ahora también puedes entrar con esa forma.");
+    } catch (e) {
+      setFormasNota(avisoVincular((e as { code?: string }).code ?? ""));
+    }
+  };
   const [planes, setPlanes] = useState(false);
   const [terminos, setTerminos] = useState(false);
   const espacio = useEspacioPrefs();
@@ -239,6 +265,39 @@ export default function Ajustes({
           </Txt>
         )}
       </Section>
+      {!!user && Platform.OS === "web" && (
+        <Section title="Formas de entrar">
+          {FORMAS.map((f) => (
+            <Txt key={f.id} variant="callout">
+              {`${f.nombre}: ${(auth?.currentUser?.providerData ?? []).some((p) => p.providerId === f.id) ? "sí" : "no"}`}
+            </Txt>
+          ))}
+          <Txt variant="callout" tone="secondary">
+            Vincula otra forma y entrará a esta misma cuenta.
+          </Txt>
+          {formasPorVincular(
+            (auth?.currentUser?.providerData ?? []).map((p) => p.providerId),
+          ).map((f) => (
+            <Button
+              key={f.id}
+              title={`Vincular ${f.nombre}`}
+              variant="secondary"
+              onPress={() =>
+                void vincularForma(
+                  f.id === "google.com"
+                    ? new GoogleAuthProvider()
+                    : new OAuthProvider("microsoft.com"),
+                )
+              }
+            />
+          ))}
+          {!!formasNota && (
+            <Txt variant="callout" tone="secondary" accessibilityRole="alert">
+              {formasNota}
+            </Txt>
+          )}
+        </Section>
+      )}
       <Section title="Cuentas conectadas">
         <SeccionCuentas />
       </Section>

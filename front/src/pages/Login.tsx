@@ -1,9 +1,12 @@
 import React, { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import {
+  GoogleAuthProvider,
+  OAuthProvider,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
 } from "firebase/auth";
 import { auth, firebaseConfigured } from "../utils/firebase";
 import { space } from "../styles/theme";
@@ -16,7 +19,7 @@ function errorNotice(error: unknown): Notice {
   const code = (error as { code?: string }).code ?? "";
   const known: Record<string, Notice> = {
     "auth/invalid-credential": {
-      text: "Correo o contraseña incorrectos.",
+      text: "Correo o contraseña incorrectos. Si entraste antes con Google, usa «Entrar con Google».",
       target: "general",
     },
     "auth/invalid-email": {
@@ -36,7 +39,15 @@ function errorNotice(error: unknown): Notice {
       target: "general",
     },
     "auth/operation-not-allowed": {
-      text: "Activa Email/Password en Firebase Authentication.",
+      text: "Esa forma de entrar todavía no está activada.",
+      target: "general",
+    },
+    "auth/popup-blocked": {
+      text: "El navegador bloqueó la ventana para entrar. Permítela y reintenta.",
+      target: "general",
+    },
+    "auth/account-exists-with-different-credential": {
+      text: "Ese correo ya tiene una cuenta. Entra con Google o con tu contraseña.",
       target: "general",
     },
     "auth/too-many-requests": {
@@ -90,6 +101,28 @@ export default function Login({ onGuest }: { onGuest?: () => void }) {
       }
     } catch (e) {
       setNotice(errorNotice(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Solo en la web. Ventana emergente: la redirección falla en nekal.cl en los
+  // navegadores que bloquean el almacenamiento de terceros (authDomain es otro).
+  const conVentana = async (
+    proveedor: GoogleAuthProvider | OAuthProvider,
+  ) => {
+    if (!auth) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await signInWithPopup(auth, proveedor);
+    } catch (e) {
+      // Cerrar la ventana no es un error.
+      const code = (e as { code?: string }).code;
+      if (
+        code !== "auth/popup-closed-by-user" &&
+        code !== "auth/cancelled-popup-request"
+      )
+        setNotice(errorNotice(e));
     } finally {
       setBusy(false);
     }
@@ -149,6 +182,24 @@ export default function Login({ onGuest }: { onGuest?: () => void }) {
           >
             {notice.text}
           </Txt>
+        )}
+        {Platform.OS === "web" && (
+          <>
+            <Button
+              title="Entrar con Google"
+              variant="secondary"
+              disabled={busy}
+              onPress={() => void conVentana(new GoogleAuthProvider())}
+            />
+            <Button
+              title="Entrar con Outlook"
+              variant="secondary"
+              disabled={busy}
+              onPress={() =>
+                void conVentana(new OAuthProvider("microsoft.com"))
+              }
+            />
+          </>
         )}
         <Button
           title={register ? "Ya tengo una cuenta" : "Crear una cuenta"}

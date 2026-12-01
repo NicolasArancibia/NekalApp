@@ -13,7 +13,9 @@ export function urlGoogle(o: {
   silencioso?: boolean;
 }): string {
   const q = new URLSearchParams({
-    response_type: "token",
+    // id_token: la prueba de identidad que Firebase usa para vincular la cuenta.
+    response_type: "token id_token",
+    nonce: o.state,
     client_id: o.clientId,
     redirect_uri: o.redirectUri,
     state: o.state,
@@ -51,6 +53,7 @@ export function leerVuelta(
   const token = q.get("access_token");
   if (!token) return { ok: false, error: "sin_pase" };
   const segundos = Number(q.get("expires_in")) || 3600;
+  const idToken = q.get("id_token") ?? undefined;
   return {
     ok: true,
     pase: {
@@ -58,6 +61,7 @@ export function leerVuelta(
       vence: ahora + segundos * 1000,
       scopes: (q.get("scope") ?? "").split(" ").filter(Boolean),
     },
+    ...(idToken ? { idToken } : {}),
   };
 }
 

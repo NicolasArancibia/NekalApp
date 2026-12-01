@@ -25,8 +25,9 @@ test("legal: incluye el Uso Limitado de Google", () => {
   assert.match(t, /Limited Use/);
 });
 
-test("legal: sin correos reales, con marcadores", () => {
-  assert.doesNotMatch(texto, /[\w.+-]+@[\w-]+\.[\w.-]+/);
-  assert.match(texto, /\[NOMBRE DEL RESPONSABLE\]/);
-  assert.match(texto, /\[CORREO DE CONTACTO\]/);
+test("legal: responsable y contacto completos, con Google y Outlook", () => {
+  assert.doesNotMatch(texto, /\[(NOMBRE DEL RESPONSABLE|CORREO DE CONTACTO)\]/);
+  assert.match(texto, /Nicolás Arancibia/);
+  assert.match(texto, /nicoarancibia2003@gmail\.com/);
+  assert.match(texto, /Google o de Outlook/);
 });
