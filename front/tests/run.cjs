@@ -24,6 +24,7 @@ const build = spawnSync(
     "src/utils/rutinas.ts",
     "src/utils/acomodo/tiempo.ts",
     "src/utils/acomodo/particulas.ts",
+    "src/utils/progreso/polvo.ts",
     "src/utils/acomodo/centro.ts",
     "src/utils/introEspacio.ts",
     "src/utils/guiaEspacio.ts",
