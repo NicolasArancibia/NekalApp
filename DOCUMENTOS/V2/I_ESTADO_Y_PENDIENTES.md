@@ -1,4 +1,25 @@
-# V2/I · Estado y pendientes (30/11/2026)
+# V2/I · Estado y pendientes (actualizado el 1/12/2026)
+
+## Actualización del 1/12 (léela primero; lo de abajo es del 30/11)
+
+**Ramas.** `claude/espacio-ajustes` ya está unida en `espacio-galaxia-app` (commit `0034880`) y el cohete sin fondo quedó en `b4ff278`. `main` sigue en `69a06fb`: **falta mezclar `espacio-galaxia-app` en `main`**. La maqueta 11 quedó fuera del commit (el escáner de secretos la marcó por una fuente de íconos incrustada) y vive solo en `claude/espacio-ajustes`. Beta (`beta.nekal.cl`) tiene el build de `b4ff278`; `www` va atrás.
+
+**Verificado en el navegador (1/12, modo invitado, ancho de celular):** el tutorial de 6 pasos funciona de punta a punta, con el foco que se desliza con resorte (`motion.gentle`); en el paso «Tu Espacio» el «Siguiente» abre la **guía del Espacio** (4 pasos, con elección de centro), y al terminarla el tutorial sigue en el paso de IA, Perfil, Ajustes y «Todo listo». Diferencia chica con la maqueta: el atenuado de la guía cambia **de golpe**, sin la transición de 0,4 s de la maqueta. Los textos de Resumen y Perfil siguen con el puntaje viejo («suma puntos y sube tu nivel»).
+
+**Documentación para la memoria:** `DOCUMENTOS/V2/I4_EVOLUCION_ESPACIO/` (8 capturas de las etapas del Espacio, línea de tiempo con commits y fechas, decisiones y cómo reconstruir cualquier versión).
+
+### Qué falta para completar la app (las corridas de `I_REVISION_GENERAL.md` §7)
+
+| Corrida | Estado | Lo que falta |
+|---|---|---|
+| 1 · Simple y estable | Casi | El aviso «.» de consola (no encontrado); causa de fondo de los conflictos (se arregló un caso) |
+| 2 · Dominio y legal | Casi | **Borrar mi cuenta** (no existe; lo exige la ley); número de versión y fecha; términos: explicar que conectar una cuenta puede convertirla en forma de entrar; revisión legal |
+| 3 · Primer uso | Casi | **Ajustes reordenado** (jornada con selectores de hora, «Avanzado» plegado, Ayuda, Legal); paso «Conecta tus cuentas» por la vinculación |
+| 4 · Galaxia y puntaje | Mitad | La galaxia (el círculo) está. **Falta el puntaje nuevo** (polvo estelar: contador, «ting», que el centro se coma lo que llega a su día) y los **logros rehechos**; en Perfil, la galaxia en pequeño en vez de «Tus mesas». Decidir antes dónde se guarda el polvo |
+| 5 · MCP local | No empezada | Que Claude Desktop lea la semana y proponga cambios; si no alcanza, queda como proyección |
+| Fuera | — | Cobro real, LinkedIn, amigos con la U |
+
+También falta, fuera de las corridas: probar en **iPhone**, la **prueba con estudiantes** (la hace el autor), actualizar la **mega maqueta**, revisar las **marcas** de Google y Microsoft por los logos, y esperar la aprobación de la **UDD**.
 
 Resumen de dónde está todo después de tres líneas de trabajo en paralelo: este chat (la fase I), la sesión de hosting (I2) y la sesión de renovación del Espacio (I4). Entrega de la tesis: ~10 de diciembre de 2026.
 
