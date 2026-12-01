@@ -46,5 +46,7 @@ Stack: Expo 57 + React Native 0.86 + React 19 + TypeScript (`front/`), Firebase 
 
 ## Pendientes conocidos
 
+- **Estado, ramas sin juntar y pendientes al día: `DOCUMENTOS/V2/I_ESTADO_Y_PENDIENTES.md`** (léelo antes de mezclar o subir a `www`; actualízalo al cerrar cada corrida).
+
 - `npm audit` (front, producción): 32 avisos (1 crítico `shell-quote`, 24 altos), casi todos en herramientas Expo/Metro y Firebase/gRPC. `npm audit fix --force` propone retroceder Expo/Firebase: **no usarlo**.
 - Pruebas físicas en iPhone pendientes: la prueba final completa de D, la completa de E y la de H1 (Neka sin choques).
