@@ -1,3 +1,4 @@
+import { PUNTAJE_POR_HECHO } from "./vistasActivas";
 import type { Conexiones, Origen } from "./conexiones/tipos";
 
 export const TYPES = [
@@ -400,6 +401,7 @@ export function saveItem(
   data: AppData,
   draft: Item,
   now = Date.now(),
+  pagarPorHecho = PUNTAJE_POR_HECHO,
 ): AppData {
   let item = {
     ...draft,
@@ -426,6 +428,8 @@ export function saveItem(
   const items = data.items.some((i) => i.id === item.id)
     ? data.items.map((i) => (i.id === item.id ? item : i))
     : [...data.items, item];
+  // V2/J: el puntaje ahora es el polvo estelar; marcar como hecho no paga.
+  if (!pagarPorHecho) return { ...data, items };
   const rewards = [...data.rewards];
   const already = rewards.filter((r) => r.itemId === item.id);
   // One frozen budget per item. Reopening and edits cannot create additional rewards.

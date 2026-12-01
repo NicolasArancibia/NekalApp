@@ -103,6 +103,11 @@ if (theme.status !== 0) process.exit(theme.status || 1);
       .replace(
         "exports.ATRASADAS_ACTIVAS = false",
         "exports.ATRASADAS_ACTIVAS = true",
+      )
+      // V2/J: las pruebas viejas de puntaje por «hecho» siguen ejercitando esa lógica.
+      .replace(
+        "exports.PUNTAJE_POR_HECHO = false",
+        "exports.PUNTAJE_POR_HECHO = true",
       ),
   );
 }
@@ -130,6 +135,7 @@ require("./vistas.cjs");
 require("./pasado.cjs");
 require("./formas.cjs");
 require("./progreso.cjs");
+require("./polvo.cjs");
 require("./amigos.cjs");
 require("./conexiones.cjs");
 require("./correo.cjs");

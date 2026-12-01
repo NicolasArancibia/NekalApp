@@ -19,3 +19,8 @@ export const ATRASADAS_ACTIVAS = false;
 // lo que viene, no para editarlo ahí. El código sigue; ponerlo en `true` lo
 // vuelve a activar (mantener quieto para elegir varias cosas sigue funcionando).
 export const ARRASTRAR_FECHA_ACTIVO = false;
+
+// V2/J (1 dic 2026): el puntaje es el polvo estelar que gana cada cosa al llegar
+// su día (`utils/progreso/polvo.ts`). Marcar algo como hecho ya no da puntos.
+// El código del puntaje por hecho sigue; ponerlo en `true` lo devuelve.
+export const PUNTAJE_POR_HECHO = false;
