@@ -62,26 +62,27 @@ test("puntaje: la meta congela el bonus en el primer pago", () => {
 });
 
 test("nivel: bordes", () => {
+  // V2/J: llegar al nivel n cuesta 30 · n · (n − 1) de polvo.
   assert.deepEqual(niv.nivelDe(0), {
     nivel: 1,
     desde: 0,
-    hasta: 100,
+    hasta: 60,
     avance: 0,
   });
-  assert.equal(niv.nivelDe(99).nivel, 1);
-  assert.equal(niv.nivelDe(100).nivel, 2);
-  assert.equal(niv.nivelDe(299).nivel, 2);
-  assert.equal(niv.nivelDe(300).nivel, 3);
-  assert.equal(niv.nivelDe(2800).nivel, 8);
-  assert.equal(niv.nivelDe(4500).nivel, 10);
-  assert.deepEqual(niv.nivelDe(3140), {
+  assert.equal(niv.nivelDe(59).nivel, 1);
+  assert.equal(niv.nivelDe(60).nivel, 2);
+  assert.equal(niv.nivelDe(179).nivel, 2);
+  assert.equal(niv.nivelDe(180).nivel, 3);
+  assert.equal(niv.nivelDe(1680).nivel, 8);
+  assert.equal(niv.nivelDe(2700).nivel, 10);
+  assert.deepEqual(niv.nivelDe(1920), {
     nivel: 8,
-    desde: 2800,
-    hasta: 3600,
-    avance: 0.425,
+    desde: 1680,
+    hasta: 2160,
+    avance: 0.5,
   });
   assert.equal(niv.nivelDe(-5).nivel, 1);
-  assert.equal(niv.puntosParaNivel(5), 1000);
+  assert.equal(niv.puntosParaNivel(5), 600);
 });
 
 test("desde: cuenta vacía", () => {
@@ -508,8 +509,8 @@ test("logros: umbrales", () => {
   assert.equal(lg.cumple("listas-10", hechosBase({ listas: 10 })), true);
   const conPuntos = (p) =>
     hechosBase({ puntos: p, nivel: niv.nivelDe(p).nivel });
-  assert.equal(lg.cumple("nivel-5", conPuntos(999)), false);
-  assert.equal(lg.cumple("nivel-5", conPuntos(1000)), true);
+  assert.equal(lg.cumple("nivel-5", conPuntos(599)), false);
+  assert.equal(lg.cumple("nivel-5", conPuntos(600)), true);
 });
 
 test("logros: se queda aunque se borre lo que lo dio", () => {
@@ -604,7 +605,7 @@ test("logros: cola", () => {
 });
 
 test("logros: avance y textos", () => {
-  const h = hechosBase({ record: 12, puntos: 3140, nivel: 8, listas: 187 });
+  const h = hechosBase({ record: 12, puntos: 1890, nivel: 8, listas: 187 });
   assert.deepEqual(lg.avance("racha-30", h), { valor: 0.4, texto: "12/30" });
   assert.equal(lg.avance("nivel-10", h).texto, "70%");
   assert.equal(lg.avance("listas-1000", h).texto, "187/1.000");
@@ -620,7 +621,7 @@ test("logros: avance y textos", () => {
 });
 
 test("logros: paraPerfil", () => {
-  const h = hechosBase({ record: 12, puntos: 3140, nivel: 8, listas: 9 });
+  const h = hechosBase({ record: 12, puntos: 1890, nivel: 8, listas: 9 });
   const d = {
     ...m.emptyData(),
     logros: [
@@ -678,7 +679,10 @@ test("logros: primer amigo", () => {
   const d = m.emptyData();
   assert.equal(lg.cumple("primer-amigo", lg.hechosDe(d, now, 0)), false);
   assert.equal(lg.cumple("primer-amigo", lg.hechosDe(d, now, 1)), true);
-  assert.equal(lg.avance("primer-amigo", lg.hechosDe(d, now, 0)).texto, "Pendiente");
+  assert.equal(
+    lg.avance("primer-amigo", lg.hechosDe(d, now, 0)).texto,
+    "Pendiente",
+  );
   const logro = lg.CATALOGO.find((l) => l.id === "primer-amigo");
   assert.equal(logro.familia, "primeras");
   assert.equal(logro.icono, "people-outline");
@@ -751,10 +755,30 @@ test("progreso: los eventos de Google/Outlook no cuentan para tus días", () => 
     diaCompleto: false,
     soloLectura: false,
   };
-  const tarea = item({ id: "t", startDate: "2026-11-16", scheduledAt: new Date(2026, 10, 16, 10, 0).toISOString(), status: "completado" });
-  const reunion = item({ id: "r", type: "Evento", startDate: "2026-10-01", scheduledAt: new Date(2026, 10, 16, 15, 0).toISOString(), origen });
-  const viejo = item({ id: "v", type: "Evento", startDate: "2026-10-01", scheduledAt: new Date(2026, 10, 2, 9, 0).toISOString(), origen: { ...origen, idExterno: "e2" } });
+  const tarea = item({
+    id: "t",
+    startDate: "2026-11-16",
+    scheduledAt: new Date(2026, 10, 16, 10, 0).toISOString(),
+    status: "completado",
+  });
+  const reunion = item({
+    id: "r",
+    type: "Evento",
+    startDate: "2026-10-01",
+    scheduledAt: new Date(2026, 10, 16, 15, 0).toISOString(),
+    origen,
+  });
+  const viejo = item({
+    id: "v",
+    type: "Evento",
+    startDate: "2026-10-01",
+    scheduledAt: new Date(2026, 10, 2, 9, 0).toISOString(),
+    origen: { ...origen, idExterno: "e2" },
+  });
   const d = { ...m.emptyData(), items: [tarea, reunion, viejo] };
-  assert.deepEqual(dias.cosasDelDia(d, "2026-11-16").map((i) => i.id), ["t"]);
+  assert.deepEqual(
+    dias.cosasDelDia(d, "2026-11-16").map((i) => i.id),
+    ["t"],
+  );
   assert.equal(dias.inicioHistoria(d, ahora) <= "2026-11-02", false);
 });
