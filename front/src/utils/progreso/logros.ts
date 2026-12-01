@@ -1,11 +1,10 @@
-import { AppData, LOGRO_IDS, LogroId, localDay, totalPoints } from "../model";
-import { GENERAL } from "../estructura";
+import { AppData, LogroId } from "../model";
 import { CONECTANDO, SINCRONIZANDO } from "../estadosNube";
-import { cosasListas } from "./desde";
-import { historial, inicioHistoria, rachas } from "./dias";
 import { nivelDe, puntosParaNivel } from "./nivel";
+import { cosasComidas, rachaDePolvo, totalPolvo } from "./polvo";
 
-// Logros (spec E §6 y F): 25 iguales para todas las cuentas. Nunca se pierden.
+// Logros (spec E §6 y F, rehechos en V2/J): 20 iguales para todas las cuentas.
+// Los ya vistos nunca se pierden.
 export type Familia = "constancia" | "volumen" | "primeras";
 export type Logro = {
   id: LogroId;
@@ -17,15 +16,11 @@ export type Logro = {
   pista?: string;
 };
 export type Hechos = {
-  record: number;
-  semanaPerfecta: boolean;
-  dia100: boolean;
-  listas: number;
-  puntos: number;
+  record: number; // mejor racha de días con polvo
+  cosasComidas: number; // cosas que se comió el centro
+  cuentas: number; // cuentas de Google u Outlook conectadas
+  puntos: number; // polvo estelar
   nivel: number;
-  mesas: number;
-  rutinas: number;
-  metas: number;
   audio: boolean;
   plan: boolean;
   amigos: number;
@@ -47,15 +42,17 @@ const racha = (n: number): Logro => ({
   nombre: `Racha de ${n} días`,
   corto: `Racha de ${n} días`,
   icono: "flame-outline",
-  frase: `Cumpliste tu día ${n} días seguidos.`,
+  frase: `El centro se comió algo ${n} días seguidos.`,
 });
+// «listas-N»: el id viene del puntaje por «hecho»; ahora cuenta las cosas que se
+// comió el centro (Firestore solo acepta los ids de siempre, ver firestore.rules).
 const listas = (n: number): Logro => ({
   id: `listas-${n}` as LogroId,
   familia: "volumen",
-  nombre: `${miles(n)} cosas listas`,
-  corto: `${miles(n)} cosas listas`,
-  icono: "checkmark-done-outline",
-  frase: `Ya completaste ${miles(n)} cosas.`,
+  nombre: `El centro se comió ${miles(n)} cosas`,
+  corto: `${miles(n)} cosas`,
+  icono: "planet-outline",
+  frase: `Tu Espacio ya se comió ${miles(n)} cosas.`,
 });
 const nivel = (n: number): Logro => ({
   id: `nivel-${n}` as LogroId,
@@ -74,57 +71,28 @@ const primera = (
   pista: string,
 ): Logro => ({ id, familia: "primeras", nombre, corto, icono, frase, pista });
 
+// V2/J: 20 logros. Salen «semana-perfecta», «primera-rutina», «primera-meta» y
+// «primer-dia-100» (dependían de completar y de rutinas y metas). «primera-mesa»
+// conserva su id y ahora es la primera cuenta conectada.
 export const CATALOGO: Logro[] = [
   ...[3, 7, 14, 30, 60, 100].map(racha),
-  {
-    id: "semana-perfecta",
-    familia: "constancia",
-    nombre: "Semana perfecta",
-    corto: "Semana perfecta",
-    icono: "sparkles-outline",
-    frase: "Siete días seguidos con todo listo.",
-  },
   ...[10, 50, 100, 250, 500, 1000].map(listas),
   ...[5, 10, 15, 20].map(nivel),
   primera(
     "primera-cosa",
-    "Primera cosa completada",
+    "Primera cosa que se comió el centro",
     "Primera cosa",
-    "checkmark-circle-outline",
-    "Completaste tu primera cosa.",
-    "Completa cualquier cosa.",
+    "planet-outline",
+    "El centro se comió tu primera cosa.",
+    "Espera a que llegue el día de algo con fecha.",
   ),
   primera(
     "primera-mesa",
-    "Primera mesa",
-    "Primera mesa",
-    "layers-outline",
-    "Creaste tu primera mesa.",
-    "Crea una mesa en el Espacio.",
-  ),
-  primera(
-    "primera-rutina",
-    "Primera rutina",
-    "Primera rutina",
-    "repeat-outline",
-    "Creaste tu primera rutina.",
-    "Crea un grupo que se repita.",
-  ),
-  primera(
-    "primera-meta",
-    "Primera meta cumplida",
-    "Primera meta",
-    "trophy-outline",
-    "Cumpliste tu primera meta.",
-    "Completa una meta.",
-  ),
-  primera(
-    "primer-dia-100",
-    "Primer día al 100%",
-    "Día al 100%",
-    "ribbon-outline",
-    "Completaste todo lo de un día.",
-    "Completa todo lo de un día.",
+    "Primera cuenta conectada",
+    "Primera cuenta",
+    "link-outline",
+    "Conectaste tu primera cuenta de Google u Outlook.",
+    "Conecta tu calendario en Ajustes.",
   ),
   primera(
     "primer-audio",
@@ -151,31 +119,18 @@ export const CATALOGO: Logro[] = [
     "Agrega a alguien con su código.",
   ),
 ];
+// Los logros vigentes; un id viejo ya visto que ya no está aquí se ignora.
+const IDS_VIGENTES: LogroId[] = CATALOGO.map((l) => l.id);
 
 // `amigos`: amistades aceptadas (subproyecto F); no vive en AppData.
 export function hechosDe(d: AppData, now: number, amigos = 0): Hechos {
-  const hoy = localDay(new Date(now));
-  const dias = historial(d, inicioHistoria(d, now), hoy);
-  let corrida = 0,
-    semanaPerfecta = false;
-  for (const x of dias) {
-    if (!x.tenias) continue;
-    corrida = x.hechas === x.tenias ? corrida + 1 : 0;
-    if (corrida >= 7) semanaPerfecta = true;
-  }
-  const puntos = totalPoints(d);
+  const puntos = totalPolvo(d);
   return {
-    record: rachas(dias).record,
-    semanaPerfecta,
-    dia100: dias.some((x) => x.tenias > 0 && x.hechas === x.tenias),
-    listas: cosasListas(d),
+    record: rachaDePolvo(d, now).record,
+    cosasComidas: cosasComidas(d),
+    cuentas: d.conexiones.cuentas.length,
     puntos,
     nivel: nivelDe(puntos).nivel,
-    mesas: d.workspaces.filter((w) => w.id !== GENERAL).length,
-    rutinas: d.groups.filter((g) => g.repeat !== "").length,
-    metas: d.items.filter(
-      (i) => i.type === "Goal" && !i.deletedAt && i.status === "completado",
-    ).length,
     audio: d.messages.some((x) => x.isUser && !!x.audio),
     plan: d.messages.some((x) => x.estado === "aceptado"),
     amigos,
@@ -184,20 +139,21 @@ export function hechosDe(d: AppData, now: number, amigos = 0): Hechos {
 
 export function cumple(id: LogroId, h: Hechos): boolean {
   if (id.startsWith("racha-")) return h.record >= umbral(id);
-  if (id.startsWith("listas-")) return h.listas >= umbral(id);
+  if (id.startsWith("listas-")) return h.cosasComidas >= umbral(id);
   if (id.startsWith("nivel-")) return h.nivel >= umbral(id);
-  return {
-    "semana-perfecta": h.semanaPerfecta,
-    "primera-cosa": h.listas >= 1,
-    "primera-mesa": h.mesas >= 1,
-    "primera-rutina": h.rutinas >= 1,
-    "primera-meta": h.metas >= 1,
-    "primer-dia-100": h.dia100,
-    "primer-audio": h.audio,
-    "primer-plan": h.plan,
-    "primer-amigo": h.amigos >= 1,
-  }[id as string]!;
+  return (
+    (
+      {
+        "primera-cosa": h.cosasComidas >= 1,
+        "primera-mesa": h.cuentas >= 1,
+        "primer-audio": h.audio,
+        "primer-plan": h.plan,
+        "primer-amigo": h.amigos >= 1,
+      } as Record<string, boolean>
+    )[id as string] ?? false
+  );
 }
+
 
 export function avance(
   id: LogroId,
@@ -209,8 +165,8 @@ export function avance(
     return { valor: Math.min(1, h.record / n), texto: `${h.record}/${n}` };
   if (id.startsWith("listas-"))
     return {
-      valor: Math.min(1, h.listas / n),
-      texto: `${miles(h.listas)}/${miles(n)}`,
+      valor: Math.min(1, h.cosasComidas / n),
+      texto: `${miles(h.cosasComidas)}/${miles(n)}`,
     };
   if (id.startsWith("nivel-")) {
     const valor = Math.min(1, h.puntos / puntosParaNivel(n));
@@ -223,10 +179,10 @@ const vistoEn = (d: AppData, id: LogroId) =>
   d.logros.find((v) => v.id === id)?.at;
 
 export const desbloqueados = (d: AppData, h: Hechos): LogroId[] =>
-  LOGRO_IDS.filter((id) => cumple(id, h) || !!vistoEn(d, id));
+  IDS_VIGENTES.filter((id) => cumple(id, h) || !!vistoEn(d, id));
 
 export const porVer = (d: AppData, h: Hechos): LogroId[] =>
-  LOGRO_IDS.filter((id) => cumple(id, h) && !vistoEn(d, id));
+  IDS_VIGENTES.filter((id) => cumple(id, h) && !vistoEn(d, id));
 
 export function siguiente(d: AppData, h: Hechos): Cola {
   const ids = porVer(d, h);
@@ -255,7 +211,7 @@ export function paraPerfil(
   const logrados = desbloqueados(d, h).sort((a, b) =>
     (vistoEn(d, b) ?? ahora).localeCompare(vistoEn(d, a) ?? ahora),
   );
-  const bloqueados = LOGRO_IDS.filter((id) => !logrados.includes(id)).sort(
+  const bloqueados = IDS_VIGENTES.filter((id) => !logrados.includes(id)).sort(
     (a, b) => avance(b, h).valor - avance(a, h).valor,
   );
   const nL = Math.min(logrados.length, Math.max(4, 8 - bloqueados.length));

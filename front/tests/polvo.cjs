@@ -138,3 +138,44 @@ test("polvo: dos dispositivos que pagan lo mismo no chocan al sincronizar", () =
   const unido = sm.dataOf(r.records);
   assert.equal(pv.totalPolvo(unido), 3);
 });
+
+// ——— Racha y polvo de la semana (V2/J, tarea 4) ———
+const polvoDelDia = (dia) => ({
+  key: `r${dia}:polvo`,
+  itemId: `r${dia}`,
+  points: 3,
+  at: en(dia, 10),
+  reason: "Polvo estelar",
+});
+const conPolvoLosDias = (...dias) => ({
+  ...m.emptyData(),
+  rewards: dias.map(polvoDelDia),
+});
+
+test("polvo: la racha cuenta días seguidos con polvo y hoy sin polvo no la corta", () => {
+  const d = conPolvoLosDias(9, 10, 11); // hoy es el 12 y todavía no hay
+  assert.deepEqual(pv.rachaDePolvo(d, now), { racha: 3, record: 3, hoySuma: false });
+  const conHoy = conPolvoLosDias(9, 10, 11, 12);
+  assert.deepEqual(pv.rachaDePolvo(conHoy, now), { racha: 4, record: 4, hoySuma: true });
+});
+test("polvo: un día sin polvo corta la racha y el record guarda la mejor", () => {
+  const d = conPolvoLosDias(1, 2, 3, 4, 11, 12);
+  assert.deepEqual(pv.rachaDePolvo(d, now), { racha: 2, record: 4, hoySuma: true });
+});
+test("polvo: sin polvo no hay racha", () => {
+  assert.deepEqual(pv.rachaDePolvo(m.emptyData(), now), { racha: 0, record: 0, hoySuma: false });
+});
+test("polvo: el polvo de la semana cuenta desde el lunes", () => {
+  // Hoy es domingo 12; el lunes de esta semana fue el 6. El 5 es de la semana anterior.
+  assert.equal(pv.polvoSemana(conPolvoLosDias(5, 6, 12), now), 6);
+});
+test("polvo: cosasComidas cuenta solo las recompensas de polvo", () => {
+  const d = {
+    ...conPolvoLosDias(9, 10),
+    rewards: [
+      ...conPolvoLosDias(9, 10).rewards,
+      { key: "x:budget", itemId: "x", points: 5, at: en(1), reason: "Presupuesto (no suma)" },
+    ],
+  };
+  assert.equal(pv.cosasComidas(d), 2);
+});

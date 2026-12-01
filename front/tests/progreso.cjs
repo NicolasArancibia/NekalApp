@@ -475,16 +475,13 @@ test("mesas: cuenta vacía", () => {
 
 // ---------- Task 4: logros ----------
 const lg = require("../.test-build/progreso/logros.js");
+// V2/J: los logros se miden en polvo estelar (cosas que se comió el centro).
 const hechosBase = (fields = {}) => ({
   record: 0,
-  semanaPerfecta: false,
-  dia100: false,
-  listas: 0,
+  cosasComidas: 0,
+  cuentas: 0,
   puntos: 0,
   nivel: 1,
-  mesas: 0,
-  rutinas: 0,
-  metas: 0,
   audio: false,
   plan: false,
   amigos: 0,
@@ -495,18 +492,70 @@ const visto = (id, y = 2030, mo = 4, d = 1) => ({
   at: iso(new Date(y, mo, d, 12).getTime()),
 });
 
-test("logros: catálogo de 25 con ids únicos", () => {
+test("logros: catálogo de 21 con ids únicos, todos de la lista que acepta Firestore", () => {
   const ids = lg.CATALOGO.map((l) => l.id);
-  assert.equal(ids.length, 25);
-  assert.equal(new Set(ids).size, 25);
-  assert.deepEqual(ids, [...m.LOGRO_IDS]);
+  assert.equal(ids.length, 21);
+  assert.equal(new Set(ids).size, 21);
+  // back/firestore.rules → logroIds(): no se pueden usar ids fuera de esta lista.
+  const permitidos = [
+    "racha-3",
+    "racha-7",
+    "racha-14",
+    "racha-30",
+    "racha-60",
+    "racha-100",
+    "semana-perfecta",
+    "listas-10",
+    "listas-50",
+    "listas-100",
+    "listas-250",
+    "listas-500",
+    "listas-1000",
+    "nivel-5",
+    "nivel-10",
+    "nivel-15",
+    "nivel-20",
+    "primera-cosa",
+    "primera-mesa",
+    "primera-rutina",
+    "primera-meta",
+    "primer-dia-100",
+    "primer-audio",
+    "primer-plan",
+    "primer-amigo",
+  ];
+  for (const id of ids)
+    assert.ok(permitidos.includes(id), `${id} no está permitido`);
+  assert.deepEqual([...m.LOGRO_IDS], permitidos);
+  for (const fuera of [
+    "semana-perfecta",
+    "primera-rutina",
+    "primera-meta",
+    "primer-dia-100",
+  ])
+    assert.ok(!ids.includes(fuera), `${fuera} debería haber salido`);
+});
+
+test("logros: cada logro se cumple con su condición", () => {
+  const cumple = (id, f) => lg.cumple(id, hechosBase(f));
+  assert.equal(cumple("racha-3", { record: 2 }), false);
+  assert.equal(cumple("racha-3", { record: 3 }), true);
+  assert.equal(cumple("listas-10", { cosasComidas: 9 }), false);
+  assert.equal(cumple("listas-10", { cosasComidas: 10 }), true);
+  assert.equal(cumple("primera-cosa", { cosasComidas: 0 }), false);
+  assert.equal(cumple("primera-cosa", { cosasComidas: 1 }), true);
+  assert.equal(cumple("primera-mesa", { cuentas: 0 }), false);
+  assert.equal(cumple("primera-mesa", { cuentas: 1 }), true);
+  assert.equal(cumple("primer-audio", { audio: true }), true);
+  assert.equal(cumple("primer-plan", { plan: true }), true);
+  assert.equal(cumple("primer-amigo", { amigos: 1 }), true);
 });
 
 test("logros: umbrales", () => {
   assert.equal(lg.cumple("racha-7", hechosBase({ record: 6 })), false);
   assert.equal(lg.cumple("racha-7", hechosBase({ record: 7 })), true);
-  assert.equal(lg.cumple("listas-10", hechosBase({ listas: 9 })), false);
-  assert.equal(lg.cumple("listas-10", hechosBase({ listas: 10 })), true);
+  assert.equal(lg.cumple("listas-10", hechosBase({ cosasComidas: 9 })), false);
+  assert.equal(lg.cumple("listas-10", hechosBase({ cosasComidas: 10 })), true);
   const conPuntos = (p) =>
     hechosBase({ puntos: p, nivel: niv.nivelDe(p).nivel });
   assert.equal(lg.cumple("nivel-5", conPuntos(599)), false);
@@ -516,81 +565,36 @@ test("logros: umbrales", () => {
 test("logros: se queda aunque se borre lo que lo dio", () => {
   const d = { ...m.emptyData(), logros: [visto("primera-mesa")] };
   const h = lg.hechosDe(d, now);
-  assert.equal(h.mesas, 0);
+  assert.equal(h.cuentas, 0);
   assert.ok(lg.desbloqueados(d, h).includes("primera-mesa"));
   assert.ok(!lg.porVer(d, h).includes("primera-mesa"));
 });
 
-test("logros: desmarcar no quita lo visto", () => {
-  let d = m.emptyData();
-  const cosas = Array.from({ length: 10 }, (_, k) =>
-    item({ id: `c${k}`, status: "completado" }),
-  );
-  for (const c of cosas) d = m.saveItem(d, c, now);
-  const puntos = m.totalPoints(d);
-  d = { ...d, logros: [visto("listas-10")] };
-  d = m.saveItem(d, { ...cosas[0], status: "pendiente" }, now);
-  const h = lg.hechosDe(d, now);
-  assert.equal(h.listas, 9);
-  assert.ok(lg.desbloqueados(d, h).includes("listas-10"));
-  assert.equal(m.totalPoints(d), puntos);
-});
-
-test("logros: semana perfecta con descanso al medio", () => {
-  const hecho = (dia, extra = {}) =>
-    item({
-      createdAt: iso(new Date(2030, 4, 4, 8).getTime()),
-      scheduledAt: iso(new Date(2030, 4, dia, 10).getTime()),
-      status: "completado",
-      ...extra,
-    });
-  const dias100 = [4, 5, 6, 8, 9, 10, 11].map((dia) => hecho(dia));
-  assert.equal(
-    lg.hechosDe({ ...m.emptyData(), items: dias100 }, now).semanaPerfecta,
-    true,
-  );
-  const conTropiezo = [
-    ...dias100,
-    hecho(8, { status: "pendiente" }),
-    hecho(8),
-    hecho(8),
-  ];
-  const h = lg.hechosDe({ ...m.emptyData(), items: conTropiezo }, now);
-  assert.equal(h.semanaPerfecta, false);
-  assert.equal(h.dia100, true);
-});
-
 test("logros: cola", () => {
-  const mesa = { id: "U", name: "Universidad", color: "#2E9E6B" };
-  const rutina = m.newGroup("Mañana", "general", {
-    repeat: "diario",
-    repeatStart: "2030-05-01",
-  });
-  let d = {
-    ...m.emptyData(),
-    workspaces: [...m.emptyData().workspaces, mesa],
-    groups: [rutina],
-  };
+  const cuenta = { proveedor: "google", correo: "a@b.cl", nombre: "A", desde: "2030-05-01" };
+  const vacio = m.emptyData();
+  let d = { ...vacio, conexiones: { ...vacio.conexiones, cuentas: [cuenta] } };
   assert.deepEqual(lg.siguiente(d, lg.hechosDe(d, now)), {
     tipo: "uno",
     id: "primera-mesa",
   });
   d = lg.verLogros(d, ["primera-mesa"], now);
-  assert.deepEqual(lg.siguiente(d, lg.hechosDe(d, now)), {
-    tipo: "uno",
-    id: "primera-rutina",
-  });
+  assert.equal(lg.siguiente(d, lg.hechosDe(d, now)), null);
+  // Cuatro a la vez: sale el resumen y es el lanzamiento (aún no se vio ninguno).
   const cuatro = {
-    ...d,
-    logros: [],
-    items: [
-      item({ status: "completado" }),
-      item({ type: "Goal", status: "completado" }),
+    ...vacio,
+    conexiones: { ...vacio.conexiones, cuentas: [cuenta] },
+    rewards: [
+      { key: "a:polvo", itemId: "a", points: 3, at: iso(now), reason: "Polvo estelar" },
+    ],
+    messages: [
+      { id: "m1", isUser: true, audio: "x" },
+      { id: "m2", isUser: false, estado: "aceptado" },
     ],
   };
   assert.deepEqual(lg.siguiente(cuatro, lg.hechosDe(cuatro, now)), {
     tipo: "resumen",
-    ids: ["primera-cosa", "primera-mesa", "primera-rutina", "primera-meta"],
+    ids: ["primera-cosa", "primera-mesa", "primer-audio", "primer-plan"],
     lanzamiento: true,
   });
   const conVisto = { ...cuatro, logros: [visto("racha-3")] };
@@ -598,14 +602,11 @@ test("logros: cola", () => {
     lg.siguiente(conVisto, lg.hechosDe(conVisto, now)).lanzamiento,
     false,
   );
-  assert.equal(
-    lg.siguiente(m.emptyData(), lg.hechosDe(m.emptyData(), now)),
-    null,
-  );
+  assert.equal(lg.siguiente(vacio, lg.hechosDe(vacio, now)), null);
 });
 
 test("logros: avance y textos", () => {
-  const h = hechosBase({ record: 12, puntos: 1890, nivel: 8, listas: 187 });
+  const h = hechosBase({ record: 12, puntos: 1890, nivel: 8, cosasComidas: 187 });
   assert.deepEqual(lg.avance("racha-30", h), { valor: 0.4, texto: "12/30" });
   assert.equal(lg.avance("nivel-10", h).texto, "70%");
   assert.equal(lg.avance("listas-1000", h).texto, "187/1.000");
@@ -616,17 +617,18 @@ test("logros: avance y textos", () => {
   assert.deepEqual(lg.avance("racha-7", h), { valor: 1, texto: "Logrado" });
   assert.equal(
     lg.CATALOGO.find((l) => l.id === "listas-1000").nombre,
-    "1.000 cosas listas",
+    "El centro se comió 1.000 cosas",
   );
 });
 
 test("logros: paraPerfil", () => {
-  const h = hechosBase({ record: 12, puntos: 1890, nivel: 8, listas: 9 });
+  const h = hechosBase({ record: 12, puntos: 1890, nivel: 8, cosasComidas: 9 });
   const d = {
     ...m.emptyData(),
     logros: [
       visto("primera-cosa", 2030, 4, 1),
       visto("primera-mesa", 2030, 4, 5),
+      // Ids que ya no están en el catálogo: se ignoran sin romper nada.
       visto("primera-rutina", 2030, 4, 3),
       visto("primera-meta", 2030, 4, 9),
       visto("primer-audio", 2030, 4, 7),
@@ -641,7 +643,7 @@ test("logros: paraPerfil", () => {
       ["racha-3", true],
       ["racha-7", true],
       ["nivel-5", true],
-      ["primera-meta", true],
+      ["primer-audio", true],
     ],
   );
   assert.deepEqual(
@@ -653,6 +655,7 @@ test("logros: paraPerfil", () => {
       ["racha-30", false],
     ],
   );
+  assert.ok(!r.some((x) => ["primera-rutina", "primera-meta"].includes(x.id)));
   const uno = lg.paraPerfil(
     { ...m.emptyData(), logros: [visto("primera-mesa")] },
     hechosBase(),
@@ -663,6 +666,18 @@ test("logros: paraPerfil", () => {
     uno.filter((x) => x.logrado).map((x) => x.id),
     ["primera-mesa"],
   );
+});
+
+test("logros: un logro viejo con id fuera del catálogo no rompe el perfil ni la cola", () => {
+  const d = {
+    ...m.emptyData(),
+    logros: [visto("primera-meta"), visto("semana-perfecta")],
+  };
+  const h = lg.hechosDe(d, now);
+  assert.deepEqual(lg.desbloqueados(d, h), []);
+  assert.deepEqual(lg.porVer(d, h), []);
+  assert.equal(lg.siguiente(d, h), null);
+  assert.equal(lg.paraPerfil(d, h, now).length, 8);
 });
 
 test("logros: verLogros no duplica", () => {
@@ -712,7 +727,6 @@ test("dias: la historia empieza en la primera cosa con fecha, aunque se creara h
   assert.equal(des.desdeElDia1(d, now).dia1, "2030-05-12");
   assert.equal(dias.inicioHistoria(d, now), "2030-05-09");
   assert.equal(dias.semanas12(d, now)[0].dia, "2030-05-06");
-  assert.equal(lg.hechosDe(d, now).record, 3);
 });
 
 test("logros: el modal espera la primera sincronización y las hojas", () => {

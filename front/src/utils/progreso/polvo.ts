@@ -1,5 +1,7 @@
 import { activeItems, AppData, Item, localDay, passive } from "../model";
 import { diasHasta, fechaDe } from "../espacio";
+import type { Rachas } from "./dias";
+import { sumarDias } from "./desde";
 
 // Polvo estelar (V2/J): cada cosa con fecha da 3 de polvo cuando llega su día,
 // sin hacer nada. Se anota en `rewards` con la clave `<id>:polvo`, así que se
@@ -53,3 +55,48 @@ export const totalPolvo = (d: AppData): number =>
   d.rewards
     .filter((r) => esDePolvo(r.key))
     .reduce((suma, r) => suma + r.points, 0);
+
+// Cuántas cosas se ha comido el centro (una recompensa de polvo por cosa).
+export const cosasComidas = (d: AppData): number =>
+  d.rewards.filter((r) => esDePolvo(r.key)).length;
+
+const diasConPolvo = (d: AppData): Set<string> =>
+  new Set(
+    d.rewards
+      .filter((r) => esDePolvo(r.key))
+      .map((r) => localDay(new Date(r.at))),
+  );
+
+// Racha: días locales seguidos en los que el centro se comió algo. Hoy sin
+// polvo todavía no corta la racha (igual que en `rachas` de dias.ts).
+export function rachaDePolvo(d: AppData, now: number): Rachas {
+  const dias = diasConPolvo(d);
+  if (!dias.size) return { racha: 0, record: 0, hoySuma: false };
+  const hoy = localDay(new Date(now));
+  let record = 0,
+    corrida = 0;
+  for (let dia = [...dias].sort()[0]; dia <= hoy; dia = sumarDias(dia, 1)) {
+    if (dias.has(dia)) record = Math.max(record, ++corrida);
+    else if (dia < hoy) corrida = 0;
+  }
+  let racha = 0;
+  let dia = dias.has(hoy) ? hoy : sumarDias(hoy, -1);
+  while (dias.has(dia)) {
+    racha++;
+    dia = sumarDias(dia, -1);
+  }
+  return { racha, record, hoySuma: dias.has(hoy) };
+}
+
+// Polvo ganado desde el lunes (local) de esta semana.
+export function polvoSemana(d: AppData, now: number): number {
+  const hoy = new Date(now);
+  const lunes = new Date(
+    hoy.getFullYear(),
+    hoy.getMonth(),
+    hoy.getDate() - ((hoy.getDay() + 6) % 7),
+  ).getTime();
+  return d.rewards
+    .filter((r) => esDePolvo(r.key) && Date.parse(r.at) >= lunes)
+    .reduce((suma, r) => suma + r.points, 0);
+}
