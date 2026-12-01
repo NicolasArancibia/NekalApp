@@ -1,6 +1,6 @@
 # V2/J · Polvo estelar: puntaje nuevo, niveles y logros (especificación)
 
-Estado: **propuesta para revisión del autor (1/12/2026)**. No se programa hasta que la apruebe. Reemplaza el puntaje de V2/E (`utils/progreso/`, `pointsFor` en `model.ts`).
+Estado: **aprobada por el autor el 1/12/2026** («sí a todo»). Decisiones: empezar de cero (opción A, sección 5), **K = 30** (sección 4) y seguir con la implementación. Reemplaza el puntaje de V2/E (`utils/progreso/`, `pointsFor` en `model.ts`).
 
 ## 1. Qué problema resuelve
 
