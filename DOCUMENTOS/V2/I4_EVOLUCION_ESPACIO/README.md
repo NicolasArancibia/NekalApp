@@ -49,6 +49,10 @@ Trabajo de la sesión de renovación del Espacio sobre la maqueta 11:
 - La guía del Espacio pasa a ser parte del tutorial general.
 - El cohete usa la imagen sin fondo (`b4ff278`): antes se veía un recuadro blanco.
 
+## Primera reacción (1/12/2026)
+
+Con la versión actual publicada en `beta.nekal.cl`, el autor la mostró a una compañera. Le gustó a las dos, en especial los **logos de Google, Outlook y Nekal** (que reemplazaron a las letras). Es una reacción informal, no una prueba de usuario; las pruebas con estudiantes siguen pendientes.
+
 ## Las maquetas de apoyo
 
 Once maquetas HTML, todas conservadas en `DOCUMENTOS/V2/I4_MAQUETA/` (ver su README): de la primera idea de una galaxia (01, **descartada por demasiado alejada de la app**) a la 11 (selector y «sin fecha»). La **07** fue la primera aprobada. Una excepción: la maqueta 11 no está en esta rama (la bloqueó el escáner de secretos por una fuente de íconos incrustada); vive en la rama `claude/espacio-ajustes`.

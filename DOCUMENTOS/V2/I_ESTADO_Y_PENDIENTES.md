@@ -19,7 +19,9 @@
 | 5 · MCP local | No empezada | Que Claude Desktop lea la semana y proponga cambios; si no alcanza, queda como proyección |
 | Fuera | — | Cobro real, LinkedIn, amigos con la U |
 
-También falta, fuera de las corridas: probar en **iPhone**, la **prueba con estudiantes** (la hace el autor), actualizar la **mega maqueta**, revisar las **marcas** de Google y Microsoft por los logos, y esperar la aprobación de la **UDD**.
+También falta, fuera de las corridas: probar en **iPhone**, la **prueba con estudiantes** (la hace el autor), actualizar la **mega maqueta**, y revisar las **marcas** de Google y Microsoft por los logos.
+
+**En espera por pedido de la persona (1/12):** lo de la UDD y la conexión permanente. **No mencionarlo como pendiente cuando se pregunte qué falta**; ella avisa cuando haya novedades. Detalle en `I2_REGISTRO_HOSTING.md`.
 
 Resumen de dónde está todo después de tres líneas de trabajo en paralelo: este chat (la fase I), la sesión de hosting (I2) y la sesión de renovación del Espacio (I4). Entrega de la tesis: ~10 de diciembre de 2026.
 
