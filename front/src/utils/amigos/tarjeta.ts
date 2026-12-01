@@ -1,9 +1,10 @@
-import { AppData, Area, LogroId, totalPoints } from "../model";
+import { AppData, Area, LogroId } from "../model";
 import { CONECTANDO, SINCRONIZANDO } from "../estadosNube";
 import { dia1De } from "../progreso/desde";
 import { desbloqueados, hechosDe } from "../progreso/logros";
 import { AREAS, areaDe, ratings } from "../progreso/mesas";
 import { nivelDe } from "../progreso/nivel";
+import { totalPolvo } from "../progreso/polvo";
 
 // Lo que muestras a tus amigos (spec F §4). Nunca lleva nombres de mesas.
 export type AreaTarjeta = { valor: number; mesas: number };
@@ -54,7 +55,8 @@ export function tarjetaDe(
   amigos: number,
   codigo: string,
 ): Tarjeta {
-  const puntos = Math.round(totalPoints(d));
+  // V2/J: los puntos son el polvo estelar.
+  const puntos = Math.round(totalPolvo(d));
   const ahora = new Date(now).toISOString();
   const vistoEn = (id: LogroId) =>
     d.logros.find((v) => v.id === id)?.at ?? ahora;

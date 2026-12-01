@@ -1,21 +1,14 @@
 import { useMemo } from "react";
 import { useApp } from "./AppContext";
 import { useAmigos } from "./AmigosContext";
-import { localDay, totalPoints } from "./model";
+import { localDay } from "./model";
 import { useNow } from "./useNow";
 import { Desde, desdeElDia1 } from "./progreso/desde";
-import {
-  Dia,
-  Rachas,
-  historial,
-  inicioHistoria,
-  puntosSemana,
-  rachas,
-  semanas12,
-} from "./progreso/dias";
+import { Dia, Rachas, semanas12 } from "./progreso/dias";
 import { Hechos, hechosDe } from "./progreso/logros";
 import { RatingMesa, ratings } from "./progreso/mesas";
 import { Nivel, nivelDe } from "./progreso/nivel";
+import { polvoSemana, rachaDePolvo, totalPolvo } from "./progreso/polvo";
 
 export type Progreso = {
   hoy: string;
@@ -36,15 +29,16 @@ export function useProgreso(): Progreso {
   const now = useNow();
   const hoy = localDay(new Date(now));
   return useMemo(() => {
-    const puntos = totalPoints(data);
+    // V2/J: puntos, racha y semana salen del polvo estelar.
+    const puntos = totalPolvo(data);
     const desde = desdeElDia1(data, now);
     return {
       hoy,
       puntos,
       nivel: nivelDe(puntos),
       semanas12: semanas12(data, now),
-      rachas: rachas(historial(data, inicioHistoria(data, now), hoy)),
-      puntosSemana: puntosSemana(data, now),
+      rachas: rachaDePolvo(data, now),
+      puntosSemana: polvoSemana(data, now),
       desde,
       mesas: ratings(data, now),
       hechos: hechosDe(data, now, cuantos),

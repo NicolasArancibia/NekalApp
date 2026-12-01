@@ -104,6 +104,17 @@ test("amigos: tarjeta de cuenta vacía", () => {
   });
 });
 
+test("amigos: los puntos de la tarjeta son el polvo, no los puntos viejos", () => {
+  const at = new Date(2030, 4, 10, 12).toISOString();
+  const d = conPerfil({
+    rewards: [
+      { key: "v1", itemId: "v", points: 50, at, reason: "Ítem completado" },
+      { key: "p:polvo", itemId: "p", points: 3, at, reason: "Polvo estelar" },
+    ],
+  });
+  assert.equal(tar.tarjetaDe(d, now, 0, "7KQ2PX").puntos, 3);
+});
+
 test("amigos: tarjeta con logros recientes primero", () => {
   const at = (dia) => new Date(2030, 4, dia, 12).toISOString();
   const d = conPerfil({
@@ -126,19 +137,36 @@ test("amigos: misma tarjeta", () => {
   assert.equal(tar.mismaTarjeta(t, { ...t, logros: ["racha-3"] }), false);
   assert.equal(
     tar.mismaTarjeta(
-      conAreas({ salud: { valor: 85, mesas: 1 }, estudio: { valor: 66, mesas: 2 } }),
-      conAreas({ estudio: { valor: 66, mesas: 2 }, salud: { valor: 85, mesas: 1 } }),
+      conAreas({
+        salud: { valor: 85, mesas: 1 },
+        estudio: { valor: 66, mesas: 2 },
+      }),
+      conAreas({
+        estudio: { valor: 66, mesas: 2 },
+        salud: { valor: 85, mesas: 1 },
+      }),
     ),
     true,
   );
 });
 
 test("amigos: listo para publicar", () => {
-  const ok = { conCuenta: true, base: true, estadoNube: "Sincronizado", nombre: "Sofía" };
+  const ok = {
+    conCuenta: true,
+    base: true,
+    estadoNube: "Sincronizado",
+    nombre: "Sofía",
+  };
   assert.equal(tar.listoParaPublicar(ok), true);
   assert.equal(tar.listoParaPublicar({ ...ok, base: false }), false);
-  assert.equal(tar.listoParaPublicar({ ...ok, estadoNube: nube.CONECTANDO }), false);
-  assert.equal(tar.listoParaPublicar({ ...ok, estadoNube: nube.SINCRONIZANDO }), false);
+  assert.equal(
+    tar.listoParaPublicar({ ...ok, estadoNube: nube.CONECTANDO }),
+    false,
+  );
+  assert.equal(
+    tar.listoParaPublicar({ ...ok, estadoNube: nube.SINCRONIZANDO }),
+    false,
+  );
   assert.equal(tar.listoParaPublicar({ ...ok, conCuenta: false }), false);
   assert.equal(tar.listoParaPublicar({ ...ok, nombre: "  " }), false);
 });
@@ -190,8 +218,14 @@ test("amigos: revisar envío", () => {
     id: ami.idPar("yo", "u-camila"),
   });
   assert.deepEqual(revisar("u-nueva"), { tipo: "ok" });
-  assert.equal(ami.AVISOS["te-envio"], "Esa persona ya te envió una solicitud.");
-  assert.equal(ami.AVISOS["sin-conexion"], "Sin conexión. Revisa tu internet y reintenta.");
+  assert.equal(
+    ami.AVISOS["te-envio"],
+    "Esa persona ya te envió una solicitud.",
+  );
+  assert.equal(
+    ami.AVISOS["sin-conexion"],
+    "Sin conexión. Revisa tu internet y reintenta.",
+  );
 });
 
 test("amigos: filas de amigos", () => {
@@ -205,7 +239,10 @@ test("amigos: filas de amigos", () => {
     nivel: 11,
     logros: ["racha-3", "racha-7"],
   };
-  const filas = ami.filasAmigos(amigos, "yo", { "u-javiera": javiera, "u-tomas": null });
+  const filas = ami.filasAmigos(amigos, "yo", {
+    "u-javiera": javiera,
+    "u-tomas": null,
+  });
   assert.deepEqual(
     filas.map((f) => [f.nombre, f.nivel, f.logros]),
     [
