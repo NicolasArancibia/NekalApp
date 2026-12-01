@@ -238,16 +238,31 @@ export function mergeOperation(
       result = { value: current, conflict: true };
     if (edit.path.startsWith("rewards/") && edit.after && current) {
       // Concurrent completions/hitos must never pay twice. Keep the higher earned ledger.
+      // El polvo estelar (V2/J) va aparte: se une por clave (una cosa paga una sola vez)
+      // y no entra en esta comparación, así no choca con lo cobrado por «hecho» desde
+      // otro dispositivo o desde una versión anterior.
+      const esPolvo = (r: Reward) => r.key.endsWith(":polvo");
+      const sinPolvo = (v: Value): Value => ({
+        ...v,
+        entries: v.entries.filter((r: Reward) => !esPolvo(r)),
+      });
       const budget = (v: Value) =>
         v.entries.find((r: Reward) => r.key.endsWith(":budget"))?.points;
-      result =
-        budget(edit.after) !== budget(current)
-          ? { value: current, conflict: true }
-          : {
-              value:
-                earned(edit.after) > earned(current) ? edit.after : current,
-              conflict: false,
-            };
+      const [a, c] = [sinPolvo(edit.after), sinPolvo(current)];
+      // Solo chocan dos presupuestos distintos; si un lado no tiene ninguno, se une.
+      const [ba, bc] = [budget(a), budget(c)];
+      if (ba !== undefined && bc !== undefined && ba !== bc)
+        result = { value: current, conflict: true };
+      else {
+        const polvo = new Map<string, Reward>();
+        for (const r of [...current.entries, ...edit.after.entries])
+          if (esPolvo(r) && !polvo.has(r.key)) polvo.set(r.key, r);
+        const resto = earned(a) > earned(c) ? a : c;
+        result = {
+          value: { ...resto, entries: [...resto.entries, ...polvo.values()] },
+          conflict: false,
+        };
+      }
     }
     if (result.conflict) conflicts.push(edit.path);
     else if (result.value === null) delete records[edit.path];

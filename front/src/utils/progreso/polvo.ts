@@ -13,7 +13,7 @@ export const INICIO_POLVO = "2026-12-02";
 export const RAZON_POLVO = "Polvo estelar";
 
 const claveDe = (id: string) => `${id}:polvo`;
-const esDePolvo = (clave: string) => clave.endsWith(":polvo");
+export const esDePolvo = (clave: string) => clave.endsWith(":polvo");
 
 // Lo que debe pagar hoy: con fecha, ya llegada, no pasiva (nota o idea), que no
 // sea de día completo (feriados, viajes) y que se tenía antes de que llegara su
@@ -36,16 +36,17 @@ export function pendientesDePolvo(d: AppData, now: number): Item[] {
 export function ganarPolvo(d: AppData, now: number): AppData {
   const nuevos = pendientesDePolvo(d, now);
   if (!nuevos.length) return d;
-  const at = new Date(now).toISOString();
   return {
     ...d,
     rewards: [
       ...d.rewards,
+      // `at` es el día de la cosa (cuando llegó), no cuándo se abrió la app: así la
+      // racha y el polvo de la semana no dependen de abrir Nekal todos los días.
       ...nuevos.map((i) => ({
         key: claveDe(i.id),
         itemId: i.id,
         points: POLVO_POR_COSA,
-        at,
+        at: new Date(fechaDe(i)).toISOString(),
         reason: RAZON_POLVO,
       })),
     ],

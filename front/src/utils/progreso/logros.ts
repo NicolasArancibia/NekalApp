@@ -3,7 +3,7 @@ import { CONECTANDO, SINCRONIZANDO } from "../estadosNube";
 import { nivelDe, puntosParaNivel } from "./nivel";
 import { cosasComidas, rachaDePolvo, totalPolvo } from "./polvo";
 
-// Logros (spec E §6 y F, rehechos en V2/J): 20 iguales para todas las cuentas.
+// Logros (spec E §6 y F, rehechos en V2/J): 21 iguales para todas las cuentas.
 // Los ya vistos nunca se pierden.
 export type Familia = "constancia" | "volumen" | "primeras";
 export type Logro = {
@@ -71,7 +71,7 @@ const primera = (
   pista: string,
 ): Logro => ({ id, familia: "primeras", nombre, corto, icono, frase, pista });
 
-// V2/J: 20 logros. Salen «semana-perfecta», «primera-rutina», «primera-meta» y
+// V2/J: 21 logros. Salen «semana-perfecta», «primera-rutina», «primera-meta» y
 // «primer-dia-100» (dependían de completar y de rutinas y metas). «primera-mesa»
 // conserva su id y ahora es la primera cuenta conectada.
 export const CATALOGO: Logro[] = [
@@ -121,6 +121,11 @@ export const CATALOGO: Logro[] = [
 ];
 // Los logros vigentes; un id viejo ya visto que ya no está aquí se ignora.
 const IDS_VIGENTES: LogroId[] = CATALOGO.map((l) => l.id);
+export const TOTAL_LOGROS = IDS_VIGENTES.length;
+// De una lista de ids (por ejemplo la tarjeta publicada por un amigo con una
+// versión anterior) deja solo los que hoy existen en el catálogo.
+export const logrosVigentes = (ids: LogroId[]): LogroId[] =>
+  ids.filter((id) => IDS_VIGENTES.includes(id));
 
 // `amigos`: amistades aceptadas (subproyecto F); no vive en AppData.
 export function hechosDe(d: AppData, now: number, amigos = 0): Hechos {

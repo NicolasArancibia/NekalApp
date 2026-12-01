@@ -35,8 +35,8 @@ export default function CurvaDesde({
       ? "Empezaste hoy."
       : `Empezaste el ${fechaLarga(desde.dia1)}.`;
   const despues = desde.nivelesSubidos
-    ? `Desde ahí subiste ${plural(desde.nivelesSubidos, "nivel", "niveles")} y completaste ${plural(desde.listas, "cosa", "cosas")}.`
-    : `Desde ahí completaste ${plural(desde.listas, "cosa", "cosas")}.`;
+    ? `Desde ahí subiste ${plural(desde.nivelesSubidos, "nivel", "niveles")} y el centro se comió ${plural(desde.listas, "cosa", "cosas")}.`
+    : `Desde ahí el centro se comió ${plural(desde.listas, "cosa", "cosas")}.`;
   const X = (dia: string) =>
     4 +
     (diasEntre(desde.dia1, dia) / Math.max(1, desde.dias - 1)) * (ancho - 8);
@@ -58,7 +58,7 @@ export default function CurvaDesde({
         <View
           accessible
           accessibilityRole="image"
-          accessibilityLabel={`Puntos acumulados desde el ${fechaLarga(desde.dia1)}: de 0 a ${miles(total)}; subiste ${plural(desde.nivelesSubidos, "nivel", "niveles")}`}
+          accessibilityLabel={`Polvo acumulado desde el ${fechaLarga(desde.dia1)}: de 0 a ${miles(total)}; subiste ${plural(desde.nivelesSubidos, "nivel", "niveles")}`}
           onLayout={(e) => setAncho(e.nativeEvent.layout.width)}
           style={{ height: ALTO }}
         >

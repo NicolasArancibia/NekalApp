@@ -100,7 +100,7 @@ test("desde: día 1, curva y subidas", () => {
     itemId: "a",
     points,
     at: iso(new Date(y, mo, d, 12).getTime()),
-    reason: m.RAZON_COMPLETADO,
+    reason: "Polvo estelar",
   });
   const d = {
     ...m.emptyData(),
@@ -108,10 +108,10 @@ test("desde: día 1, curva y subidas", () => {
       item({ id: "a", createdAt: iso(new Date(2030, 3, 1, 9).getTime()) }),
     ],
     rewards: [
-      premio("r1", 100, 2030, 3, 3),
+      premio("r1:polvo", 100, 2030, 3, 3),
       premio("a:budget", 999, 2030, 3, 3),
-      premio("r2", 200, 2030, 3, 20),
-      premio("r3", 50, 2030, 4, 10),
+      premio("r2:polvo", 200, 2030, 3, 20),
+      premio("r3:polvo", 50, 2030, 4, 10),
     ],
   };
   const r = des.desdeElDia1(d, now);
@@ -795,4 +795,28 @@ test("progreso: los eventos de Google/Outlook no cuentan para tus días", () => 
     ["t"],
   );
   assert.equal(dias.inicioHistoria(d, ahora) <= "2026-11-02", false);
+});
+
+test("desde: solo cuenta el polvo, no los puntos viejos", () => {
+  const at = iso(new Date(2030, 4, 10, 12).getTime());
+  const d = {
+    ...m.emptyData(),
+    rewards: [
+      { key: "v:r", itemId: "v", points: 3000, at, reason: m.RAZON_COMPLETADO },
+      { key: "p:polvo", itemId: "p", points: 3, at, reason: "Polvo estelar" },
+    ],
+  };
+  const r = des.desdeElDia1(d, now);
+  assert.equal(r.curva[r.curva.length - 1].puntos, 3);
+  assert.equal(r.nivelesSubidos, 0);
+  assert.deepEqual(r.subidas, []);
+  assert.equal(r.listas, 1);
+});
+
+test("logros: los ids viejos de la tarjeta de un amigo se filtran y el total es 21", () => {
+  assert.deepEqual(
+    lg.logrosVigentes(["racha-3", "semana-perfecta", "primera-meta", "primer-amigo", "primer-dia-100"]),
+    ["racha-3", "primer-amigo"],
+  );
+  assert.equal(lg.TOTAL_LOGROS, 21);
 });

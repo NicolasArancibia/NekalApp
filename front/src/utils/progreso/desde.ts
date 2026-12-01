@@ -1,8 +1,9 @@
 import { AppData, localDay, passive } from "../model";
 import { nivelDe, puntosParaNivel } from "./nivel";
+import { cosasComidas, esDePolvo } from "./polvo";
 
-// «Desde el día 1» (spec E §7.2): cuándo empezaste, tu curva de puntos y cada
-// subida de nivel. Todo sale de las cosas y del historial de puntos.
+// «Desde el día 1» (spec E §7.2): cuándo empezaste, tu curva de polvo y cada
+// subida de nivel. Desde V2/J solo cuenta el polvo estelar, no los puntos viejos.
 export type Desde = {
   dia1: string;
   dias: number;
@@ -65,7 +66,7 @@ export function dia1De(d: AppData, now: number): string {
 export function desdeElDia1(d: AppData, now: number): Desde {
   const hoy = localDay(new Date(now));
   const premios = d.rewards
-    .filter((r) => !r.key.endsWith(":budget"))
+    .filter((r) => esDePolvo(r.key))
     .map((r) => ({ dia: localDay(new Date(r.at)), puntos: r.points }))
     .sort((a, b) => a.dia.localeCompare(b.dia));
   const dia1 = dia1De(d, now);
@@ -88,7 +89,7 @@ export function desdeElDia1(d: AppData, now: number): Desde {
   return {
     dia1,
     dias: diasEntre(dia1, hoy) + 1,
-    listas: cosasListas(d),
+    listas: cosasComidas(d),
     nivelesSubidos: nivelDe(total).nivel - 1,
     curva,
     subidas,

@@ -33,3 +33,28 @@
 
 - `npm test`: 486 pasan. `npm run typecheck` limpio. `npm --prefix front run build:web` OK.
 - Navegador (375×812, invitado, reloj adelantado un día): el centro se comió una cosa, la pastilla subió a 3, salió el logro «Primera cosa que se comió el centro», y al recargar no se pagó dos veces.
+
+## Revisión final (1/12/2026)
+
+Una instancia nueva revisó toda la rama (de `9d1f21f` a `b1fb908`) y encontró cinco problemas que se arreglaron con pruebas primero (491 pruebas pasan):
+
+1. **Crítico: el perfil de un amigo podía botar la app.** Una tarjeta publicada con una versión anterior puede traer logros que ya no existen (`semana-perfecta`, `primera-rutina`, `primera-meta`, `primer-dia-100`). Ahora `logrosVigentes` los filtra y el contador usa `TOTAL_LOGROS` (21), no 25.
+2. **Conflicto «Revisión necesaria» entre polvo y puntos por hecho.** Pasaba si otro dispositivo usaba la versión vieja (por ejemplo `www`) o con `PUNTAJE_POR_HECHO = true`. En `syncModel.ts` el polvo ahora se une por clave y los presupuestos solo chocan si hay dos distintos.
+3. **La racha y el polvo de la semana dependían del día en que se abría la app.** El premio ahora lleva la fecha de la cosa.
+4. **«Desde el día 1» leía los puntos viejos.** Ahora cuenta solo el polvo y dice «el centro se comió N cosas».
+
+### Decisión del autor (no se cambió)
+
+- **Los logros ya vistos con ids reusados ahora dicen otra cosa.** Quien vio «Primera mesa» (por crear una mesa) ve «Primera cuenta conectada»; quien vio «100 cosas listas» ve «El centro se comió 100 cosas»; quien vio un nivel con la curva vieja lo conserva. Se reusaron los ids porque Firestore solo acepta los 25 de siempre. Si molesta, la salida es cambiar `firestore.rules` (con permiso) o aceptar que las cuentas de prueba vean eso.
+
+### Menores que quedan (no se arreglaron)
+
+- El interruptor «Cuenta para mi puntaje» y la dificultad del editor de eventos ya no hacen nada.
+- Neka todavía dice «Sumaste N puntos» (`neka.ts`).
+- «Tus días» y la fila de mesa siguen hablando de lo completado.
+- Con `PUNTAJE_POR_HECHO = false` ya no se crean recompensas por completar: lo sin fecha completado deja de contar en el calor de «Tus días» y en las áreas de la tarjeta.
+- Si la primera sincronización falla (sin conexión), se paga con los datos del dispositivo.
+- Con más de 200 cosas por pagar de una vez no se paga nada (límite de 400 documentos); es improbable.
+- Una cosa con `createdAt` vacío nunca paga.
+- La pastilla puede mostrar un «+N» grande si la nube reemplaza los datos.
+- Sin los logros de polvo acumulado (30, 100, 300, 1.000) de la especificación §6, ni el «ting».

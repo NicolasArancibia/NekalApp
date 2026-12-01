@@ -53,7 +53,7 @@ test("polvo: una cosa con fecha que llegó paga 3, una sola vez", () => {
     key: "a:polvo",
     itemId: "a",
     points: 3,
-    at: new Date(now).toISOString(),
+    at: en(12, 9),
     reason: "Polvo estelar",
   });
   const d2 = pv.ganarPolvo(d1, now + 3600000);
@@ -188,4 +188,46 @@ test("polvo: no se paga mientras se espera a la nube", () => {
   assert.equal(pv.puedeGanarPolvo("Al día", true), true);
   assert.equal(pv.puedeGanarPolvo("Modo local", true), true);
   assert.equal(pv.puedeGanarPolvo("Al día", false), false);
+});
+
+// ——— Arreglos de la revisión final (V2/J) ———
+test("polvo: la racha cuenta el día de la cosa, no el día en que se pagó", () => {
+  // Cosas de los días 10, 11 y 12; la app se abre solo el 12.
+  const d = pv.ganarPolvo(
+    conCosas(
+      cosa({ id: "x10", scheduledAt: en(10, 9) }),
+      cosa({ id: "x11", scheduledAt: en(11, 9) }),
+      cosa({ id: "x12", scheduledAt: en(12, 9) }),
+    ),
+    now,
+  );
+  assert.deepEqual(pv.rachaDePolvo(d, now), { racha: 3, record: 3, hoySuma: true });
+});
+test("polvo: el polvo de la semana cuenta el día de la cosa, no el día en que se pagó", () => {
+  // El domingo 5 es de la semana anterior aunque se pague hoy.
+  const d = pv.ganarPolvo(
+    conCosas(
+      cosa({ id: "dom", scheduledAt: en(5, 9) }),
+      cosa({ id: "hoy", scheduledAt: en(12, 9) }),
+    ),
+    now,
+  );
+  assert.equal(pv.polvoSemana(d, now), 3);
+});
+test("polvo: pagar polvo y cobrar puntos por hecho (versión vieja) no choca al sincronizar", () => {
+  const t = cosa({ id: "q" });
+  const base = conCosas(t);
+  // La nube ya tiene el polvo; otro dispositivo completa y cobra por hecho.
+  const hecho = m.saveItem(base, { ...t, status: "completado" }, now, true);
+  const r1 = sm.mergeOperation(sm.recordsOf(pv.ganarPolvo(base, now)), sm.operation(base, hecho));
+  assert.deepEqual(r1.conflicts, []);
+  const u1 = sm.dataOf(r1.records);
+  assert.equal(pv.totalPolvo(u1), 3);
+  assert.ok(m.totalPoints(u1) > 3);
+  // Al revés: la nube tiene lo cobrado por hecho y otro dispositivo paga el polvo.
+  const r2 = sm.mergeOperation(sm.recordsOf(hecho), sm.operation(base, pv.ganarPolvo(base, now)));
+  assert.deepEqual(r2.conflicts, []);
+  const u2 = sm.dataOf(r2.records);
+  assert.equal(pv.totalPolvo(u2), 3);
+  assert.ok(m.totalPoints(u2) > 3);
 });

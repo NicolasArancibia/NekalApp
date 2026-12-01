@@ -4,9 +4,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { color, size, space } from "../../../styles/theme";
 import { FilaAmigo } from "../../../utils/amigos/amistades";
 import { areasOrdenadas } from "../../../utils/amigos/tarjeta";
-import { LOGRO_IDS } from "../../../utils/model";
 import { mesYAnio } from "../../../utils/progreso/desde";
-import { CATALOGO, miles } from "../../../utils/progreso/logros";
+import {
+  CATALOGO,
+  logrosVigentes,
+  miles,
+  TOTAL_LOGROS,
+} from "../../../utils/progreso/logros";
 import { nivelDe } from "../../../utils/progreso/nivel";
 import {
   Button,
@@ -33,7 +37,9 @@ export default function PerfilAmigo({
 }) {
   const [todos, setTodos] = useState(false);
   const t = fila.tarjeta;
-  const logros = t ? (todos ? t.logros : t.logros.slice(0, VISIBLES)) : [];
+  // Una tarjeta publicada con una versión anterior puede traer logros que ya no existen.
+  const vigentes = t ? logrosVigentes(t.logros) : [];
+  const logros = todos ? vigentes : vigentes.slice(0, VISIBLES);
   const areas = t ? areasOrdenadas(t.areas) : [];
   return (
     <>
@@ -79,7 +85,7 @@ export default function PerfilAmigo({
           </Card>
           <SectionTitle
             title="Logros"
-            detail={`${t.logros.length} de ${LOGRO_IDS.length}`}
+            detail={`${vigentes.length} de ${TOTAL_LOGROS}`}
           />
           {!!logros.length && (
             <Card>
@@ -116,13 +122,13 @@ export default function PerfilAmigo({
                   );
                 })}
               </View>
-              {!todos && t.logros.length > VISIBLES && (
+              {!todos && vigentes.length > VISIBLES && (
                 <>
                   <View style={{ height: 1, backgroundColor: color.line }} />
                   <PressableScale
                     onPress={() => setTodos(true)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Ver sus ${t.logros.length} logros`}
+                    accessibilityLabel={`Ver sus ${vigentes.length} logros`}
                     style={{
                       minHeight: size.minTouch,
                       flexDirection: "row",
@@ -133,7 +139,7 @@ export default function PerfilAmigo({
                     }}
                   >
                     <Txt variant="callout" weight={700} tone="primary">
-                      Ver sus {t.logros.length} logros
+                      Ver sus {vigentes.length} logros
                     </Txt>
                     <Ionicons
                       name="chevron-forward-outline"

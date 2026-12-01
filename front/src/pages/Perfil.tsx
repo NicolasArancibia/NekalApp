@@ -5,11 +5,14 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import type { TabParamList } from "../navigation/TabNavigator";
 import { useApp } from "../utils/AppContext";
 import { mesYAnio } from "../utils/progreso/desde";
-import { desbloqueados, paraPerfil } from "../utils/progreso/logros";
+import {
+  desbloqueados,
+  paraPerfil,
+  TOTAL_LOGROS,
+} from "../utils/progreso/logros";
 import { useProgreso } from "../utils/useProgreso";
 import { useAmigos } from "../utils/AmigosContext";
 import { mergeValue, recordsOf } from "../utils/syncModel";
-import { LOGRO_IDS } from "../utils/model";
 import { diferencias } from "../utils/conflictoLegible";
 import { MESAS_ACTIVAS } from "../utils/vistasActivas";
 import { color, radius, size, space } from "../styles/theme";
@@ -179,7 +182,7 @@ export default function Perfil() {
       <TarjetaNivel nivel={progreso.nivel} puntos={progreso.puntos} />
       <SectionTitle
         title="Logros"
-        detail={`${logrados.length} de ${LOGRO_IDS.length}`}
+        detail={`${logrados.length} de ${TOTAL_LOGROS}`}
       />
       <GrillaLogros
         logros={paraPerfil(data, progreso.hechos, Date.now())}
