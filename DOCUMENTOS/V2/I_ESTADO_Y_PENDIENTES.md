@@ -1,4 +1,30 @@
-# V2/I · Estado y pendientes (actualizado el 1/12/2026)
+# V2/I · Estado y pendientes (actualizado el 2/12/2026)
+
+## Dónde vamos el 2/12: ≈ 90 %
+
+**Es una estimación mía, no una medida.** El núcleo funcional está completo y publicado en beta: Resumen, Calendario, Espacio con su guía y el polvo estelar, Neka y el correo, Perfil con niveles y logros, conexiones con Google y Outlook, entrar con Google, tutorial y términos. Lo que falta son pulidos, cierres y pruebas. Bitácora completa: [L_BITACORA_29NOV_2DIC.md](L_BITACORA_29NOV_2DIC.md).
+
+**Ramas:** `main` = `espacio-galaxia-app` (último commit `8b8c560`). Nada sin unir. Beta (`beta.nekal.cl`) tiene este build. 491 pruebas pasan.
+
+### Lo siguiente (pedido del autor el 2/12, aprobado, no empezado)
+
+1. **Logos de origen** en Calendario, Agenda y Resumen en lugar del ícono de calendario, para lo que viene de Google u Outlook (lo tuyo conserva su círculo de hecho); también en «Lo siguiente».
+2. **Subir la barra de pestañas** en iPhone: choca con el gesto de cerrar la app.
+3. **Mantener apretado un punto del Espacio** abre la **descripción de esa tarea** (hoy abre el menú de juntar en rutina, sacar del grupo o mover de mesa, que ya no sirve).
+4. **Animación del paso 5 de la guía:** el centro se come lo que llega hoy y sale el «+3» y el puntaje.
+5. **Gamificación, pulido** (el autor confía en mi criterio): «Tus días» medido en polvo, el texto de Neka («Sumaste N puntos»), los controles del editor que ya no hacen nada y los logros con nombre cambiado.
+
+### En pausa por pedido del autor
+
+- **«Borrar mi cuenta»: no hacer nada hasta hablarlo.** El autor no lo entiende bien y teme que signifique que su aplicación deje de funcionar. Explicarle con calma qué borra y qué no antes de proponer nada.
+
+### Lo que queda del cierre (ver `K_CIERRE_DE_LA_APP.md`)
+
+- Ajustes reordenado, selector de hora y número de versión.
+- Textos y documentos al día: términos (vinculación), paso «Conecta tus cuentas» del tutorial, mega maqueta.
+- Probar en el iPhone y con estudiantes (lo hace el autor); publicar en `www` solo cuando el autor lo pida; MCP local si sobra tiempo.
+
+---
 
 ## Actualización del 1/12 (léela primero; lo de abajo es del 30/11)
 
