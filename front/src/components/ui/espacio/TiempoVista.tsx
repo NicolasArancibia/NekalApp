@@ -405,30 +405,39 @@ function EtiquetaPunto({
 
 // Vista Tiempo (spec B §3.1): hoy al centro, un anillo por tramo y una porción
 // por mesa. La distancia al centro es la fecha.
-// Guía, paso del polvo: el «+N» sube sobre el centro cuando termina de comer y se desvanece.
+// Guía, paso del polvo: cuánto espera (ms) antes de que el centro empiece a comer.
+const ARRANQUE_COMER = 250;
+// Guía, paso del polvo: cada cosa que se come lanza su «+3» hacia la pastilla.
 function MasPolvo({
   texto,
   c,
   retraso,
+  dx,
+  dy,
 }: {
   texto: string;
   c: number;
   retraso: number;
+  // Hasta dónde vuela: la pastilla del polvo, arriba a la derecha.
+  dx: number;
+  dy: number;
 }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(
       retraso,
-      withSequence(
-        withTiming(1, { duration: 350, easing: Easing.out(Easing.cubic) }),
-        withDelay(1400, withTiming(0, { duration: 400 })),
-      ),
+      withTiming(1, { duration: 900, easing: Easing.inOut(Easing.cubic) }),
     );
     return () => cancelAnimation(p);
   }, [retraso]);
   const estilo = useAnimatedStyle(() => ({
-    opacity: p.value,
-    transform: [{ translateY: -12 * p.value }],
+    opacity:
+      p.value < 0.1 ? p.value * 10 : p.value > 0.85 ? (1 - p.value) / 0.15 : 1,
+    transform: [
+      { translateX: dx * p.value },
+      { translateY: dy * p.value },
+      { scale: 1 - 0.4 * p.value },
+    ],
   }));
   return (
     <Animated.View
@@ -665,7 +674,6 @@ export default function TiempoVista({
   const hoyOrden = new Map(
     puntos.filter((p) => p.estado === "hoy").map((p, k) => [p.id, k]),
   );
-  const hoyN = hoyOrden.size;
   return (
     <View
       style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
@@ -832,19 +840,23 @@ export default function TiempoVista({
                   giro={n.anillo === "sinFecha" ? giro : undefined}
                   comerEn={
                     comiendoHoy && n.estado === "hoy"
-                      ? 700 + 380 * (hoyOrden.get(n.id) ?? 0)
+                      ? ARRANQUE_COMER + 380 * (hoyOrden.get(n.id) ?? 0)
                       : undefined
                   }
                 />
               ) : null;
             })}
-            {comiendoHoy && hoyN > 0 && (
-              <MasPolvo
-                texto={`+${hoyN * POLVO_POR_COSA}`}
-                c={c}
-                retraso={700 + 380 * (hoyN - 1) + 900}
-              />
-            )}
+            {comiendoHoy &&
+              [...hoyOrden.entries()].map(([id, k]) => (
+                <MasPolvo
+                  key={`polvo-${id}`}
+                  texto={`+${POLVO_POR_COSA}`}
+                  c={c}
+                  retraso={ARRANQUE_COMER + 380 * k + 800}
+                  dx={Math.max(60, caja.w / 2 - 70)}
+                  dy={-(c + 70)}
+                />
+              ))}
             {burbujas.map((b) => (
               <BurbujaMas
                 key={`${b.workspaceId}|${b.anillo}`}

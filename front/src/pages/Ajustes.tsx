@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Platform, Share, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from "@react-navigation/native";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import {
@@ -105,6 +106,7 @@ export default function Ajustes({
   const [planes, setPlanes] = useState(false);
   const [terminos, setTerminos] = useState(false);
   const espacio = useEspacioPrefs();
+  const navigation = useNavigation();
   const [json, setJson] = useState(""),
     [showJson, setShowJson] = useState(false),
     [confirmRecovery, setConfirmRecovery] = useState(false);
@@ -424,8 +426,8 @@ export default function Ajustes({
         <Disclosure title="Respaldar o importar">
           <Txt tone="secondary">
             El respaldo incluye ítems, adjuntos, perfil, preferencias, chat y
-            polvo estelar. Importar reemplaza tus datos actuales, pero antes guardamos
-            una copia que puedes recuperar.
+            polvo estelar. Importar reemplaza tus datos actuales, pero antes
+            guardamos una copia que puedes recuperar.
           </Txt>
           <Button
             title="Exportar respaldo JSON"
@@ -598,6 +600,7 @@ export default function Ajustes({
             // Se vuelve a mostrar la próxima vez que entres al Espacio.
             AsyncStorage.removeItem(CLAVE_INTRO).catch(() => {});
             onClose();
+            navigation.navigate("EspacioTrabajo" as never);
           }}
         />
         <Button
