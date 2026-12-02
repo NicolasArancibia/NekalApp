@@ -41,6 +41,7 @@ import { haptic } from "../../../utils/haptics";
 import { Item, localDay, saveItem, Workspace } from "../../../utils/model";
 import { PressableScale, Txt } from "../base";
 import { POLVO_POR_COSA } from "../../../utils/progreso/polvo";
+import { posicionPastilla } from "../../../utils/pastillaPolvo";
 import { Centro } from "../../../utils/prefsEspacio";
 import { atenuado, Foco, PasoIntro } from "../../../utils/introEspacio";
 import CentroTiempo from "./CentroTiempo";
@@ -418,11 +419,31 @@ function MasPolvo({
   texto: string;
   c: number;
   retraso: number;
-  // Hasta dónde vuela: la pastilla del polvo, arriba a la derecha.
+  // Destino de respaldo, si no se puede medir la pastilla del polvo (arriba a la derecha).
   dx: number;
   dy: number;
 }) {
   const p = useSharedValue(0);
+  const caja = useRef<View>(null);
+  const meta = useSharedValue({ x: dx, y: dy });
+  useEffect(() => {
+    // Mide dónde está este «+3» y dónde la pastilla, y vuela de uno al otro.
+    // Se mide antes de que empiece a moverse (todavía sin desplazamiento).
+    let vivo = true;
+    posicionPastilla().then((pastilla) => {
+      if (!vivo || !pastilla || !caja.current) return;
+      caja.current.measureInWindow((x, y, w, h) => {
+        if (!vivo || !(w || h)) return;
+        meta.value = {
+          x: pastilla.x + pastilla.w / 2 - (x + w / 2),
+          y: pastilla.y + pastilla.h / 2 - (y + h / 2),
+        };
+      });
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
   useEffect(() => {
     p.value = withDelay(
       retraso,
@@ -434,13 +455,14 @@ function MasPolvo({
     opacity:
       p.value < 0.1 ? p.value * 10 : p.value > 0.85 ? (1 - p.value) / 0.15 : 1,
     transform: [
-      { translateX: dx * p.value },
-      { translateY: dy * p.value },
+      { translateX: meta.value.x * p.value },
+      { translateY: meta.value.y * p.value },
       { scale: 1 - 0.4 * p.value },
     ],
   }));
   return (
     <Animated.View
+      ref={caja}
       pointerEvents="none"
       style={[
         {

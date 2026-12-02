@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { color, motion, radius, shadow, space } from "../../../styles/theme";
 import { miles } from "../../../utils/progreso/logros";
+import { Caja, registrarPastilla } from "../../../utils/pastillaPolvo";
 import { PressableScale, Txt } from "../base";
 
 // La pastilla del polvo estelar (V2/J, maqueta 10): el total, un «+N» que sube
@@ -23,6 +24,20 @@ export default function PolvoPastilla({ polvo }: { polvo: number }) {
   const [explica, setExplica] = useState(false);
   const escala = useSharedValue(1);
   const sube = useSharedValue(1);
+  // La guía del Espacio mide la pastilla para hacer volar el «+3» hasta ella.
+  const caja = useRef<View>(null);
+  useEffect(() => {
+    registrarPastilla(
+      () =>
+        new Promise<Caja | null>((res) => {
+          if (!caja.current) return res(null);
+          caja.current.measureInWindow((x, y, w, h) =>
+            res(w || h ? { x, y, w, h } : null),
+          );
+        }),
+    );
+    return () => registrarPastilla(null);
+  }, []);
   useEffect(() => {
     const dif = polvo - antes.current;
     antes.current = polvo;
@@ -49,7 +64,7 @@ export default function PolvoPastilla({ polvo }: { polvo: number }) {
   }));
   return (
     <View style={{ alignItems: "flex-end", zIndex: 10 }}>
-      <Animated.View style={pastilla}>
+      <Animated.View ref={caja} style={pastilla}>
         <PressableScale
           onPress={() => setExplica((v) => !v)}
           accessibilityRole="button"
