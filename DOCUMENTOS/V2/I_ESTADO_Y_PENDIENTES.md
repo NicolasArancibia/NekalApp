@@ -4,7 +4,9 @@
 
 **Es una estimación mía, no una medida.** El núcleo funcional está completo y publicado en beta: Resumen, Calendario, Espacio con su guía y el polvo estelar, Neka y el correo, Perfil con niveles y logros, conexiones con Google y Outlook, entrar con Google, tutorial y términos. Lo que falta son pulidos, cierres y pruebas. Bitácora completa: [L_BITACORA_29NOV_2DIC.md](L_BITACORA_29NOV_2DIC.md).
 
-**Ramas:** `main` = `espacio-galaxia-app` (último commit `8b8c560`). Nada sin unir. Beta (`beta.nekal.cl`) tiene este build. 498 pruebas pasan.
+**Traspaso para otro chat: [M_TRASPASO_2DIC.md](M_TRASPASO_2DIC.md).** Beta se subió el 2/12 con los cinco pedidos (`1f6d8d4`); `www` no.
+
+**Ramas:** `main` = `espacio-galaxia-app` (último commit de código `1f6d8d4`). Nada sin unir. Beta (`beta.nekal.cl`) tiene este build. 498 pruebas pasan.
 
 ### Los cinco pedidos del 2/12: hechos en `main`, sin probar en el iPhone del autor
 
