@@ -123,17 +123,17 @@ export default function ListRow({
           {time ?? ""}
         </Txt>
       </View>
-      {onToggle ? (
+      {logo ? (
+        <View aria-hidden style={{ pointerEvents: "none" }}>
+          <LogoOrigen origen={logo} size={20} />
+        </View>
+      ) : onToggle ? (
         <Check
           done={done}
           dotColor={dotColor}
           title={title}
           onToggle={onToggle}
         />
-      ) : logo ? (
-        <View aria-hidden style={{ pointerEvents: "none" }}>
-          <LogoOrigen origen={logo} size={20} />
-        </View>
       ) : (
         <View
           aria-hidden

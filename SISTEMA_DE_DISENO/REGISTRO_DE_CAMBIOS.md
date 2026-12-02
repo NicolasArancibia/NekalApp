@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 2/12/2026 · J: logo de Nekal en las tareas de Calendario y Agenda
+- **Tareas propias sin círculo de hecho**: en Calendario (Mes/Agenda) cada tarea tuya muestra el logo de Nekal (cabeza de Neka, 20 px) en lugar del círculo para completar; `ListRow` da prioridad al `logo` sobre el círculo. Para completar o reabrir, se toca la fila y se marca desde el editor. Notas e ideas siguen con su punto de color; lo de Google y Outlook sigue con su logo.
+- Motivo: el círculo se leía como algo por apretar y casi nadie lo usa; las cosas se crean y se completan de forma automática o desde la vista visual.
+
 ## 2/12/2026 · J: pulido de los cinco pedidos
 - **Logo de origen en lugar del ícono de calendario**: `ListRow` recibe `logo` (Google u Outlook) y dibuja `LogoOrigen` a 20 px; lo que no es tuyo no tiene círculo de hecho. Lo mismo en «Lo siguiente» (logo a 24 px en un cuadro de 42). Helper `logoDeItem` en `utils/espacio.ts`.
 - **Barra de pestañas**: `viewport-fit=cover` en `index.html`; la barra ya reserva el área del indicador de inicio. Sin cambios de color ni tamaño.
