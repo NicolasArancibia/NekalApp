@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 import { color, heat, radius, space } from "../../../styles/theme";
-import { Dia, textoDia } from "../../../utils/progreso/dias";
+import { Celda } from "../../../utils/progreso/dias";
 import { Txt } from "../base";
 
 const CELDA = 15,
@@ -25,16 +25,19 @@ const FILAS = ["lun", "", "mié", "", "vie", "", ""];
 
 // Grilla tipo GitHub (spec E §4): columnas = semanas, filas = lunes a domingo.
 // `dias` empieza un lunes. Las celdas son chicas: su texto se lee abajo y en VoiceOver.
-export default function Heatmap({
+export default function Heatmap<T extends Celda>({
   dias,
   hoy,
   elegido,
   onElegir,
+  texto,
 }: {
-  dias: Dia[];
+  dias: T[];
   hoy: string;
   elegido?: string;
   onElegir: (dia: string) => void;
+  // Lo que se lee en la celda y en VoiceOver (cada uso dice si es completado o polvo).
+  texto: (x: T) => string;
 }) {
   const semanas = Array.from({ length: Math.ceil(dias.length / 7) }, (_, k) =>
     dias.slice(7 * k, 7 * k + 7),
@@ -82,7 +85,7 @@ export default function Heatmap({
                     key={x.dia}
                     onPress={() => onElegir(x.dia)}
                     accessibilityRole="button"
-                    accessibilityLabel={textoDia(x, hoy)}
+                    accessibilityLabel={texto(x)}
                     accessibilityState={{ selected: x.dia === elegido }}
                     hitSlop={SEP / 2}
                     style={{

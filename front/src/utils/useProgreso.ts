@@ -4,7 +4,7 @@ import { useAmigos } from "./AmigosContext";
 import { localDay } from "./model";
 import { useNow } from "./useNow";
 import { Desde, desdeElDia1 } from "./progreso/desde";
-import { Dia, Rachas, semanas12 } from "./progreso/dias";
+import { DiaPolvo, Rachas, semanas12Polvo } from "./progreso/dias";
 import { Hechos, hechosDe } from "./progreso/logros";
 import { RatingMesa, ratings } from "./progreso/mesas";
 import { Nivel, nivelDe } from "./progreso/nivel";
@@ -14,7 +14,7 @@ export type Progreso = {
   hoy: string;
   puntos: number;
   nivel: Nivel;
-  semanas12: Dia[];
+  semanas12: DiaPolvo[]; // V2/J: medido en polvo estelar
   rachas: Rachas;
   puntosSemana: number;
   desde: Desde;
@@ -36,7 +36,7 @@ export function useProgreso(): Progreso {
       hoy,
       puntos,
       nivel: nivelDe(puntos),
-      semanas12: semanas12(data, now),
+      semanas12: semanas12Polvo(data, now),
       rachas: rachaDePolvo(data, now),
       puntosSemana: polvoSemana(data, now),
       desde,

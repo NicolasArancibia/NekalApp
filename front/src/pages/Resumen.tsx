@@ -9,7 +9,12 @@ import { miles } from "../utils/progreso/logros";
 import { useProgreso } from "../utils/useProgreso";
 import { findConflicts } from "../utils/planner";
 import { aPapelera, siguientePregunta } from "../utils/atrasadas";
-import { esExterno, esImportante, estaAtrasada } from "../utils/espacio";
+import {
+  esExterno,
+  esImportante,
+  estaAtrasada,
+  logoDeItem,
+} from "../utils/espacio";
 import { usePreguntadas } from "../utils/usePreguntadas";
 import {
   NekaAction,
@@ -40,6 +45,7 @@ import {
 import { typeIcons } from "../components/ui/ItemCard";
 import ItemEditor from "../components/ui/ItemEditor";
 import HojaAtrasadas from "../components/ui/espacio/HojaAtrasadas";
+import LogoOrigen from "../components/ui/espacio/LogoOrigen";
 import TusDias from "../components/ui/progreso/TusDias";
 import CurvaDesde from "../components/ui/progreso/CurvaDesde";
 
@@ -154,7 +160,20 @@ export default function Resumen() {
             accessibilityLabel={`Abrir ${next.title}`}
             style={{ flexDirection: "row", alignItems: "center" }}
           >
-            <IconBadge name={typeIcons[next.type]} />
+            {logoDeItem(next) ? (
+              <View
+                style={{
+                  width: 42,
+                  height: 42,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <LogoOrigen origen={logoDeItem(next)!} size={24} />
+              </View>
+            ) : (
+              <IconBadge name={typeIcons[next.type]} />
+            )}
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="headline" numberOfLines={1}>
                 {next.title}
@@ -194,7 +213,7 @@ export default function Resumen() {
                     : undefined
                 }
                 onPress={() => setEditor(item)}
-                icono={esExterno(item) ? "calendar-clear-outline" : undefined}
+                logo={logoDeItem(item) ?? undefined}
                 onToggle={esExterno(item) ? undefined : () => toggle(item)}
               />
             ))}

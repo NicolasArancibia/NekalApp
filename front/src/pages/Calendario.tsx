@@ -13,7 +13,7 @@ import {
   newItem,
   passive,
 } from "../utils/model";
-import { atrasadas, esExterno, timedItems } from "../utils/espacio";
+import { atrasadas, esExterno, logoDeItem, timedItems } from "../utils/espacio";
 import { etiquetaTipo } from "../utils/etiquetaTipo";
 import { MESAS_ACTIVAS } from "../utils/vistasActivas";
 import { textoOrigen } from "../components/ui/conexiones/AvisoOrigen";
@@ -321,9 +321,7 @@ export default function Calendario({
                       ]
                         .filter(Boolean)
                         .join(" · ")}
-                      icono={
-                        esExterno(f.item) ? "calendar-clear-outline" : undefined
-                      }
+                      logo={logoDeItem(f.item) ?? undefined}
                       dotColor={
                         mesaDe(f.item.workspaceId)?.color ?? color.primary
                       }
@@ -573,7 +571,7 @@ export default function Calendario({
                     time={
                       time && !i.origen?.diaCompleto ? hhmm(time) : undefined
                     }
-                    icono={esExterno(i) ? "calendar-clear-outline" : undefined}
+                    logo={logoDeItem(i) ?? undefined}
                     dotColor={mesaDe(i.workspaceId)?.color ?? color.primary}
                     done={i.status === "completado"}
                     onPress={() => setEditor(i)}

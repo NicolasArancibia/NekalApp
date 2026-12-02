@@ -101,22 +101,22 @@ test("neka: el choque de hoy gana a lo vencido", () => {
   );
   assert.equal(s.kind, "conflicto");
 });
-test("neka: día terminado con puntos de hoy", () => {
+test("neka: día terminado con polvo de hoy", () => {
   const s = n.nekaState(
     data(
       [task({ scheduledAt: at("01", "09:00"), status: "completado" })],
       [
         {
-          key: "a",
+          key: "a:polvo",
           itemId: "a",
-          points: 25,
+          points: 3,
           at: at("01", "09:30"),
           reason: "",
         },
         {
-          key: "b",
+          key: "b:polvo",
           itemId: "b",
-          points: 15,
+          points: 3,
           at: at("01", "10:00"),
           reason: "",
         },
@@ -128,7 +128,7 @@ test("neka: día terminado con puntos de hoy", () => {
           reason: "",
         },
         {
-          key: "d",
+          key: "d:polvo",
           itemId: "d",
           points: 50,
           at: "2030-04-30T10:00:00.000Z",
@@ -140,7 +140,7 @@ test("neka: día terminado con puntos de hoy", () => {
   );
   assert.deepEqual(
     [s.kind, s.pose, s.message, s.action],
-    ["listo", 1, "Listo por hoy. Sumaste 40 puntos.", undefined],
+    ["listo", 1, "Listo por hoy. Ganaste 6 de polvo estelar.", undefined],
   );
 });
 test("neka: día terminado sin puntos", () =>
@@ -251,13 +251,29 @@ test("neka: un modelo de rutina no cuenta para hoy", () => {
   const d = {
     ...data([
       task({ id: "modelo", groupId: "R", scheduledAt: at("01", "15:00") }),
-      task({ id: "copia", groupId: "R~2030-05-01", scheduledAt: at("01", "15:00") }),
+      task({
+        id: "copia",
+        groupId: "R~2030-05-01",
+        scheduledAt: at("01", "15:00"),
+      }),
     ]),
     groups: [
-      { ...m.newGroup("Mañana", "general"), id: "R", repeat: "diario", repeatStart: "2030-05-01" },
-      { ...m.newGroup("Mañana · 1 may", "general"), id: "R~2030-05-01", parentId: "R" },
+      {
+        ...m.newGroup("Mañana", "general"),
+        id: "R",
+        repeat: "diario",
+        repeatStart: "2030-05-01",
+      },
+      {
+        ...m.newGroup("Mañana · 1 may", "general"),
+        id: "R~2030-05-01",
+        parentId: "R",
+      },
     ],
   };
-  assert.deepEqual(n.todayItems(d, now).map((i) => i.id), ["copia"]);
+  assert.deepEqual(
+    n.todayItems(d, now).map((i) => i.id),
+    ["copia"],
+  );
   assert.equal(n.nextItem(d, now).id, "copia");
 });

@@ -43,6 +43,16 @@ Registro cronológico de lo que se hizo, lo que el autor pidió o comentó y lo 
 
 Estos cinco pedidos están anotados como lo siguiente en `I_ESTADO_Y_PENDIENTES.md`. Se empezó a escribir sus pruebas, pero el autor pidió pausar para anotar y resumir antes; esas pruebas a medio hacer se deshicieron y se rehacen al retomar.
 
+## 2 de diciembre (tarde) · los cinco pedidos
+
+Hechos en `main`, sin publicar en beta (el autor decide cuándo subir):
+- **Logos de origen** en Calendario, Agenda, Resumen y «Lo siguiente»: Google u Outlook en lugar del ícono de calendario; lo tuyo conserva su círculo.
+- **Barra de pestañas** en iPhone: `viewport-fit=cover`, para que la barra reserve el área del indicador de inicio.
+- **Mantener apretado un punto** del Espacio abre la descripción de la cosa (con mesas apagadas ya no sale el menú de juntar, sacar o mover).
+- **Paso 5 de la guía**: el centro se come lo de hoy, de a uno, y sube el «+N» de polvo.
+- **Gamificación**: «Tus días» mide polvo, el texto de Neka dice «Ganaste N de polvo estelar» y el editor ya no muestra puntaje ni dificultad. Los logros con nombres nuevos ya estaban hechos el 1/12; queda pendiente la decisión del autor sobre los identificadores reutilizados.
+- Pruebas: 498 pasan. Build web compila.
+
 ## Cifras
 
 | | 29/11 (I1) | 2/12 |

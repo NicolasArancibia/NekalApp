@@ -39,6 +39,14 @@ export const ATRASO_DIAS = 2;
 // Espejo (V2/H4): lo importado de Google/Outlook es un evento ajeno, no una tarea
 // tuya: nunca queda «atrasado». Un día completo (feriado, viaje) no ocupa horas.
 export const esExterno = (i: Item) => i.origen?.creadoEn === "fuera";
+
+// De qué cuenta externa viene un ítem (para su logo); null si es tuyo.
+export const logoDeItem = (i: Item): "google" | "outlook" | null =>
+  esExterno(i)
+    ? i.origen?.proveedor === "google"
+      ? "google"
+      : "outlook"
+    : null;
 export const ocupaTiempo = (i: Item) => !i.origen?.diaCompleto;
 export function estaAtrasada(i: Item, now: number): boolean {
   const f = fechaDe(i);

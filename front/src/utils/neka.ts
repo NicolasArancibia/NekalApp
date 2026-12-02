@@ -93,11 +93,12 @@ export const nextItem = (data: AppData, now = Date.now()) =>
     (i) => i.status !== "completado" && Date.parse(todayTime(i, now)) >= now,
   );
 
-export const pointsToday = (data: AppData, now = Date.now()) => {
+// Polvo estelar de hoy: lo de las cosas que llegaron hoy (V2/J).
+export const polvoHoy = (data: AppData, now = Date.now()) => {
   const today = localDay(new Date(now));
   return data.rewards
     .filter(
-      (r) => !r.key.endsWith(":budget") && localDay(new Date(r.at)) === today,
+      (r) => r.key.endsWith(":polvo") && localDay(new Date(r.at)) === today,
     )
     .reduce((sum, r) => sum + r.points, 0);
 };
@@ -207,12 +208,12 @@ export function nekaState(
   const today = todayItems(data, now),
     pending = today.filter((i) => i.status !== "completado");
   if (today.length && !pending.length) {
-    const points = pointsToday(data, now);
+    const polvo = polvoHoy(data, now);
     return {
       kind: "listo",
       pose: 1,
-      message: points
-        ? `Listo por hoy. Sumaste ${plural(points, "punto", "puntos")}.`
+      message: polvo
+        ? `Listo por hoy. Ganaste ${polvo} de polvo estelar.`
         : "Listo por hoy.",
     };
   }

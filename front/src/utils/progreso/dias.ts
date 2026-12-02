@@ -184,6 +184,54 @@ export function puntosSemana(d: AppData, now: number): number {
     .reduce((n, r) => n + r.points, 0);
 }
 
+// V2/J · Tus días en polvo: lo que el centro se comió cada día. Las celdas del
+// heatmap solo necesitan día y tono; el resto sirve para el texto.
+export type Celda = { dia: string; tono: Tono };
+export type DiaPolvo = Celda & { cosas: number; polvo: number };
+
+// Tono por cosas comidas ese día: 0, 1-2, 3-4, 5-7, 8 o más.
+const tonoPolvo = (cosas: number): Tono =>
+  cosas === 0 ? 0 : cosas <= 2 ? 1 : cosas <= 4 ? 2 : cosas <= 7 ? 3 : 4;
+
+// Cada premio de polvo cae en el día de la cosa (su `at`), no en el día del pago.
+export function historialPolvo(
+  d: AppData,
+  desde: string,
+  hasta: string,
+): DiaPolvo[] {
+  const por = new Map<string, { cosas: number; polvo: number }>();
+  for (const r of d.rewards) {
+    if (!r.key.endsWith(":polvo")) continue;
+    const dia = localDay(new Date(r.at));
+    if (dia < desde || dia > hasta) continue;
+    const x = por.get(dia) ?? { cosas: 0, polvo: 0 };
+    por.set(dia, { cosas: x.cosas + 1, polvo: x.polvo + r.points });
+  }
+  const out: DiaPolvo[] = [];
+  for (let dia = desde; dia <= hasta; dia = sumarDias(dia, 1)) {
+    const x = por.get(dia) ?? { cosas: 0, polvo: 0 };
+    out.push({ dia, tono: tonoPolvo(x.cosas), cosas: x.cosas, polvo: x.polvo });
+  }
+  return out;
+}
+
+// Las mismas 12 semanas que `semanas12`, medidas en polvo.
+export function semanas12Polvo(d: AppData, now: number): DiaPolvo[] {
+  const hoy = localDay(new Date(now));
+  const inicio = sumarDias(lunesDe(hoy), -77),
+    primera = lunesDe(inicioHistoria(d, now));
+  return historialPolvo(d, primera > inicio ? primera : inicio, hoy);
+}
+
+export function textoDiaPolvo(x: DiaPolvo, hoy: string): string {
+  const esHoy = x.dia === hoy;
+  if (!x.cosas) return esHoy ? "Hoy · sin polvo todavía" : "Sin polvo";
+  const cuenta = `${x.cosas} ${x.cosas === 1 ? "cosa" : "cosas"} · ${x.polvo} de polvo`;
+  if (esHoy) return `Hoy · ${cuenta}`;
+  const f = fecha(x.dia);
+  return `${DIAS[f.getDay()]} ${f.getDate()} de ${MESES[f.getMonth()]} · ${cuenta}`;
+}
+
 export function textoDia(x: Dia, hoy: string): string {
   const esHoy = x.dia === hoy;
   if (x.tenias) {

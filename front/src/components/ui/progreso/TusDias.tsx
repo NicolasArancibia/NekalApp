@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { color, heat, radius, size, space } from "../../../styles/theme";
-import { Dia, Rachas, textoDia } from "../../../utils/progreso/dias";
+import { DiaPolvo, Rachas, textoDiaPolvo } from "../../../utils/progreso/dias";
 import { Card, Txt } from "../base";
 import Heatmap from "./Heatmap";
 
@@ -28,13 +28,14 @@ function Dato({
   );
 }
 
-// Tus días en el Resumen (spec E §4): racha, récord y el heatmap de 12 semanas.
+// Tus días en el Resumen (spec E §4, V2/J): racha, récord y el heatmap de 12
+// semanas, medido en polvo estelar.
 export default function TusDias({
   dias,
   rachas,
   hoy,
 }: {
-  dias: Dia[];
+  dias: DiaPolvo[];
   rachas: Rachas;
   hoy: string;
 }) {
@@ -56,7 +57,13 @@ export default function TusDias({
         />
       </View>
       <View style={{ height: 1, backgroundColor: color.line }} />
-      <Heatmap dias={dias} hoy={hoy} elegido={elegido} onElegir={setElegido} />
+      <Heatmap
+        dias={dias}
+        hoy={hoy}
+        elegido={elegido}
+        onElegir={setElegido}
+        texto={(x) => textoDiaPolvo(x, hoy)}
+      />
       <View
         style={{
           flexDirection: "row",
@@ -67,14 +74,14 @@ export default function TusDias({
         }}
       >
         <Txt variant="caption" tone="secondary">
-          {dia ? textoDia(dia, hoy) : ""}
+          {dia ? textoDiaPolvo(dia, hoy) : ""}
         </Txt>
         <View
           aria-hidden
           style={{ flexDirection: "row", alignItems: "center", gap: 3 }}
         >
           <Txt variant="caption" tone="secondary">
-            0%
+            Menos
           </Txt>
           {heat.map((h) => (
             <View
@@ -88,7 +95,7 @@ export default function TusDias({
             />
           ))}
           <Txt variant="caption" tone="secondary">
-            100%
+            Más
           </Txt>
         </View>
       </View>

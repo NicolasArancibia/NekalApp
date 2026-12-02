@@ -2,6 +2,13 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 2/12/2026 · J: pulido de los cinco pedidos
+- **Logo de origen en lugar del ícono de calendario**: `ListRow` recibe `logo` (Google u Outlook) y dibuja `LogoOrigen` a 20 px; lo que no es tuyo no tiene círculo de hecho. Lo mismo en «Lo siguiente» (logo a 24 px en un cuadro de 42). Helper `logoDeItem` en `utils/espacio.ts`.
+- **Barra de pestañas**: `viewport-fit=cover` en `index.html`; la barra ya reserva el área del indicador de inicio. Sin cambios de color ni tamaño.
+- **Guía, paso 5**: los puntos de hoy se corren al centro, de a uno (700 ms y luego 380 ms cada uno), se achican y se desvanecen; sube un «+N» de polvo sobre el centro. Con «Reducir movimiento» no hay animación.
+- **Tus días**: el mapa de calor pasa a medir polvo (tonos 0, 1–2, 3–4, 5–7 y 8+ cosas); leyenda «Menos» / «Más». El heatmap de cada mesa sigue igual.
+- Editor de cosas: sin «Cuenta para mi puntaje» ni dificultad (oculto con `PUNTAJE_POR_HECHO`).
+
 ## 1/12/2026 · J: polvo estelar
 - **Pastilla del polvo** (`componentes/espacio/PolvoPastilla.tsx`) arriba a la derecha del Espacio: ícono `planet-outline` + total, «+N» que sube y rebote de resorte (`motion.snappy`) cuando el centro se come algo; al tocarla, una tarjeta explica qué es. Respeta «Reducir movimiento». Sin colores ni tamaños nuevos.
 - Textos: «pts» pasa a «de polvo» en Resumen, Perfil (tarjeta de nivel) y perfil de amigos; el editor de ítems ya no estima puntos; la guía del Espacio suma el paso «Llega su día y se lo come».

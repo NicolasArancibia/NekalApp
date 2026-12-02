@@ -4,9 +4,11 @@
 
 **Es una estimación mía, no una medida.** El núcleo funcional está completo y publicado en beta: Resumen, Calendario, Espacio con su guía y el polvo estelar, Neka y el correo, Perfil con niveles y logros, conexiones con Google y Outlook, entrar con Google, tutorial y términos. Lo que falta son pulidos, cierres y pruebas. Bitácora completa: [L_BITACORA_29NOV_2DIC.md](L_BITACORA_29NOV_2DIC.md).
 
-**Ramas:** `main` = `espacio-galaxia-app` (último commit `8b8c560`). Nada sin unir. Beta (`beta.nekal.cl`) tiene este build. 491 pruebas pasan.
+**Ramas:** `main` = `espacio-galaxia-app` (último commit `8b8c560`). Nada sin unir. Beta (`beta.nekal.cl`) tiene este build. 498 pruebas pasan.
 
-### Lo siguiente (pedido del autor el 2/12, aprobado, no empezado)
+### Los cinco pedidos del 2/12: hechos en `main`, sin probar en el iPhone del autor
+
+Pruebas: 498 pasan, typecheck y build web limpios. No se pudo probar en el navegador en `127.0.0.1`: el navegador integrado no abrió esa dirección, así que queda la prueba manual.
 
 1. **Logos de origen** en Calendario, Agenda y Resumen en lugar del ícono de calendario, para lo que viene de Google u Outlook (lo tuyo conserva su círculo de hecho); también en «Lo siguiente».
 2. **Subir la barra de pestañas** en iPhone: choca con el gesto de cerrar la app.

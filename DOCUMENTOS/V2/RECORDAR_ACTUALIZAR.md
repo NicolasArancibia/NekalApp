@@ -39,4 +39,5 @@ Hay piezas de Nekal que **describen** la app: el tutorial, los términos y la pr
 - Términos y privacidad: **no aplica** (el polvo se guarda en `rewards`, que ya existía).
 - Mega maqueta: **pendiente** (la pastilla de polvo en el Espacio, los logros nuevos, «de polvo» en lugar de «pts»).
 - Sistema de diseño: **anotado** en su registro; copia de `PolvoPastilla.tsx` en `componentes/espacio/`.
-- Sin cambiar: el mapa de calor «Tus días» y «Hoy: N de M listo» siguen midiendo lo completado.
+- «Tus días» (Resumen) mide el polvo desde el 2/12: su leyenda dice «Menos» y «Más». «Hoy: N de M listo» y el mapa de cada mesa siguen midiendo lo completado.
+- Texto de Neka al terminar el día: «Listo por hoy. Ganaste N de polvo estelar.» (antes «Sumaste N puntos»).

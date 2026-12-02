@@ -6,7 +6,7 @@ import { color, motion, size, space } from "../../../styles/theme";
 import { useApp } from "../../../utils/AppContext";
 import { tonosDe } from "../../../utils/colores";
 import { Workspace } from "../../../utils/model";
-import { semanas12 } from "../../../utils/progreso/dias";
+import { semanas12, textoDia } from "../../../utils/progreso/dias";
 import { AREAS, RatingMesa, areaDe } from "../../../utils/progreso/mesas";
 import { PressableScale, Tag, Txt } from "../base";
 import Anillo from "./Anillo";
@@ -98,6 +98,7 @@ export default function FilaMesa({
             hoy={hoy}
             elegido={elegido}
             onElegir={setElegido}
+            texto={(x) => textoDia(x, hoy)}
           />
           <Txt variant="caption" tone="secondary">
             {cuenta(rating.completadas, "completada", "completadas")} ·{" "}

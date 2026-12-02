@@ -8,6 +8,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { color, motion, radius, size, space } from "../../../styles/theme";
+import LogoOrigen, { OrigenLogo } from "../espacio/LogoOrigen";
 import PressableScale from "./PressableScale";
 import Tag, { TagTone } from "./Tag";
 import Txt from "./Txt";
@@ -83,7 +84,7 @@ export default function ListRow({
   detail,
   onPress,
   onToggle,
-  icono,
+  logo,
 }: {
   title: string;
   time?: string;
@@ -93,8 +94,8 @@ export default function ListRow({
   detail?: string; // segunda línea bajo el título (la Agenda)
   onPress: () => void;
   onToggle?: () => void;
-  // Sin círculo de hecho: un ícono (eventos de Google/Outlook, V2/H4).
-  icono?: keyof typeof Ionicons.glyphMap;
+  // Sin círculo de hecho: el logo de Google u Outlook de donde viene (V2/J).
+  logo?: OrigenLogo;
 }) {
   // La zona que abre el ítem y el círculo son hermanos (no anidados) para que
   // VoiceOver y la web los expongan como dos controles distintos.
@@ -129,13 +130,10 @@ export default function ListRow({
           title={title}
           onToggle={onToggle}
         />
-      ) : icono ? (
-        <Ionicons
-          aria-hidden
-          name={icono}
-          size={20}
-          color={color.inkSecondary}
-        />
+      ) : logo ? (
+        <View aria-hidden style={{ pointerEvents: "none" }}>
+          <LogoOrigen origen={logo} size={20} />
+        </View>
       ) : (
         <View
           aria-hidden

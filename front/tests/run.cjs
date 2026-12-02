@@ -137,6 +137,8 @@ require("./pasado.cjs");
 require("./formas.cjs");
 require("./progreso.cjs");
 require("./polvo.cjs");
+require("./origen.cjs");
+require("./diasPolvo.cjs");
 require("./amigos.cjs");
 require("./conexiones.cjs");
 require("./correo.cjs");

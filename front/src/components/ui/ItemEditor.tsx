@@ -21,7 +21,7 @@ import {
 import { POLVO_POR_COSA } from "../../utils/progreso/polvo";
 import { color, size, space } from "../../styles/theme";
 import { etiquetaTipo } from "../../utils/etiquetaTipo";
-import { MESAS_ACTIVAS } from "../../utils/vistasActivas";
+import { MESAS_ACTIVAS, PUNTAJE_POR_HECHO } from "../../utils/vistasActivas";
 import {
   Button,
   CampoFecha,
@@ -297,82 +297,86 @@ export default function ItemEditor({
 
       {!isPassive && (
         <Disclosure title="Más opciones">
-      {!isPassive && !appointment && (
-        <Section title={draft.type === "Goal" ? "Hitos" : "Subtareas"}>
-          {draft.steps.map((st) => (
-            <View
-              key={st.id}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: space.sm,
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                <Toggle
-                  label={st.title}
-                  value={st.done}
-                  onChange={(done) =>
-                    patch({
-                      steps: draft.steps.map((x) =>
-                        x.id === st.id ? { ...x, done } : x,
-                      ),
-                    })
-                  }
-                />
-              </View>
-              <PressableScale
-                accessibilityLabel={`Quitar ${st.title}`}
-                onPress={() =>
-                  patch({ steps: draft.steps.filter((x) => x.id !== st.id) })
-                }
+          {!isPassive && !appointment && (
+            <Section title={draft.type === "Goal" ? "Hitos" : "Subtareas"}>
+              {draft.steps.map((st) => (
+                <View
+                  key={st.id}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: space.sm,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Toggle
+                      label={st.title}
+                      value={st.done}
+                      onChange={(done) =>
+                        patch({
+                          steps: draft.steps.map((x) =>
+                            x.id === st.id ? { ...x, done } : x,
+                          ),
+                        })
+                      }
+                    />
+                  </View>
+                  <PressableScale
+                    accessibilityLabel={`Quitar ${st.title}`}
+                    onPress={() =>
+                      patch({
+                        steps: draft.steps.filter((x) => x.id !== st.id),
+                      })
+                    }
+                    style={{
+                      width: size.minTouch,
+                      height: size.minTouch,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Ionicons
+                      name="close-outline"
+                      size={size.icon}
+                      color={color.inkSecondary}
+                    />
+                  </PressableScale>
+                </View>
+              ))}
+              <View
                 style={{
-                  width: size.minTouch,
-                  height: size.minTouch,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  flexDirection: "row",
+                  alignItems: "flex-end",
+                  gap: space.sm,
                 }}
               >
-                <Ionicons
-                  name="close-outline"
-                  size={size.icon}
-                  color={color.inkSecondary}
+                <View style={{ flex: 1 }}>
+                  <Field
+                    label={
+                      draft.type === "Goal" ? "Nuevo hito" : "Nueva subtarea"
+                    }
+                    value={step}
+                    onChange={setStep}
+                  />
+                </View>
+                <Button
+                  title="Añadir"
+                  variant="secondary"
+                  onPress={() => {
+                    if (step.trim()) {
+                      patch({
+                        steps: [
+                          ...draft.steps,
+                          { id: uid(), title: step.trim(), done: false },
+                        ],
+                      });
+                      setStep("");
+                    }
+                  }}
                 />
-              </PressableScale>
-            </View>
-          ))}
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-end",
-              gap: space.sm,
-            }}
-          >
-            <View style={{ flex: 1 }}>
-              <Field
-                label={draft.type === "Goal" ? "Nuevo hito" : "Nueva subtarea"}
-                value={step}
-                onChange={setStep}
-              />
-            </View>
-            <Button
-              title="Añadir"
-              variant="secondary"
-              onPress={() => {
-                if (step.trim()) {
-                  patch({
-                    steps: [
-                      ...draft.steps,
-                      { id: uid(), title: step.trim(), done: false },
-                    ],
-                  });
-                  setStep("");
-                }
-              }}
-            />
-          </View>
-        </Section>
-      )}
+              </View>
+            </Section>
+          )}
           {draft.type !== "Goal" && draft.type !== "Deadline" && (
             <Section title="Detalles">
               <Field
@@ -405,7 +409,8 @@ export default function ItemEditor({
                   />
                 </>
               )}
-              {appointment && (
+              {/* V2/J: el puntaje ya no sale de marcar hecho; el polvo lo da el día. */}
+              {appointment && PUNTAJE_POR_HECHO && (
                 <>
                   <Toggle
                     label="Cuenta para mi puntaje"

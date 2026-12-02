@@ -9,7 +9,9 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
+  withSequence,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
@@ -38,6 +40,7 @@ import { Destino } from "../../../utils/estructura";
 import { haptic } from "../../../utils/haptics";
 import { Item, localDay, saveItem, Workspace } from "../../../utils/model";
 import { PressableScale, Txt } from "../base";
+import { POLVO_POR_COSA } from "../../../utils/progreso/polvo";
 import { Centro } from "../../../utils/prefsEspacio";
 import { atenuado, Foco, PasoIntro } from "../../../utils/introEspacio";
 import CentroTiempo from "./CentroTiempo";
@@ -97,6 +100,7 @@ function Punto({
   onSoltar,
   c,
   giro,
+  comerEn,
 }: {
   n: NodoTiempo;
   item: Item;
@@ -110,12 +114,26 @@ function Punto({
   // Centro del círculo y, solo para lo sin fecha, el giro del cinturón.
   c: number;
   giro?: SharedValue<number>;
+  // Guía, paso del polvo: el centro se lo come a este retraso (ms).
+  comerEn?: number;
 }) {
   const reducido = useReducedMotion();
   const tx = useSharedValue(0),
     ty = useSharedValue(0),
     activo = useSharedValue(0),
-    eligio = useSharedValue(0);
+    eligio = useSharedValue(0),
+    come = useSharedValue(0);
+  // Se corre hacia el centro con una curva p³ y se achica (V2/I, paso «polvo»).
+  useEffect(() => {
+    if (comerEn === undefined || reducido) {
+      come.value = 0;
+      return;
+    }
+    come.value = withDelay(
+      comerEn,
+      withTiming(1, { duration: 900, easing: Easing.in(Easing.cubic) }),
+    );
+  }, [comerEn, reducido]);
   const { id } = item;
   const { x, y } = n;
   // Al cambiar de ventana el punto se desliza a su nuevo lugar; al aparecer, se
@@ -190,12 +208,12 @@ function Punto({
       ey = dx0 * sa + dy0 * ca - dy0;
     }
     return {
-      opacity: aparece.value,
+      opacity: aparece.value * (1 - come.value),
       zIndex: activo.value ? 10 : 1,
       transform: [
-        { translateX: tx.value + ox.value + ex },
-        { translateY: ty.value + oy.value + ey },
-        { scale: activo.value ? 1.3 : 1 },
+        { translateX: tx.value + ox.value + ex - dx0 * come.value },
+        { translateY: ty.value + oy.value + ey - dy0 * come.value },
+        { scale: (activo.value ? 1.3 : 1) * (1 - 0.8 * come.value) },
       ],
     };
   });
@@ -234,9 +252,16 @@ function Punto({
             ? "Toca para elegir"
             : ARRASTRAR_FECHA_ACTIVO
               ? "Toca para abrir; mantén y mueve para cambiar la fecha"
-              : "Toca para abrir; mantén para elegir varias"
+              : MESAS_ACTIVAS
+                ? "Toca para abrir; mantén para elegir varias"
+                : "Toca para abrir; mantén para ver la descripción"
         }
-        accessibilityActions={[{ name: "longpress", label: "Elegir varias" }]}
+        accessibilityActions={[
+          {
+            name: "longpress",
+            label: MESAS_ACTIVAS ? "Elegir varias" : "Ver descripción",
+          },
+        ]}
         onAccessibilityAction={() => onElegir(id)}
         onAccessibilityTap={() => onTocar(id)}
         style={[
@@ -380,6 +405,52 @@ function EtiquetaPunto({
 
 // Vista Tiempo (spec B §3.1): hoy al centro, un anillo por tramo y una porción
 // por mesa. La distancia al centro es la fecha.
+// Guía, paso del polvo: el «+N» sube sobre el centro cuando termina de comer y se desvanece.
+function MasPolvo({
+  texto,
+  c,
+  retraso,
+}: {
+  texto: string;
+  c: number;
+  retraso: number;
+}) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withDelay(
+      retraso,
+      withSequence(
+        withTiming(1, { duration: 350, easing: Easing.out(Easing.cubic) }),
+        withDelay(1400, withTiming(0, { duration: 400 })),
+      ),
+    );
+    return () => cancelAnimation(p);
+  }, [retraso]);
+  const estilo = useAnimatedStyle(() => ({
+    opacity: p.value,
+    transform: [{ translateY: -12 * p.value }],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        {
+          position: "absolute",
+          left: c - 50,
+          top: c - 30,
+          width: 100,
+          alignItems: "center",
+        },
+        estilo,
+      ]}
+    >
+      <Txt variant="headline" weight={800} tone="primary">
+        {texto}
+      </Txt>
+    </Animated.View>
+  );
+}
+
 export default function TiempoVista({
   ventana,
   centro,
@@ -428,7 +499,8 @@ export default function TiempoVista({
   // mientras eliges algo, durante la intro y con «Reducir movimiento».
   const reducidoVista = useReducedMotion();
   const giro = useSharedValue(0);
-  const detenido = !!quieto || reducidoVista || !!marcada || seleccion.length > 0;
+  const detenido =
+    !!quieto || reducidoVista || !!marcada || seleccion.length > 0;
   useEffect(() => {
     if (detenido) {
       cancelAnimation(giro);
@@ -481,6 +553,13 @@ export default function TiempoVista({
   };
   const elegir = (id: string) => {
     haptic.light();
+    // Sin mesas (V2/I) la selección solo servía para juntar, sacar o mover:
+    // mantener apretado abre la descripción de la cosa.
+    if (!MESAS_ACTIVAS) {
+      const i = porId.get(id);
+      if (i) onAbrir(i);
+      return;
+    }
     if (!seleccion.includes(id)) onSeleccion([...seleccion, id]);
   };
   const mover = (id: string, x: number, y: number) => {
@@ -581,6 +660,12 @@ export default function TiempoVista({
 
   // Durante la intro, lo que el paso no explica baja de intensidad.
   const op = (parte: Foco) => (atenuado(paso, parte) ? 0.15 : 1);
+  // Guía, paso del polvo: lo de hoy se lo come el centro, uno tras otro.
+  const comiendoHoy = paso?.id === "polvo" && !reducidoVista;
+  const hoyOrden = new Map(
+    puntos.filter((p) => p.estado === "hoy").map((p, k) => [p.id, k]),
+  );
+  const hoyN = hoyOrden.size;
   return (
     <View
       style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
@@ -745,9 +830,21 @@ export default function TiempoVista({
                   onSoltar={soltar}
                   c={c}
                   giro={n.anillo === "sinFecha" ? giro : undefined}
+                  comerEn={
+                    comiendoHoy && n.estado === "hoy"
+                      ? 700 + 380 * (hoyOrden.get(n.id) ?? 0)
+                      : undefined
+                  }
                 />
               ) : null;
             })}
+            {comiendoHoy && hoyN > 0 && (
+              <MasPolvo
+                texto={`+${hoyN * POLVO_POR_COSA}`}
+                c={c}
+                retraso={700 + 380 * (hoyN - 1) + 900}
+              />
+            )}
             {burbujas.map((b) => (
               <BurbujaMas
                 key={`${b.workspaceId}|${b.anillo}`}
