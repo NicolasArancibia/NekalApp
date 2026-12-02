@@ -22,6 +22,7 @@ import {
   Disclosure,
   Field,
   Sheet,
+  SelectorHora,
   Toggle,
   Txt,
 } from "../components/ui/base";
@@ -30,6 +31,7 @@ import HojaPlanes from "../components/ui/planes/HojaPlanes";
 import HojaTerminos from "../components/ui/legal/HojaTerminos";
 import { useEspacioPrefs } from "../components/ui/espacio/useEspacioPrefs";
 import { CLAVE_INTRO } from "../utils/introEspacio";
+import { textoVersion } from "../utils/version";
 import { pedirTutorial } from "../components/ui/tutorial";
 import {
   FORMAS,
@@ -355,44 +357,40 @@ export default function Ajustes({
           value={data.preferences.quiet}
           onChange={(quiet) => pref({ quiet })}
         />
-        <View style={{ flexDirection: "row", gap: space.md }}>
+        <View style={{ flexDirection: "row", gap: space.lg }}>
           <View style={{ flex: 1 }}>
-            <Field
+            <SelectorHora
               label="Silencio desde"
               value={quietStart}
               onChange={setQuietStart}
-              keyboardType="numeric"
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Field
+            <SelectorHora
               label="Silencio hasta"
               value={quietEnd}
               onChange={setQuietEnd}
-              keyboardType="numeric"
             />
           </View>
         </View>
-        <View style={{ flexDirection: "row", gap: space.md }}>
+        <View style={{ flexDirection: "row", gap: space.lg }}>
           <View style={{ flex: 1 }}>
-            <Field
+            <SelectorHora
               label="Jornada desde"
               value={dayStart}
               onChange={setDayStart}
-              keyboardType="numeric"
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Field
+            <SelectorHora
               label="Jornada hasta"
               value={dayEnd}
               onChange={setDayEnd}
-              keyboardType="numeric"
             />
           </View>
         </View>
         <Txt variant="caption" tone="secondary">
-          Horas de 0 a 23. Neka solo propone horarios dentro de tu jornada.
+          Neka solo propone horarios dentro de tu jornada.
         </Txt>
         <Button
           title="Guardar horarios"
@@ -407,7 +405,7 @@ export default function Ajustes({
             ) {
               say(
                 "jornada",
-                "Usa horas enteras de 0 a 23, con el inicio antes del fin y horas de silencio distintas.",
+                "El inicio de la jornada va antes del fin, y el silencio no puede empezar y terminar a la misma hora.",
               );
               return;
             }
@@ -422,7 +420,80 @@ export default function Ajustes({
         />
         {note("jornada")}
       </Section>
-      <Section title="Tus datos">
+      <Section title="Espacio">
+        <Button
+          title={`Centro del Espacio: ${espacio.centro === "agujero" ? "agujero negro" : "esfera"}`}
+          variant="secondary"
+          onPress={() =>
+            espacio.setCentro(
+              espacio.centro === "agujero" ? "esfera" : "agujero",
+            )
+          }
+        />
+      </Section>
+      <Section title="Ayuda">
+        <Button
+          title="Ver la guía del Espacio"
+          variant="secondary"
+          onPress={() => {
+            // Se vuelve a mostrar la próxima vez que entres al Espacio.
+            AsyncStorage.removeItem(CLAVE_INTRO).catch(() => {});
+            onClose();
+            navigation.navigate("EspacioTrabajo" as never);
+          }}
+        />
+        <Button
+          title="Ver tutorial"
+          variant="secondary"
+          onPress={() => {
+            onClose();
+            pedirTutorial();
+          }}
+        />
+        <Disclosure title="¿Qué es el polvo estelar?">
+          <Txt>
+            El polvo estelar es tu puntaje. Cada cosa con fecha, tuya o de tus
+            calendarios, suma 3 cuando llega su día: el centro del Espacio se la
+            come. No hay que hacer nada ni hay topes: ganas el que te toque
+            según cuántas cosas tengas. El polvo sube tu nivel y desbloquea
+            logros.
+          </Txt>
+        </Disclosure>
+      </Section>
+      <Section title="Legal">
+        <Button
+          title="Términos y privacidad"
+          variant="secondary"
+          onPress={() => setTerminos(true)}
+        />
+        <Disclosure title="Privacidad">
+          <Txt>
+            Tú revisas y aceptas cada cambio que propone Neka. Para entenderte,
+            Neka manda a Gemini de Google tu mensaje y tus cosas desde ayer
+            hasta dentro de 14 días, sin adjuntos ni el contenido de tus notas;
+            tus audios se transcriben y no se guardan.
+          </Txt>
+          <Txt>
+            Si conectas Gmail u Outlook, Neka lee solo el remitente, el asunto y
+            las primeras líneas de los correos de los últimos 7 días, en tu
+            dispositivo. Los correos no se guardan y los permisos de Google y
+            Microsoft quedan solo en este dispositivo.
+          </Txt>
+          <Txt>
+            En el plan gratis de Gemini, Google puede usar esos mensajes para
+            mejorar sus modelos. Sin internet, Neka usa sus reglas de siempre en
+            tu dispositivo.
+          </Txt>
+          <Txt>
+            Como invitado, tus datos quedan en este navegador o teléfono. Con
+            una cuenta, se sincronizan con Firebase y solo tú puedes leerlos.
+          </Txt>
+          <Txt variant="caption" tone="secondary">
+            Texto completo y contacto en «Términos y privacidad».
+          </Txt>
+        </Disclosure>
+      </Section>
+      <Section title="Avanzado">
         <Disclosure title="Respaldar o importar">
           <Txt tone="secondary">
             El respaldo incluye ítems, adjuntos, perfil, preferencias, chat y
@@ -583,79 +654,9 @@ export default function Ajustes({
           tu respaldo o tu cuenta.
         </Txt>
       </Section>
-      <Section title="Sobre Nekal">
-        <Button
-          title={`Centro del Espacio: ${espacio.centro === "agujero" ? "agujero negro" : "esfera"}`}
-          variant="secondary"
-          onPress={() =>
-            espacio.setCentro(
-              espacio.centro === "agujero" ? "esfera" : "agujero",
-            )
-          }
-        />
-        <Button
-          title="Ver la guía del Espacio"
-          variant="secondary"
-          onPress={() => {
-            // Se vuelve a mostrar la próxima vez que entres al Espacio.
-            AsyncStorage.removeItem(CLAVE_INTRO).catch(() => {});
-            onClose();
-            navigation.navigate("EspacioTrabajo" as never);
-          }}
-        />
-        <Button
-          title="Ver tutorial"
-          variant="secondary"
-          onPress={() => {
-            onClose();
-            pedirTutorial();
-          }}
-        />
-        <Button
-          title="Términos y privacidad"
-          variant="secondary"
-          onPress={() => setTerminos(true)}
-        />
-        <Disclosure title="¿Qué es el polvo estelar?">
-          <Txt>
-            El polvo estelar es tu puntaje. Cada cosa con fecha, tuya o de tus
-            calendarios, suma 3 cuando llega su día: el centro del Espacio se la
-            come. No hay que hacer nada ni hay topes: ganas el que te toque
-            según cuántas cosas tengas. El polvo sube tu nivel y desbloquea
-            logros.
-          </Txt>
-        </Disclosure>
-        <Disclosure title="Privacidad">
-          <Txt>
-            Tú revisas y aceptas cada cambio que propone Neka. Para entenderte,
-            Neka manda a Gemini de Google tu mensaje y tus cosas desde ayer
-            hasta dentro de 14 días, sin adjuntos ni el contenido de tus notas;
-            tus audios se transcriben y no se guardan.
-          </Txt>
-          <Txt>
-            Si conectas Gmail u Outlook, Neka lee solo el remitente, el asunto y
-            las primeras líneas de los correos de los últimos 7 días, en tu
-            dispositivo. Los correos no se guardan y los permisos de Google y
-            Microsoft quedan solo en este dispositivo.
-          </Txt>
-          <Txt>
-            En el plan gratis de Gemini, Google puede usar esos mensajes para
-            mejorar sus modelos. Sin internet, Neka usa sus reglas de siempre en
-            tu dispositivo.
-          </Txt>
-          <Txt>
-            Como invitado, tus datos quedan en este navegador o teléfono. Con
-            una cuenta, se sincronizan con Firebase y solo tú puedes leerlos.
-          </Txt>
-          <Txt variant="caption" tone="secondary">
-            Versión de prueba. Antes de publicarla hay que definir contacto y
-            condiciones de privacidad.
-          </Txt>
-        </Disclosure>
-        <Txt variant="caption" tone="secondary">
-          Nekal V2 · versión de prueba
-        </Txt>
-      </Section>
+      <Txt variant="caption" tone="secondary" style={{ textAlign: "center" }}>
+        {textoVersion()}
+      </Txt>
       <HojaPlanes visible={planes} onClose={() => setPlanes(false)} />
       <HojaTerminos visible={terminos} onClose={() => setTerminos(false)} />
     </Sheet>

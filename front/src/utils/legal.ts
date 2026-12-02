@@ -6,7 +6,7 @@ export type SeccionLegal = { id: string; titulo: string; parrafos: string[] };
 
 export const AVISO_LEGAL =
   "Borrador, versión de prueba; no reemplaza revisión legal.";
-export const FECHA_LEGAL = "29 de noviembre de 2026";
+export const FECHA_LEGAL = "2 de diciembre de 2026";
 
 export const TERMINOS: SeccionLegal[] = [
   {
@@ -29,7 +29,7 @@ export const TERMINOS: SeccionLegal[] = [
     id: "cuenta",
     titulo: "Tu cuenta",
     parrafos: [
-      "Puedes crear una cuenta con correo y contraseña, o entrar con tu cuenta de Google o de Outlook (Microsoft). Puedes vincular varias formas de entrar a la misma cuenta desde Ajustes. También puedes usar Nekal como invitado: en ese caso tus datos quedan solo en ese dispositivo.",
+      "Puedes crear una cuenta con correo y contraseña, o entrar con tu cuenta de Google o de Outlook (Microsoft). Puedes vincular varias formas de entrar a la misma cuenta desde Ajustes. Al conectar tu cuenta de Google o de Outlook para traer tu calendario o tu correo, esa cuenta también puede quedar como una forma de entrar a la misma cuenta de Nekal; puedes revisarlo en Ajustes, en «Formas de entrar». También puedes usar Nekal como invitado: en ese caso tus datos quedan solo en ese dispositivo.",
       "Cuida tu contraseña. Lo que se haga con tu cuenta es tu responsabilidad.",
     ],
   },

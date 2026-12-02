@@ -523,6 +523,13 @@ test("logros: catálogo de 21 con ids únicos, todos de la lista que acepta Fire
     "primer-audio",
     "primer-plan",
     "primer-amigo",
+    "comidas-10",
+    "comidas-50",
+    "comidas-100",
+    "comidas-250",
+    "comidas-500",
+    "comidas-1000",
+    "primera-cuenta",
   ];
   for (const id of ids)
     assert.ok(permitidos.includes(id), `${id} no está permitido`);
@@ -540,12 +547,12 @@ test("logros: cada logro se cumple con su condición", () => {
   const cumple = (id, f) => lg.cumple(id, hechosBase(f));
   assert.equal(cumple("racha-3", { record: 2 }), false);
   assert.equal(cumple("racha-3", { record: 3 }), true);
-  assert.equal(cumple("listas-10", { cosasComidas: 9 }), false);
-  assert.equal(cumple("listas-10", { cosasComidas: 10 }), true);
+  assert.equal(cumple("comidas-10", { cosasComidas: 9 }), false);
+  assert.equal(cumple("comidas-10", { cosasComidas: 10 }), true);
   assert.equal(cumple("primera-cosa", { cosasComidas: 0 }), false);
   assert.equal(cumple("primera-cosa", { cosasComidas: 1 }), true);
-  assert.equal(cumple("primera-mesa", { cuentas: 0 }), false);
-  assert.equal(cumple("primera-mesa", { cuentas: 1 }), true);
+  assert.equal(cumple("primera-cuenta", { cuentas: 0 }), false);
+  assert.equal(cumple("primera-cuenta", { cuentas: 1 }), true);
   assert.equal(cumple("primer-audio", { audio: true }), true);
   assert.equal(cumple("primer-plan", { plan: true }), true);
   assert.equal(cumple("primer-amigo", { amigos: 1 }), true);
@@ -554,8 +561,8 @@ test("logros: cada logro se cumple con su condición", () => {
 test("logros: umbrales", () => {
   assert.equal(lg.cumple("racha-7", hechosBase({ record: 6 })), false);
   assert.equal(lg.cumple("racha-7", hechosBase({ record: 7 })), true);
-  assert.equal(lg.cumple("listas-10", hechosBase({ cosasComidas: 9 })), false);
-  assert.equal(lg.cumple("listas-10", hechosBase({ cosasComidas: 10 })), true);
+  assert.equal(lg.cumple("comidas-10", hechosBase({ cosasComidas: 9 })), false);
+  assert.equal(lg.cumple("comidas-10", hechosBase({ cosasComidas: 10 })), true);
   const conPuntos = (p) =>
     hechosBase({ puntos: p, nivel: niv.nivelDe(p).nivel });
   assert.equal(lg.cumple("nivel-5", conPuntos(599)), false);
@@ -563,11 +570,11 @@ test("logros: umbrales", () => {
 });
 
 test("logros: se queda aunque se borre lo que lo dio", () => {
-  const d = { ...m.emptyData(), logros: [visto("primera-mesa")] };
+  const d = { ...m.emptyData(), logros: [visto("primera-cuenta")] };
   const h = lg.hechosDe(d, now);
   assert.equal(h.cuentas, 0);
-  assert.ok(lg.desbloqueados(d, h).includes("primera-mesa"));
-  assert.ok(!lg.porVer(d, h).includes("primera-mesa"));
+  assert.ok(lg.desbloqueados(d, h).includes("primera-cuenta"));
+  assert.ok(!lg.porVer(d, h).includes("primera-cuenta"));
 });
 
 test("logros: cola", () => {
@@ -576,9 +583,9 @@ test("logros: cola", () => {
   let d = { ...vacio, conexiones: { ...vacio.conexiones, cuentas: [cuenta] } };
   assert.deepEqual(lg.siguiente(d, lg.hechosDe(d, now)), {
     tipo: "uno",
-    id: "primera-mesa",
+    id: "primera-cuenta",
   });
-  d = lg.verLogros(d, ["primera-mesa"], now);
+  d = lg.verLogros(d, ["primera-cuenta"], now);
   assert.equal(lg.siguiente(d, lg.hechosDe(d, now)), null);
   // Cuatro a la vez: sale el resumen y es el lanzamiento (aún no se vio ninguno).
   const cuatro = {
@@ -594,7 +601,7 @@ test("logros: cola", () => {
   };
   assert.deepEqual(lg.siguiente(cuatro, lg.hechosDe(cuatro, now)), {
     tipo: "resumen",
-    ids: ["primera-cosa", "primera-mesa", "primer-audio", "primer-plan"],
+    ids: ["primera-cosa", "primera-cuenta", "primer-audio", "primer-plan"],
     lanzamiento: true,
   });
   const conVisto = { ...cuatro, logros: [visto("racha-3")] };
@@ -609,14 +616,14 @@ test("logros: avance y textos", () => {
   const h = hechosBase({ record: 12, puntos: 1890, nivel: 8, cosasComidas: 187 });
   assert.deepEqual(lg.avance("racha-30", h), { valor: 0.4, texto: "12/30" });
   assert.equal(lg.avance("nivel-10", h).texto, "70%");
-  assert.equal(lg.avance("listas-1000", h).texto, "187/1.000");
+  assert.equal(lg.avance("comidas-1000", h).texto, "187/1.000");
   assert.deepEqual(lg.avance("primer-audio", h), {
     valor: 0,
     texto: "Pendiente",
   });
   assert.deepEqual(lg.avance("racha-7", h), { valor: 1, texto: "Logrado" });
   assert.equal(
-    lg.CATALOGO.find((l) => l.id === "listas-1000").nombre,
+    lg.CATALOGO.find((l) => l.id === "comidas-1000").nombre,
     "El centro se comió 1.000 cosas",
   );
 });
@@ -627,7 +634,7 @@ test("logros: paraPerfil", () => {
     ...m.emptyData(),
     logros: [
       visto("primera-cosa", 2030, 4, 1),
-      visto("primera-mesa", 2030, 4, 5),
+      visto("primera-cuenta", 2030, 4, 5),
       // Ids que ya no están en el catálogo: se ignoran sin romper nada.
       visto("primera-rutina", 2030, 4, 3),
       visto("primera-meta", 2030, 4, 9),
@@ -649,7 +656,7 @@ test("logros: paraPerfil", () => {
   assert.deepEqual(
     r.slice(4).map((x) => [x.id, x.logrado]),
     [
-      ["listas-10", false],
+      ["comidas-10", false],
       ["racha-14", false],
       ["nivel-10", false],
       ["racha-30", false],
@@ -657,14 +664,14 @@ test("logros: paraPerfil", () => {
   );
   assert.ok(!r.some((x) => ["primera-rutina", "primera-meta"].includes(x.id)));
   const uno = lg.paraPerfil(
-    { ...m.emptyData(), logros: [visto("primera-mesa")] },
+    { ...m.emptyData(), logros: [visto("primera-cuenta")] },
     hechosBase(),
     now,
   );
   assert.equal(uno.length, 8);
   assert.deepEqual(
     uno.filter((x) => x.logrado).map((x) => x.id),
-    ["primera-mesa"],
+    ["primera-cuenta"],
   );
 });
 
@@ -681,11 +688,11 @@ test("logros: un logro viejo con id fuera del catálogo no rompe el perfil ni la
 });
 
 test("logros: verLogros no duplica", () => {
-  let d = lg.verLogros(m.emptyData(), ["primera-mesa"], now);
-  d = lg.verLogros(d, ["primera-mesa", "racha-3"], now);
+  let d = lg.verLogros(m.emptyData(), ["primera-cuenta"], now);
+  d = lg.verLogros(d, ["primera-cuenta", "racha-3"], now);
   assert.deepEqual(
     d.logros.map((v) => v.id),
-    ["primera-mesa", "racha-3"],
+    ["primera-cuenta", "racha-3"],
   );
   assert.equal(d.logros[0].at, iso(now));
 });

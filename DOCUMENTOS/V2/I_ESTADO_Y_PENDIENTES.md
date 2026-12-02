@@ -8,6 +8,12 @@
 
 **Ramas:** `main` = `espacio-galaxia-app` (último commit de código `1f6d8d4`). Nada sin unir. Beta (`beta.nekal.cl`) tiene este build. 498 pruebas pasan.
 
+### Cierre del 2/12 (tarde, tras las pruebas del autor en beta)
+- Guía desde Ajustes lleva al Espacio; animación del paso 5 más rápida y un «+3» por cosa hacia la pastilla.
+- Tareas propias del Calendario con el logo de Nekal (sin círculo); los eventos propios nunca quedan atrasados.
+- Ajustes reordenado con selector de hora y número de versión; términos y «Conecta tus cuentas» al día.
+- Logros con id nuevo (`comidas-N`, `primera-cuenta`) y reglas de Firestore publicadas. «Borrar mi cuenta» sigue en pausa; `www` no se tocó. 499 pruebas pasan.
+
 ### Los cinco pedidos del 2/12: hechos en `main`, sin probar en el iPhone del autor
 
 Pruebas: 498 pasan, typecheck y build web limpios. No se pudo probar en el navegador en `127.0.0.1`: el navegador integrado no abrió esa dirección, así que queda la prueba manual.

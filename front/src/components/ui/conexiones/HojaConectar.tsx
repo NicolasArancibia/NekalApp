@@ -103,7 +103,7 @@ export default function HojaConectar() {
   let pose: 1 | 3 = 3,
     titulo = "Conecta tus cuentas",
     texto =
-      "Trae tu calendario y tu correo. Neka ve tu día completo y te ayuda a responder.";
+      "Trae tu calendario y tu correo. Neka ve tu día completo y te ayuda a responder. Esa cuenta también te sirve para entrar a Nekal.";
   let filas = disponibles.map((p) => (
     <FilaProveedor
       key={p}

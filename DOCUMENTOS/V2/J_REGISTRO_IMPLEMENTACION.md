@@ -7,7 +7,7 @@
 - **Regla** (`utils/progreso/polvo.ts`): cada cosa con fecha da **3 de polvo** cuando llega su día; una sola vez por cosa (clave `<id>:polvo` en `rewards`). No pagan las cosas sin fecha, notas, ideas, eventos de día completo (feriados), lo creado después de su día ni lo anterior al **2 de diciembre de 2026** (`INICIO_POLVO`). Marcar como hecho ya no da puntos (flag `PUNTAJE_POR_HECHO = false` en `vistasActivas.ts`; el código viejo sigue).
 - **Niveles:** llegar al nivel `n` cuesta `30 · n · (n − 1)` de polvo.
 - **Racha** y **polvo de la semana** salen del polvo (`rachaDePolvo`, `polvoSemana`).
-- **Logros: 21** (el plan decía 20 por un error de cuenta). Salen «semana perfecta», «primera rutina», «primera meta» y «primer día al 100 %»; «primera mesa» pasa a ser «primera cuenta conectada»; «N cosas listas» pasa a «el centro se comió N cosas». Se reusan los ids de siempre porque `back/firestore.rules` solo acepta esos 25.
+- **Logros: 21** (el plan decía 20 por un error de cuenta). Salen «semana perfecta», «primera rutina», «primera meta» y «primer día al 100 %»; «primera mesa» pasa a ser «primera cuenta conectada»; «N cosas listas» pasa a «el centro se comió N cosas». Se reusaron los ids de siempre porque `back/firestore.rules` solo aceptaba esos 25 (cambiado el 2/12, ver el final).
 - **Disparo** (`utils/usePolvo.ts`, montado en `TabNavigator`): paga al cargar, al volver a la app, cada minuto y cuando cambian los datos; espera la primera sincronización con la nube (`puedeGanarPolvo`).
 - **Espacio:** pastilla del polvo arriba a la derecha (`PolvoPastilla`) con «+N» y rebote cuando sube, y una explicación al tocarla. La guía del Espacio tiene un quinto paso sobre el polvo.
 - **Tarjeta de amigos, Perfil, Resumen y editor:** hablan de polvo; la tarjeta pública usa el polvo.
@@ -61,3 +61,8 @@ Una instancia nueva revisó toda la rama (de `9d1f21f` a `b1fb908`) y encontró 
 
 ## 2/12/2026 · Eventos propios nunca quedan atrasados
 - `espacio.ts` → `esEvento` (Evento, Visita, Meeting); `estaAtrasada` los excluye, igual que a lo de afuera. Tareas y entregas siguen igual. Pedido del autor tras comparar con Google/Outlook: un evento pasa y ya, no hay nada que completar. Prueba en `tests/vistas.cjs`.
+
+## 2/12/2026 · Logros con id nuevo (decisión resuelta)
+- `listas-N` pasa a `comidas-N` (10, 50, 100, 250, 500, 1000) y `primera-mesa` a `primera-cuenta`: quien ya había visto un logro con el significado viejo no lo hereda; lo gana de nuevo por lo que hace ahora.
+- `back/firestore.rules` → `logroIds()` **suma** los siete ids nuevos y **conserva** los viejos (lo ya guardado y `www`, que va una versión atrás, siguen escribiendo con ellos). `LOGRO_IDS` en `model.ts` igual (32 en total; el catálogo usa 21). Reglas **publicadas el 2/12** con `firebase deploy --only firestore:rules` (permiso del autor); probadas antes en el emulador.
+- Las tarjetas de amigos de versiones anteriores traen ids viejos: `logrosVigentes` los filtra, igual que antes.

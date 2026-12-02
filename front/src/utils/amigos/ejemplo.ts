@@ -27,7 +27,7 @@ const amistad = (
 const JAVIERA: LogroId[] = [
   "primer-amigo",
   "racha-14",
-  "listas-250",
+  "comidas-250",
   "nivel-10",
   "semana-perfecta",
   "primera-meta",
@@ -35,12 +35,12 @@ const JAVIERA: LogroId[] = [
   "primer-audio",
   "racha-7",
   "racha-3",
-  "listas-100",
-  "listas-50",
-  "listas-10",
+  "comidas-100",
+  "comidas-50",
+  "comidas-10",
   "nivel-5",
   "primer-dia-100",
-  "primera-mesa",
+  "primera-cuenta",
   "primera-cosa",
 ];
 const MARTIN: LogroId[] = [
@@ -48,9 +48,9 @@ const MARTIN: LogroId[] = [
   "nivel-5",
   "racha-7",
   "racha-3",
-  "listas-50",
-  "listas-10",
-  "primera-mesa",
+  "comidas-50",
+  "comidas-10",
+  "primera-cuenta",
   "primera-cosa",
 ];
 

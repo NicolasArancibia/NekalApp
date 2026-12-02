@@ -41,3 +41,11 @@ Hay piezas de Nekal que **describen** la app: el tutorial, los términos y la pr
 - Sistema de diseño: **anotado** en su registro; copia de `PolvoPastilla.tsx` en `componentes/espacio/`.
 - «Tus días» (Resumen) mide el polvo desde el 2/12: su leyenda dice «Menos» y «Más». «Hoy: N de M listo» y el mapa de cada mesa siguen midiendo lo completado.
 - Texto de Neka al terminar el día: «Listo por hoy. Ganaste N de polvo estelar.» (antes «Sumaste N puntos»).
+
+## Revisión de la corrida K · cierre (2/12/2026)
+- Ajustes reordenado, selector de hora y número de versión: **hecho**. Sistema de diseño: **anotado**.
+- Términos y privacidad: **actualizados** (conectar una cuenta puede ser una forma de entrar; fecha 2/12). Copias en `legal.ts`, `front/public/terminos.html`, `privacidad.html` e `I_TERMINOS_Y_PRIVACIDAD.md`. Siguen como borrador, sin revisión legal.
+- «Conecta tus cuentas»: **actualizado** (texto de la hoja y mega maqueta v3). El tutorial general no tiene un paso con ese nombre.
+- Logros: ids nuevos `comidas-N` y `primera-cuenta`; reglas publicadas. Tutorial y mega maqueta: sin cambios de texto.
+- Mega maqueta v3: **sigue pendiente** la pastilla de polvo, los logros nuevos, «de polvo» en lugar de «pts», los logos de origen, el logo de Nekal en las tareas del Calendario y el Ajustes reordenado.
+- Reglas de atrasada: los eventos propios nunca quedan atrasados (`esEvento`).

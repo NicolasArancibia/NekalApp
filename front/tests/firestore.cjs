@@ -143,7 +143,7 @@ const { emptyData, newItem, saveItem } = require("../.test-build/model");
         ...dataOf(snap.records).workspaces,
         { id: "u1", name: "Universidad", color: "#2E9E6B", area: "estudio" },
       ],
-      logros: [{ id: "primera-mesa", at }],
+      logros: [{ id: "primera-cuenta", at }],
     };
     await a.commit(snap, operation(dataOf(snap.records), conArea));
     snap = await a.read();

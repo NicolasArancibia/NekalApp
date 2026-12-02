@@ -119,13 +119,13 @@ test("amigos: tarjeta con logros recientes primero", () => {
   const at = (dia) => new Date(2030, 4, dia, 12).toISOString();
   const d = conPerfil({
     logros: [
-      { id: "primera-mesa", at: at(1) },
+      { id: "primera-cuenta", at: at(1) },
       { id: "racha-3", at: at(10) },
     ],
   });
   assert.deepEqual(tar.tarjetaDe(d, now, 0, "7KQ2PX").logros, [
     "racha-3",
-    "primera-mesa",
+    "primera-cuenta",
   ]);
 });
 

@@ -2,7 +2,7 @@
 
 > **Borrador, versión de prueba; no reemplaza revisión legal.**
 
-Última actualización: 29 de noviembre de 2026. Este texto se muestra en la app desde `front/src/utils/legal.ts` (hoja `components/ui/legal/HojaTerminos.tsx`); si cambias uno, cambia el otro.
+Última actualización: 2 de diciembre de 2026. Este texto se muestra en la app desde `front/src/utils/legal.ts` (hoja `components/ui/legal/HojaTerminos.tsx`); si cambias uno, cambia el otro.
 
 ## Términos de uso
 
@@ -20,7 +20,7 @@ Contacto para dudas, reclamos o para ejercer tus derechos: nicoarancibia2003@gma
 
 ### Tu cuenta
 
-Puedes crear una cuenta con correo y contraseña, o entrar con tu cuenta de Google o de Outlook (Microsoft). Puedes vincular varias formas de entrar a la misma cuenta desde Ajustes. También puedes usar Nekal como invitado: en ese caso tus datos quedan solo en ese dispositivo.
+Puedes crear una cuenta con correo y contraseña, o entrar con tu cuenta de Google o de Outlook (Microsoft). Puedes vincular varias formas de entrar a la misma cuenta desde Ajustes. Al conectar tu cuenta de Google o de Outlook para traer tu calendario o tu correo, esa cuenta también puede quedar como una forma de entrar a la misma cuenta de Nekal; puedes revisarlo en Ajustes, en «Formas de entrar». También puedes usar Nekal como invitado: en ese caso tus datos quedan solo en ese dispositivo.
 
 Cuida tu contraseña. Lo que se haga con tu cuenta es tu responsabilidad.
 

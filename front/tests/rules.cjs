@@ -508,10 +508,10 @@ test("datos: área inválida se rechaza", () => {
 });
 
 test("datos: logros vistos, ida y vuelta y respaldo", () => {
-  const d = conMesas({ logros: [vistoLogro("primera-mesa")] });
+  const d = conMesas({ logros: [vistoLogro("primera-cuenta")] });
   assert.deepEqual(readBackup(JSON.stringify(d)), d);
   const r = sync.recordsOf(d);
-  assert.deepEqual(r["logros/primera-mesa"], vistoLogro("primera-mesa"));
+  assert.deepEqual(r["logros/primera-cuenta"], vistoLogro("primera-cuenta"));
   assert.deepEqual(sync.dataOf(r), d);
   assert.deepEqual(sync.validateRecords(r).logros, d.logros);
 });
@@ -531,7 +531,7 @@ test("datos: logro desconocido, duplicado o más de 25 se rechaza", () => {
     () => readBackup(con([{ ...vistoLogro("racha-3"), extra: 1 }])),
     /Logros inválidos/,
   );
-  assert.equal(readBackup(con(m.LOGRO_IDS.map(vistoLogro))).logros.length, 25);
+  assert.equal(readBackup(con(m.LOGRO_IDS.map(vistoLogro))).logros.length, m.LOGRO_IDS.length);
   const largo = sync.recordsOf(conMesas({ logros: [vistoLogro("racha-3")] }));
   largo["logros/racha-3"] = { id: "racha-3", at: "x".repeat(41) };
   assert.throws(() => sync.validateRecords(largo));

@@ -9,7 +9,7 @@ service cloud.firestore {
  function ident(v) {return str(v,200) && v.size()>0;}
  function fields(v,ks) {return v is map && v.keys().hasAll(ks) && v.keys().hasOnly(ks);}
  function hour(v) {return v is int && v>=0 && v<=23;}
- function logroIds() {return ['racha-3','racha-7','racha-14','racha-30','racha-60','racha-100','semana-perfecta','listas-10','listas-50','listas-100','listas-250','listas-500','listas-1000','nivel-5','nivel-10','nivel-15','nivel-20','primera-cosa','primera-mesa','primera-rutina','primera-meta','primer-dia-100','primer-audio','primer-plan','primer-amigo'];}
+ function logroIds() {return ['racha-3','racha-7','racha-14','racha-30','racha-60','racha-100','semana-perfecta','listas-10','listas-50','listas-100','listas-250','listas-500','listas-1000','nivel-5','nivel-10','nivel-15','nivel-20','primera-cosa','primera-mesa','primera-rutina','primera-meta','primer-dia-100','primer-audio','primer-plan','primer-amigo','comidas-10','comidas-50','comidas-100','comidas-250','comidas-500','comidas-1000','primera-cuenta'];}
  function step(v) {return fields(v,['id','title','done']) && ident(v.id) && str(v.title,1000) && v.done is bool;}
  function reward(v,id) {return fields(v,['key','itemId','points','at','reason']) && ident(v.key) && v.itemId==id && v.points is number && v.points>=0 && v.points<=100000 && str(v.at,40) && str(v.reason,500);}
 function origenOk(o) {return fields(o,['proveedor','cuenta','calendario','idExterno','version','firma','creadoEn','diaCompleto','soloLectura']) && o.proveedor in ['google','microsoft'] && o.creadoEn in ['fuera','nekal'] && o.diaCompleto is bool && o.soloLectura is bool && str(o.cuenta,1000) && str(o.calendario,1000) && str(o.idExterno,1000) && str(o.version,1000) && str(o.firma,1000);}

@@ -123,6 +123,8 @@ export type Message = {
   estado?: EstadoPlan;
 };
 // Logros vistos (spec E §6): un documento por logro, con la fecha en que se vio.
+// «comidas-N» y «primera-cuenta» (V2/J) reemplazan a «listas-N» y «primera-mesa»,
+// que siguen aquí solo para que lo ya guardado no se rompa; el catálogo no los usa.
 export const LOGRO_IDS = [
   "racha-3",
   "racha-7",
@@ -149,6 +151,13 @@ export const LOGRO_IDS = [
   "primer-audio",
   "primer-plan",
   "primer-amigo",
+  "comidas-10",
+  "comidas-50",
+  "comidas-100",
+  "comidas-250",
+  "comidas-500",
+  "comidas-1000",
+  "primera-cuenta",
 ] as const;
 export type LogroId = (typeof LOGRO_IDS)[number];
 export type LogroVisto = { id: LogroId; at: string };

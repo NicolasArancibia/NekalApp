@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 2/12/2026 · K: Ajustes reordenado
+- **Grupos:** Cuenta, Formas de entrar, Cuentas conectadas, Plan, Neka, Jornada, Espacio, Ayuda (guía del Espacio, tutorial, «¿Qué es el polvo estelar?»), Legal (Términos y privacidad, Privacidad) y Avanzado (respaldo y papelera, cada uno plegado). Al final, el número de versión en `caption` centrado (`utils/version.ts`).
+- **Selector de hora** (`components/ui/base/SelectorHora.tsx`): − / + con la hora en `headline` y botones de `size.minTouch`, `primarySoft` con ícono `remove` / `add`; reemplaza los cuatro campos numéricos de la jornada y el silencio (0 a 23, sin teclear). Sin colores ni tamaños nuevos.
+- «Conecta tus cuentas»: una línea nueva avisa que esa cuenta también sirve para entrar a Nekal.
+
 ## 2/12/2026 · J: logo de Nekal en las tareas de Calendario y Agenda
 - **Tareas propias sin círculo de hecho**: en Calendario (Mes/Agenda) cada tarea tuya muestra el logo de Nekal (cabeza de Neka, 20 px) en lugar del círculo para completar; `ListRow` da prioridad al `logo` sobre el círculo. Para completar o reabrir, se toca la fila y se marca desde el editor. Notas e ideas siguen con su punto de color; lo de Google y Outlook sigue con su logo.
 - Motivo: el círculo se leía como algo por apretar y casi nadie lo usa; las cosas se crean y se completan de forma automática o desde la vista visual.

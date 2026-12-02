@@ -44,10 +44,10 @@ const racha = (n: number): Logro => ({
   icono: "flame-outline",
   frase: `El centro se comió algo ${n} días seguidos.`,
 });
-// «listas-N»: el id viene del puntaje por «hecho»; ahora cuenta las cosas que se
-// comió el centro (Firestore solo acepta los ids de siempre, ver firestore.rules).
+// «comidas-N» cuenta las cosas que se comió el centro. Antes era «listas-N» (puntaje
+// por «hecho»): se cambió el id para que nadie herede un logro con otro significado.
 const listas = (n: number): Logro => ({
-  id: `listas-${n}` as LogroId,
+  id: `comidas-${n}` as LogroId,
   familia: "volumen",
   nombre: `El centro se comió ${miles(n)} cosas`,
   corto: `${miles(n)} cosas`,
@@ -73,7 +73,7 @@ const primera = (
 
 // V2/J: 21 logros. Salen «semana-perfecta», «primera-rutina», «primera-meta» y
 // «primer-dia-100» (dependían de completar y de rutinas y metas). «primera-mesa»
-// conserva su id y ahora es la primera cuenta conectada.
+// pasa a «primera-cuenta» (la primera cuenta conectada), con id nuevo.
 export const CATALOGO: Logro[] = [
   ...[3, 7, 14, 30, 60, 100].map(racha),
   ...[10, 50, 100, 250, 500, 1000].map(listas),
@@ -87,7 +87,7 @@ export const CATALOGO: Logro[] = [
     "Espera a que llegue el día de algo con fecha.",
   ),
   primera(
-    "primera-mesa",
+    "primera-cuenta",
     "Primera cuenta conectada",
     "Primera cuenta",
     "link-outline",
@@ -144,13 +144,13 @@ export function hechosDe(d: AppData, now: number, amigos = 0): Hechos {
 
 export function cumple(id: LogroId, h: Hechos): boolean {
   if (id.startsWith("racha-")) return h.record >= umbral(id);
-  if (id.startsWith("listas-")) return h.cosasComidas >= umbral(id);
+  if (id.startsWith("comidas-")) return h.cosasComidas >= umbral(id);
   if (id.startsWith("nivel-")) return h.nivel >= umbral(id);
   return (
     (
       {
         "primera-cosa": h.cosasComidas >= 1,
-        "primera-mesa": h.cuentas >= 1,
+        "primera-cuenta": h.cuentas >= 1,
         "primer-audio": h.audio,
         "primer-plan": h.plan,
         "primer-amigo": h.amigos >= 1,
@@ -168,7 +168,7 @@ export function avance(
   const n = umbral(id);
   if (id.startsWith("racha-"))
     return { valor: Math.min(1, h.record / n), texto: `${h.record}/${n}` };
-  if (id.startsWith("listas-"))
+  if (id.startsWith("comidas-"))
     return {
       valor: Math.min(1, h.cosasComidas / n),
       texto: `${miles(h.cosasComidas)}/${miles(n)}`,
