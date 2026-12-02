@@ -58,3 +58,6 @@ Una instancia nueva revisó toda la rama (de `9d1f21f` a `b1fb908`) y encontró 
 - Una cosa con `createdAt` vacío nunca paga.
 - La pastilla puede mostrar un «+N» grande si la nube reemplaza los datos.
 - Sin los logros de polvo acumulado (30, 100, 300, 1.000) de la especificación §6, ni el «ting».
+
+## 2/12/2026 · Eventos propios nunca quedan atrasados
+- `espacio.ts` → `esEvento` (Evento, Visita, Meeting); `estaAtrasada` los excluye, igual que a lo de afuera. Tareas y entregas siguen igual. Pedido del autor tras comparar con Google/Outlook: un evento pasa y ya, no hay nada que completar. Prueba en `tests/vistas.cjs`.

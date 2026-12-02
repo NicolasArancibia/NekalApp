@@ -53,6 +53,21 @@ test("estaAtrasada: sin fecha, completada o pasiva nunca", () => {
     false,
   );
 });
+test("estaAtrasada: un evento (Evento, Visita, Meeting) nunca queda atrasado", () => {
+  for (const type of ["Evento", "Visita", "Meeting"])
+    assert.equal(
+      esp.estaAtrasada(cosa(type, { type, scheduledAt: dia(-9) }), now),
+      false,
+      type,
+    );
+  // Una tarea o una entrega con la misma fecha sí.
+  for (const type of ["Tarea", "Deadline"])
+    assert.equal(
+      esp.estaAtrasada(cosa(type, { type, scheduledAt: dia(-9) }), now),
+      true,
+      type,
+    );
+});
 test("estaAtrasada: fecha futura con inicio viejo no es atrasada", () => {
   const i = cosa("a", { startDate: "2026-09-01", scheduledAt: dia(3) });
   assert.equal(esp.estaAtrasada(i, now), false);
@@ -252,7 +267,13 @@ test("agruparNodos: con el centro, la burbuja queda sobre su anillo y no en medi
   // 8 puntos repartidos por todo el círculo a distancia 100 del centro.
   const nodos = Array.from({ length: 8 }, (_, k) => {
     const a = (k * 2 * Math.PI) / 8;
-    return nodo("n" + k, "u", "ventana", c + rd * Math.sin(a), c - rd * Math.cos(a));
+    return nodo(
+      "n" + k,
+      "u",
+      "ventana",
+      c + rd * Math.sin(a),
+      c - rd * Math.cos(a),
+    );
   });
   const b = tiempo.agruparNodos(nodos, 6, c).burbujas[0];
   const dist = Math.hypot(b.x - c, b.y - c);
@@ -264,11 +285,23 @@ test("agruparNodos: con el centro, la burbuja apunta hacia lo que agrupa", () =>
   // 3 a la vista y 4 apretados hacia la derecha (90°).
   const arriba = [0, 10, 350].map((g, k) => {
     const a = (g * Math.PI) / 180;
-    return nodo("a" + k, "u", "hoy", c + rd * Math.sin(a), c - rd * Math.cos(a));
+    return nodo(
+      "a" + k,
+      "u",
+      "hoy",
+      c + rd * Math.sin(a),
+      c - rd * Math.cos(a),
+    );
   });
   const derecha = [80, 85, 90, 95].map((g, k) => {
     const a = (g * Math.PI) / 180;
-    return nodo("d" + k, "u", "hoy", c + rd * Math.sin(a), c - rd * Math.cos(a));
+    return nodo(
+      "d" + k,
+      "u",
+      "hoy",
+      c + rd * Math.sin(a),
+      c - rd * Math.cos(a),
+    );
   });
   const b = tiempo.agruparNodos([...arriba, ...derecha], 6, c).burbujas[0];
   assert.ok(b.x > c + 90, "x " + b.x);

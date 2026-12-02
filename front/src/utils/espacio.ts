@@ -40,6 +40,11 @@ export const ATRASO_DIAS = 2;
 // tuya: nunca queda «atrasado». Un día completo (feriado, viaje) no ocupa horas.
 export const esExterno = (i: Item) => i.origen?.creadoEn === "fuera";
 
+// Un evento tuyo (Evento, Visita, Meeting) pasa y ya: no hay nada que completar,
+// así que, igual que lo de afuera, nunca queda «atrasado».
+export const esEvento = (i: Item) =>
+  i.type === "Evento" || i.type === "Visita" || i.type === "Meeting";
+
 // De qué cuenta externa viene un ítem (para su logo); null si es tuyo.
 export const logoDeItem = (i: Item): "google" | "outlook" | null =>
   esExterno(i)
@@ -54,6 +59,7 @@ export function estaAtrasada(i: Item, now: number): boolean {
     !!f &&
     !i.deletedAt &&
     !esExterno(i) &&
+    !esEvento(i) &&
     !passive(i) &&
     i.status !== "completado" &&
     diasHasta(f, now) < -ATRASO_DIAS
