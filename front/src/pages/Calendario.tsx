@@ -90,6 +90,7 @@ export default function Calendario({
   const [verAtrasadas, setVerAtrasadas] = useState(false);
   const [modo, setModo] = useState<Modo>("mes"),
     [dias, setDias] = useState(DIAS_AGENDA),
+    [anteriores, setAnteriores] = useState(false),
     [month, setMonth] = useState(
       () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     ),
@@ -234,10 +235,15 @@ export default function Calendario({
       </View>
     );
 
-  const secciones = agenda(data, now, dias, space === "all" ? "" : space);
+  const mesaAgenda = space === "all" ? "" : space;
+  const secciones = agenda(data, now, dias, mesaAgenda, anteriores);
   const hayMas =
-    agenda(data, now, dias + DIAS_AGENDA, space === "all" ? "" : space).length >
+    agenda(data, now, dias + DIAS_AGENDA, mesaAgenda, anteriores).length >
     secciones.length;
+  // Hay pendientes de ayer o anteayer que la Agenda no muestra todavía.
+  const hayAnteriores =
+    agenda(data, now, dias, mesaAgenda, true).length >
+    agenda(data, now, dias, mesaAgenda, false).length;
 
   return (
     <ScrollView
@@ -288,6 +294,18 @@ export default function Calendario({
             <Txt variant="caption" tone="danger" accessibilityRole="alert">
               {error}
             </Txt>
+          )}
+          {(hayAnteriores || anteriores) && (
+            <View style={{ alignSelf: "flex-start" }}>
+              <Button
+                title={
+                  anteriores ? "Ocultar días anteriores" : "Ver días anteriores"
+                }
+                variant="plain"
+                small
+                onPress={() => setAnteriores(!anteriores)}
+              />
+            </View>
           )}
           {secciones.length ? (
             secciones.map((s) => {

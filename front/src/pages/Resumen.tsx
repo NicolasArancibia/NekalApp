@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { TabParamList } from "../navigation/TabNavigator";
 import { useApp } from "../utils/AppContext";
-import { Item, newItem } from "../utils/model";
+import { Item, newItem, passive } from "../utils/model";
 import { miles } from "../utils/progreso/logros";
 import { useProgreso } from "../utils/useProgreso";
 import { findConflicts } from "../utils/planner";
@@ -160,7 +160,9 @@ export default function Resumen() {
             accessibilityLabel={`Abrir ${next.title}`}
             style={{ flexDirection: "row", alignItems: "center" }}
           >
-            {logoDeItem(next) ? (
+            {passive(next) && !logoDeItem(next) ? (
+              <IconBadge name={typeIcons[next.type]} />
+            ) : (
               <View
                 style={{
                   width: 42,
@@ -169,10 +171,8 @@ export default function Resumen() {
                   justifyContent: "center",
                 }}
               >
-                <LogoOrigen origen={logoDeItem(next)!} size={24} />
+                <LogoOrigen origen={logoDeItem(next) ?? "nekal"} size={24} />
               </View>
-            ) : (
-              <IconBadge name={typeIcons[next.type]} />
             )}
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="headline" numberOfLines={1}>
@@ -213,7 +213,9 @@ export default function Resumen() {
                     : undefined
                 }
                 onPress={() => setEditor(item)}
-                logo={logoDeItem(item) ?? undefined}
+                logo={
+                  logoDeItem(item) ?? (passive(item) ? undefined : "nekal")
+                }
                 onToggle={esExterno(item) ? undefined : () => toggle(item)}
               />
             ))}

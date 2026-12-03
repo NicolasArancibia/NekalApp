@@ -9,9 +9,10 @@ import {
 import { findConflicts } from "./planner";
 
 // La Agenda del Calendario (spec H2 §4): los próximos días seguidos, con hora,
-// duración y «choca». Puro. Lo atrasado (de hace más de ATRASO_DIAS) no sale:
-// tiene su propia lista. Lo pendiente de ayer y anteayer sí, para que nada
-// quede sin lista. Las hechas solo se ven hoy.
+// duración y «choca». Puro. Parte en hoy. Lo pendiente de ayer y anteayer solo
+// sale con `anteriores` (el botón «Ver días anteriores»), para que nada quede
+// sin lista. Lo atrasado (de hace más de ATRASO_DIAS) no sale: tiene su propia
+// lista. Las hechas solo se ven hoy.
 export type FilaAgenda = {
   item: Item;
   inicio: string;
@@ -27,6 +28,7 @@ export function agenda(
   now: number,
   dias = 14,
   mesa = "",
+  anteriores = false,
 ): DiaAgenda[] {
   const choques = new Set(
     findConflicts(d, now)
@@ -40,7 +42,8 @@ export function agenda(
     if (mesa && i.workspaceId !== mesa) continue;
     const n = diasHasta(inicio, now);
     const hecha = i.status === "completado";
-    if (n < -ATRASO_DIAS || n >= dias || (hecha && n !== 0)) continue;
+    if (n < (anteriores ? -ATRASO_DIAS : 0) || n >= dias || (hecha && n !== 0))
+      continue;
     const dia = localDay(new Date(inicio));
     const fila: FilaAgenda = {
       item: i,

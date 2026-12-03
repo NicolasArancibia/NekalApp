@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 3/12/2026 · K: Resumen con logo de Nekal y Agenda que parte en hoy
+- **Resumen:** las tareas propias de «Hoy» muestran el logo de Nekal (cabeza de Neka, 20 px) en vez del círculo, igual que en Calendario; «Lo siguiente» lo muestra a 24 px en su cuadro de 42 (antes, el ícono del tipo). Las notas e ideas siguen con su punto o ícono; lo de Google y Outlook, con su logo.
+- **Agenda:** parte en hoy. Lo pendiente de ayer y anteayer sale con el botón «Ver días anteriores» (`variant="plain"`, `small`), que pasa a «Ocultar días anteriores». El botón solo aparece si hay algo de esos días. `agenda(..., anteriores)` en `utils/agenda.ts`.
+
 ## 2/12/2026 · K: Ajustes reordenado
 - **Grupos:** Cuenta, Formas de entrar, Cuentas conectadas, Plan, Neka, Jornada, Espacio, Ayuda (guía del Espacio, tutorial, «¿Qué es el polvo estelar?»), Legal (Términos y privacidad, Privacidad) y Avanzado (respaldo y papelera, cada uno plegado). Al final, el número de versión en `caption` centrado (`utils/version.ts`).
 - **Selector de hora** (`components/ui/base/SelectorHora.tsx`): − / + con la hora en `headline` y botones de `size.minTouch`, `primarySoft` con ícono `remove` / `add`; reemplaza los cuatro campos numéricos de la jornada y el silencio (0 a 23, sin teclear). Sin colores ni tamaños nuevos.

@@ -355,7 +355,7 @@ test("agenda: lo superpuesto marca «choca» en las dos", () => {
     [true, true, false],
   );
 });
-test("agenda: lo atrasado no sale; lo de ayer y anteayer sí, si está pendiente", () => {
+test("agenda: parte en hoy; los días anteriores solo con «anteriores»", () => {
   const d = con(
     cosa("vieja", { scheduledAt: dia(-3) }),
     cosa("anteayer", { scheduledAt: dia(-2) }),
@@ -363,7 +363,14 @@ test("agenda: lo atrasado no sale; lo de ayer y anteayer sí, si está pendiente
     cosa("ayerHecha", { scheduledAt: dia(-1), status: "completado" }),
     cosa("hoy", { scheduledAt: dia(0, 12) }),
   );
-  assert.deepEqual(ids(ag.agenda(d, now)), [["anteayer"], ["ayer"], ["hoy"]]);
+  assert.deepEqual(ids(ag.agenda(d, now)), [["hoy"]]);
+  // Con los anteriores: lo atrasado (hace más de 2 días) sigue sin salir, y lo
+  // hecho de otro día tampoco.
+  assert.deepEqual(ids(ag.agenda(d, now, 14, "", true)), [
+    ["anteayer"],
+    ["ayer"],
+    ["hoy"],
+  ]);
 });
 test("agenda: las hechas se ven solo hoy", () => {
   const d = con(

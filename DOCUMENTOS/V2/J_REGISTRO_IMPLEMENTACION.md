@@ -66,3 +66,6 @@ Una instancia nueva revisó toda la rama (de `9d1f21f` a `b1fb908`) y encontró 
 - `listas-N` pasa a `comidas-N` (10, 50, 100, 250, 500, 1000) y `primera-mesa` a `primera-cuenta`: quien ya había visto un logro con el significado viejo no lo hereda; lo gana de nuevo por lo que hace ahora.
 - `back/firestore.rules` → `logroIds()` **suma** los siete ids nuevos y **conserva** los viejos (lo ya guardado y `www`, que va una versión atrás, siguen escribiendo con ellos). `LOGRO_IDS` en `model.ts` igual (32 en total; el catálogo usa 21). Reglas **publicadas el 2/12** con `firebase deploy --only firestore:rules` (permiso del autor); probadas antes en el emulador.
 - Las tarjetas de amigos de versiones anteriores traen ids viejos: `logrosVigentes` los filtra, igual que antes.
+
+## 3/12/2026 · Agenda parte en hoy
+- `agenda()` suma el parámetro `anteriores` (por defecto `false`): sin él no sale nada de antes de hoy. Con él, vuelven ayer y anteayer pendientes, como antes. Lo atrasado (más de 2 días) y lo hecho de otro día siguen fuera. Pedido del autor al ver «martes 1» al principio. Prueba en `tests/vistas.cjs`.
