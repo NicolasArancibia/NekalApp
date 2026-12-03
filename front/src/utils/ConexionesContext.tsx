@@ -330,7 +330,8 @@ export function ConexionesProvider({
         }));
         setUltima({ proveedor, ok: true, correo, origen });
         // La cuenta conectada también sirve para entrar a Nekal (V2/I2).
-        if (r.idToken) void vincularConVuelta(proveedor, r.idToken);
+        // Una renovación silenciosa nunca vincula: solo conectar a propósito.
+        if (r.idToken && !silencioso) void vincularConVuelta(proveedor, r.idToken);
       } else setUltima({ proveedor, ok: false, error: r.error, origen });
     })();
   }, [disponible, change]);
@@ -402,6 +403,32 @@ export function ConexionesProvider({
       s.remove();
     };
   }, [disponible, recalcular]);
+
+  // Los pases de Google duran una hora y sin servidor no hay forma de renovarlos
+  // por detrás: al abrir la app, si uno venció, se renueva solo (sin pantalla,
+  // salvo que Google pida un toque). Una vez cada 30 min por cuenta, para no
+  // entrar en un ciclo de recargas.
+  useEffect(() => {
+    if (!disponible || ultima) return;
+    // Si la página acaba de volver de Google o Microsoft, esa vuelta va primero.
+    if (typeof window !== "undefined" && /access_token|error=|code=/.test(window.location.hash + window.location.search)) return;
+    const c = cuentas.find(
+      (x) =>
+        x.proveedor === "google" &&
+        estados[`${x.proveedor}:${x.correo}`] === "actualizar",
+    );
+    if (!c) return;
+    const clave = `nekal:google:auto:${c.correo}`;
+    try {
+      const antes = Number(sessionStorage.getItem(clave) ?? 0);
+      if (Date.now() - antes < 30 * 60_000) return;
+      sessionStorage.setItem(clave, String(Date.now()));
+      sessionStorage.setItem(CLAVE_SILENCIOSO, c.correo);
+    } catch {
+      return;
+    }
+    iniciarGoogle({ loginHint: c.correo, silencioso: true });
+  }, [disponible, ultima, cuentas, estados]);
 
   // Solo en desarrollo: `nekalConexiones()` muestra dos cuentas de ejemplo, sin guardar nada.
   useEffect(() => {

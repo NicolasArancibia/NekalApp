@@ -24,12 +24,3 @@ export function avisoVincular(codigo: string): string {
     return "";
   return "No se pudo vincular. Revisa tu conexión y reintenta.";
 }
-
-// Qué decirle a la persona después de conectar una cuenta de calendario.
-export function avisoVinculo(res: "ok" | "ya" | "en_uso" | "sin_sesion" | "error"): string {
-  if (res === "ok") return "Listo: también puedes entrar con esa cuenta.";
-  if (res === "en_uso") return "Esa cuenta ya tiene su propio Nekal. Entra con ella o bórrala primero.";
-  if (res === "sin_sesion") return "Entra a Nekal con tu cuenta para vincular esta cuenta.";
-  if (res === "error") return "No se pudo vincular la cuenta. Puedes intentarlo otra vez desde Ajustes.";
-  return "";
-}

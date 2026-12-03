@@ -133,5 +133,20 @@ Es mejor juntarlo aquí y no en una de las sesiones, porque las dos terminaron, 
 - `https://nekal.cl` no redirige a `www`; compartir siempre `https://www.nekal.cl`.
 - Carpetas sin commitear que no son de la app: `NeKal/` y `PREPARACION_PRESENTACION_FINAL/06_INVESTIGACION_NEKAL/`.
 
+### Resuelto el 3/12
+- Vincular con Google y Outlook, y el tutorial y el Espacio en el iPhone: la autora los probó y funcionan. Falta solo conectar las cuentas de la universidad (esperan la aprobación de Microsoft).
+- `avisoVinculo` quitado; la renovación silenciosa de Google ya no vincula; los pases de Google vencidos se renuevan solos al abrir la app.
+
+### Para después (anotado, no bloquea la app)
+- **MCP remoto en el hosting.** El cPanel de `nekal.cl` ofrece «Setup Node.js App» (Node 20.20.2) y acceso SSH; se revisó el 3/12. Hoy no hay ninguna app Node creada. Si se hace: dirección propia (`mcp.nekal.cl`), login por usuario con los tokens de Firebase Auth, credencial de Firebase solo como variable de entorno del servidor, y revisar si Firestore necesita Blaze. Antes de eso, el MCP local (corrida 5) es lo que sirve para probar.
+- En el cPanel, el primer dominio del desplegable es `comercialneo.cl`, no `nekal.cl`: elegir el correcto al crear cualquier app.
+
 ## 5. Para cerrar cualquier corrida
 Recorrer `RECORDAR_ACTUALIZAR.md` y anotar en el registro de la corrida qué se actualizó (o «no aplica»).
+
+## Para otro chat (3/12, la autora lo pasa aparte)
+- Sesión que se mantiene iniciada y conexiones que se renuevan solas (Google y Outlook) usando el servidor Node del hosting (cPanel «Setup Node.js App», Node 20). Sin volver a vincular cada vez.
+- Servidor MCP remoto, para el final.
+
+- **Mega maqueta (cierre):** no tocar `mega-maqueta-v3.html`; duplicarla como `mega-maqueta-v4.html` y actualizar la copia.
+- **Revisión legal de términos y privacidad:** queda como externa; el texto está completo y sigue marcado como borrador.

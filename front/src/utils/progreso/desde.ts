@@ -1,6 +1,7 @@
 import { AppData, localDay, passive } from "../model";
 import { nivelDe, puntosParaNivel } from "./nivel";
 import { cosasComidas, esDePolvo } from "./polvo";
+import { sumarDias } from "./fechas";
 
 // «Desde el día 1» (spec E §7.2): cuándo empezaste, tu curva de polvo y cada
 // subida de nivel. Desde V2/J solo cuenta el polvo estelar, no los puntos viejos.
@@ -40,11 +41,7 @@ export const fechaLarga = (dia: string) =>
 export const mesYAnio = (dia: string) =>
   `${mesLargo(dia)} de ${dia.slice(0, 4)}`;
 
-// Días de calendario, no milisegundos: el cambio de horario no corre la cuenta.
-export const sumarDias = (dia: string, n: number) => {
-  const [y, m, d] = dia.split("-").map(Number);
-  return localDay(new Date(y, m - 1, d + n));
-};
+export { sumarDias };
 export const diasEntre = (a: string, b: string) => {
   const [y1, m1, d1] = a.split("-").map(Number),
     [y2, m2, d2] = b.split("-").map(Number);

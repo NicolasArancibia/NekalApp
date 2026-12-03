@@ -69,3 +69,8 @@ Una instancia nueva revisó toda la rama (de `9d1f21f` a `b1fb908`) y encontró 
 
 ## 3/12/2026 · Agenda parte en hoy
 - `agenda()` suma el parámetro `anteriores` (por defecto `false`): sin él no sale nada de antes de hoy. Con él, vuelven ayer y anteayer pendientes, como antes. Lo atrasado (más de 2 días) y lo hecho de otro día siguen fuera. Pedido del autor al ver «martes 1» al principio. Prueba en `tests/vistas.cjs`.
+
+## 3/12/2026 · Conexiones: renovación sola y vínculo solo al conectar
+- `ConexionesContext.tsx`: una renovación silenciosa de Google ya no vincula la cuenta como forma de entrar; solo lo hace conectar a propósito. Además, al abrir la app, si el pase de una cuenta de Google venció, se renueva solo (una vez cada 30 min por cuenta, guardado en `sessionStorage`; no corre si la página acaba de volver de Google o Microsoft). Sin servidor no hay renovación por detrás: es lo más cerca posible.
+- Se quitó `avisoVinculo` (nadie lo usaba) y su prueba. La privacidad dice «polvo estelar» en vez de «puntos» (`legal.ts`, `privacidad.html`, `I_TERMINOS_Y_PRIVACIDAD.md`).
+- Sin probar en el navegador con una cuenta real de Google que haya vencido.

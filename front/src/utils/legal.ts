@@ -74,7 +74,7 @@ export const PRIVACIDAD: SeccionLegal[] = [
     titulo: "Qué guardamos en la nube",
     parrafos: [
       "Si creas una cuenta, tus datos se guardan en Firebase (Google): Auth para tu correo y contraseña, y Firestore para lo demás. Solo tú puedes leer tu parte privada.",
-      "Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, puntos y logros, y tus ajustes (nombre, roles, horario del día y avisos).",
+      "Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, tu polvo estelar y logros, y tus ajustes (nombre, roles, horario del día y avisos).",
       "En «settings/conexiones» guardamos solo qué cuentas conectaste: proveedor (Google o Microsoft), correo, nombre y desde cuándo; si ya te ofrecimos conectar, y en qué cuentas copiar lo que creas. Nunca los pases de acceso.",
       "Si tu cuenta de Google o Microsoft está conectada, sus eventos se copian a Nekal y quedan guardados como tus cosas, con un enlace al evento original.",
     ],
@@ -84,7 +84,7 @@ export const PRIVACIDAD: SeccionLegal[] = [
     titulo: "Lo que ven tus amigos",
     parrafos: [
       "Para Amigos se guarda fuera de tu parte privada: tu código de amigo (con tu nombre), tus amistades (con los nombres de ambos) y tu tarjeta pública.",
-      "La tarjeta lleva tu nombre, roles, desde cuándo usas Nekal, nivel, puntos, logros conseguidos y un promedio por área (estudio, trabajo, salud, hogar, social, personal). Nunca lleva nombres de tus espacios ni tus cosas. Solo la ven tus amigos aceptados.",
+      "La tarjeta lleva tu nombre, roles, desde cuándo usas Nekal, nivel, polvo estelar, logros conseguidos y un promedio por área (estudio, trabajo, salud, hogar, social, personal). Nunca lleva nombres de tus espacios ni tus cosas. Solo la ven tus amigos aceptados.",
     ],
   },
   {

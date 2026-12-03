@@ -19,10 +19,3 @@ test("formas: avisos de vincular", () => {
   assert.equal(formas.avisoVincular("auth/popup-closed-by-user"), "");
   assert.match(formas.avisoVincular("algo-raro"), /No se pudo/);
 });
-
-test("formas: aviso al vincular desde una conexión", () => {
-  assert.match(formas.avisoVinculo("ok"), /también puedes entrar/);
-  assert.match(formas.avisoVinculo("en_uso"), /propio Nekal/);
-  assert.match(formas.avisoVinculo("sin_sesion"), /Entra a Nekal/);
-  assert.equal(formas.avisoVinculo("ya"), "");
-});

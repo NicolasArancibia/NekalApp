@@ -66,7 +66,7 @@ Si tu cuenta de Google o Microsoft está conectada, sus eventos se copian a Neka
 
 Para Amigos se guarda fuera de tu parte privada: tu código de amigo (con tu nombre), tus amistades (con los nombres de ambos) y tu tarjeta pública.
 
-La tarjeta lleva tu nombre, roles, desde cuándo usas Nekal, nivel, puntos, logros conseguidos y un promedio por área (estudio, trabajo, salud, hogar, social, personal). Nunca lleva nombres de tus espacios ni tus cosas. Solo la ven tus amigos aceptados.
+La tarjeta lleva tu nombre, roles, desde cuándo usas Nekal, nivel, polvo estelar, logros conseguidos y un promedio por área (estudio, trabajo, salud, hogar, social, personal). Nunca lleva nombres de tus espacios ni tus cosas. Solo la ven tus amigos aceptados.
 
 ### Lo que queda solo en tu dispositivo
 

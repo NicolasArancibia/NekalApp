@@ -2,7 +2,7 @@ import { activeItems, AppData, Item, localDay, passive } from "../model";
 import { diasHasta, fechaDe } from "../espacio";
 import type { Rachas } from "./dias";
 import { esperandoNube } from "../conexiones/estado";
-import { sumarDias } from "./desde";
+import { sumarDias } from "./fechas";
 
 // Polvo estelar (V2/J): cada cosa con fecha da 3 de polvo cuando llega su día,
 // sin hacer nada. Se anota en `rewards` con la clave `<id>:polvo`, así que se
