@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { TabParamList } from "../navigation/TabNavigator";
 import { useApp } from "../utils/AppContext";
-import { Item, newItem, passive } from "../utils/model";
+import { Item, newItem } from "../utils/model";
 import { miles } from "../utils/progreso/logros";
 import { useProgreso } from "../utils/useProgreso";
 import { findConflicts } from "../utils/planner";
@@ -33,7 +33,6 @@ import { color, size, space } from "../styles/theme";
 import {
   Button,
   Card,
-  IconBadge,
   LevelRing,
   ListRow,
   NekaCard,
@@ -42,7 +41,6 @@ import {
   SectionTitle,
   Txt,
 } from "../components/ui/base";
-import { typeIcons } from "../components/ui/ItemCard";
 import ItemEditor from "../components/ui/ItemEditor";
 import HojaAtrasadas from "../components/ui/espacio/HojaAtrasadas";
 import LogoOrigen from "../components/ui/espacio/LogoOrigen";
@@ -160,20 +158,16 @@ export default function Resumen() {
             accessibilityLabel={`Abrir ${next.title}`}
             style={{ flexDirection: "row", alignItems: "center" }}
           >
-            {passive(next) && !logoDeItem(next) ? (
-              <IconBadge name={typeIcons[next.type]} />
-            ) : (
-              <View
-                style={{
-                  width: 42,
-                  height: 42,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <LogoOrigen origen={logoDeItem(next) ?? "nekal"} size={24} />
-              </View>
-            )}
+            <View
+              style={{
+                width: 42,
+                height: 42,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <LogoOrigen origen={logoDeItem(next) ?? "nekal"} size={24} />
+            </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="headline" numberOfLines={1}>
                 {next.title}
@@ -213,9 +207,7 @@ export default function Resumen() {
                     : undefined
                 }
                 onPress={() => setEditor(item)}
-                logo={
-                  logoDeItem(item) ?? (passive(item) ? undefined : "nekal")
-                }
+                logo={logoDeItem(item) ?? "nekal"}
                 onToggle={esExterno(item) ? undefined : () => toggle(item)}
               />
             ))}

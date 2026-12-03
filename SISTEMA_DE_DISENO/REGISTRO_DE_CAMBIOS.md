@@ -3,7 +3,7 @@
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
 ## 3/12/2026 · K: Resumen con logo de Nekal y Agenda que parte en hoy
-- **Resumen:** las tareas propias de «Hoy» muestran el logo de Nekal (cabeza de Neka, 20 px) en vez del círculo, igual que en Calendario; «Lo siguiente» lo muestra a 24 px en su cuadro de 42 (antes, el ícono del tipo). Las notas e ideas siguen con su punto o ícono; lo de Google y Outlook, con su logo.
+- **Resumen:** las tareas propias de «Hoy» muestran el logo de Nekal (cabeza de Neka, 20 px) en vez del círculo, igual que en Calendario; «Lo siguiente» lo muestra a 24 px en su cuadro de 42 (antes, el ícono del tipo). Desde el 3/12 también las notas e ideas: **todo lo tuyo lleva el logo de Nekal** y lo de Google y Outlook el suyo; ya no queda punto de color ni ícono de tipo en Resumen y Calendario (nadie completa a mano: casi todo llega de los calendarios o lo crea Neka).
 - **Agenda:** parte en hoy. Lo pendiente de ayer y anteayer sale con el botón «Ver días anteriores» (`variant="plain"`, `small`), que pasa a «Ocultar días anteriores». El botón solo aparece si hay algo de esos días. `agenda(..., anteriores)` en `utils/agenda.ts`.
 
 ## 2/12/2026 · K: Ajustes reordenado
@@ -12,7 +12,7 @@ Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anterio
 - «Conecta tus cuentas»: una línea nueva avisa que esa cuenta también sirve para entrar a Nekal.
 
 ## 2/12/2026 · J: logo de Nekal en las tareas de Calendario y Agenda
-- **Tareas propias sin círculo de hecho**: en Calendario (Mes/Agenda) cada tarea tuya muestra el logo de Nekal (cabeza de Neka, 20 px) en lugar del círculo para completar; `ListRow` da prioridad al `logo` sobre el círculo. Para completar o reabrir, se toca la fila y se marca desde el editor. Notas e ideas siguen con su punto de color; lo de Google y Outlook sigue con su logo.
+- **Tareas propias sin círculo de hecho**: en Calendario (Mes/Agenda) cada tarea tuya muestra el logo de Nekal (cabeza de Neka, 20 px) en lugar del círculo para completar; `ListRow` da prioridad al `logo` sobre el círculo. Para completar o reabrir, se toca la fila y se marca desde el editor. Desde el 3/12 las notas e ideas también llevan el logo de Nekal; lo de Google y Outlook sigue con el suyo.
 - Motivo: el círculo se leía como algo por apretar y casi nadie lo usa; las cosas se crean y se completan de forma automática o desde la vista visual.
 
 ## 2/12/2026 · J: pulido de los cinco pedidos

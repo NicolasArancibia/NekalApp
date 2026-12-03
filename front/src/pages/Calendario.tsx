@@ -339,10 +339,7 @@ export default function Calendario({
                       ]
                         .filter(Boolean)
                         .join(" · ")}
-                      logo={
-                        logoDeItem(f.item) ??
-                        (passive(f.item) ? undefined : "nekal")
-                      }
+                      logo={logoDeItem(f.item) ?? "nekal"}
                       dotColor={
                         mesaDe(f.item.workspaceId)?.color ?? color.primary
                       }
@@ -592,7 +589,7 @@ export default function Calendario({
                     time={
                       time && !i.origen?.diaCompleto ? hhmm(time) : undefined
                     }
-                    logo={logoDeItem(i) ?? (passive(i) ? undefined : "nekal")}
+                    logo={logoDeItem(i) ?? "nekal"}
                     dotColor={mesaDe(i.workspaceId)?.color ?? color.primary}
                     done={i.status === "completado"}
                     onPress={() => setEditor(i)}
