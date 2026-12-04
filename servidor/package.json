@@ -5,6 +5,13 @@
   "description": "Renovación de Google y Outlook para Nekal (V2/N)",
   "type": "commonjs",
   "main": "index.js",
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test test/" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "jose": "^5.10.0"
+  }
 }
