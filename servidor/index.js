@@ -100,7 +100,9 @@ function arrancar(env = process.env) {
   return servidor;
 }
 
-if (require.main === module) {
+// En el cPanel (LiteSpeed) otro programa carga este archivo con require, así que no basta con
+// `require.main === module`: se arranca siempre, salvo que se pida lo contrario (NEKAL_SIN_ARRANQUE=1).
+if (process.env.NEKAL_SIN_ARRANQUE !== "1") {
   const puerto = Number(process.env.PORT) || 3000;
   arrancar().listen(puerto, () => console.log(`Nekal servidor en ${puerto}`));
 }
