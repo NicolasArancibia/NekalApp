@@ -13,7 +13,15 @@ import {
   tareaDesdeCorreo,
 } from "../../../utils/conexiones/correoNeka";
 import type { AvisoCuenta } from "../../../utils/conexiones/bandeja";
-import { Button, Card, PressableScale, SectionTitle, Txt } from "../base";
+import {
+  Button,
+  Card,
+  PressableScale,
+  SectionTitle,
+  Sheet,
+  Toggle,
+  Txt,
+} from "../base";
 import { NOMBRE_PROVEEDOR } from "../conexiones/LogoCuenta";
 import ItemEditor from "../ItemEditor";
 import CorreoAbierto, { type Respuesta } from "./CorreoAbierto";
@@ -42,6 +50,7 @@ export default function BandejaCorreo() {
   const [volver, setVolver] = useState<Abierto | null>(null);
   const [verMas, setVerMas] = useState(false);
   const [enviado, setEnviado] = useState("");
+  const [eligiendo, setEligiendo] = useState(false);
   const ahora = Date.now();
 
   if (correo.estado === "sin_cuentas")
@@ -129,6 +138,23 @@ export default function BandejaCorreo() {
                 </Txt>
               )}
             </View>
+            <PressableScale
+              onPress={() => setEligiendo(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Elegir qué es importante para ti"
+              style={{
+                width: size.minTouch,
+                height: size.minTouch,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Ionicons
+                name="options-outline"
+                size={size.icon}
+                color={color.primary}
+              />
+            </PressableScale>
             <PressableScale
               onPress={correo.recargar}
               disabled={correo.actualizando}
@@ -244,6 +270,68 @@ export default function BandejaCorreo() {
           líneas; el correo completo, solo si le pides un borrador.
         </Txt>
       </ScrollView>
+
+      <Sheet
+        visible={eligiendo}
+        title="¿Qué es importante para ti?"
+        onClose={() => setEligiendo(false)}
+      >
+        <Txt variant="callout" tone="secondary">
+          Neka sube estos correos a «Lo importante». Lo eliges aquí y se
+          recuerda en este dispositivo.
+        </Txt>
+        <Toggle
+          label="Personas"
+          detail="Gente con nombre, incluidos los correos que te mandas a ti."
+          value={correo.prefs.personas}
+          onChange={(v) => correo.cambiarPrefs({ personas: v })}
+        />
+        <Toggle
+          label="Mi universidad"
+          detail="Los dominios de tu universidad y de tus cuentas de trabajo."
+          value={correo.prefs.universidad}
+          onChange={(v) => correo.cambiarPrefs({ universidad: v })}
+        />
+        <Toggle
+          label="Mis proyectos"
+          detail={
+            correo.temas.length
+              ? `Temas que se repiten en tu agenda: ${correo.temas.slice(0, 6).join(", ")}.`
+              : "Cuando tengas varias cosas de un mismo tema en tu agenda, los correos de ese tema subirán."
+          }
+          value={correo.prefs.proyectos}
+          onChange={(v) => correo.cambiarPrefs({ proyectos: v })}
+        />
+        <Toggle
+          label="Esconder promociones y avisos"
+          detail="Tiendas, redes sociales, boletines y correos automáticos."
+          value={correo.prefs.ruido}
+          onChange={(v) => correo.cambiarPrefs({ ruido: v })}
+        />
+        {c.cuentas.length > 0 && (
+          <View style={{ gap: space.xs }}>
+            <SectionTitle title="Todo lo de una cuenta" />
+            {c.cuentas.map((x) => {
+              const activa = correo.prefs.cuentas.includes(x.correo);
+              return (
+                <Toggle
+                  key={`${x.proveedor}:${x.correo}`}
+                  label={`${NOMBRE_PROVEEDOR[x.proveedor]} · ${x.correo}`}
+                  detail="Todo su correo principal cuenta como importante."
+                  value={activa}
+                  onChange={(v) =>
+                    correo.cambiarPrefs({
+                      cuentas: v
+                        ? [...correo.prefs.cuentas, x.correo]
+                        : correo.prefs.cuentas.filter((y) => y !== x.correo),
+                    })
+                  }
+                />
+              );
+            })}
+          </View>
+        )}
+      </Sheet>
 
       {abierto && (
         <CorreoAbierto

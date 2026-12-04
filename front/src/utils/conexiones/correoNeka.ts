@@ -7,7 +7,7 @@ import { type RazonRegla, type ReglasCorreo, reglaDe } from "./importancia";
 // cerebro. Para ordenar, Neka ve solo remitente, asunto y primeras líneas; el
 // texto completo, solo cuando se le pide un borrador.
 
-// «persona» y «universidad» las deciden las reglas (importancia.ts), no Neka.
+// «persona», «universidad» y «cuenta» las deciden las reglas (importancia.ts), no Neka.
 export type Razon =
   "pide" | "pregunta" | "fecha" | "relacionado" | "nada" | RazonRegla;
 export type Clase = { razon: Razon; fecha?: string; sobre?: string };
@@ -183,7 +183,11 @@ export async function clasificar(o: {
     const r = o.reglas ? reglaDe(c, o.reglas) : null;
     if (r?.tipo === "ruido") o.memoria.set(clave(c), { razon: "nada" });
     else {
-      if (r) forzadas.set(clave(c), { razon: r.razon });
+      if (r)
+        forzadas.set(clave(c), {
+          razon: r.razon,
+          ...(r.sobre && { sobre: r.sobre }),
+        });
       paraNeka.push(c);
     }
   }
@@ -277,6 +281,8 @@ export function textoRazon(c: Clase, ahora: number): string {
       return "De una persona";
     case "universidad":
       return "De tu universidad";
+    case "cuenta":
+      return "De una cuenta importante";
     default:
       return "";
   }

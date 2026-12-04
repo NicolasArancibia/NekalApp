@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useApp } from "./AppContext";
 import { useBandeja } from "./CorreoContext";
 import { useConexiones } from "./ConexionesContext";
@@ -13,6 +13,7 @@ import {
   leerBorrador,
   pedidoBorrador,
 } from "./conexiones/correoNeka";
+import { temasDe } from "./conexiones/importancia";
 import type { CorreoCompleto, CorreoResumen } from "./conexiones/tipos";
 
 export type CorreoEnLista = CorreoResumen & { clase?: Clase };
@@ -23,6 +24,8 @@ export function useCorreo() {
   const { data } = useApp();
   const { cuentas, redCorreo } = useConexiones();
   const {
+    prefs,
+    cambiarPrefs,
     bandeja,
     actualizando,
     nekaFallo,
@@ -31,6 +34,8 @@ export function useCorreo() {
     marcarLeido,
     recargar,
   } = useBandeja();
+  // De qué trata tu agenda, para mostrarlo en las preferencias.
+  const temas = useMemo(() => temasDe(data, Date.now()), [data]);
   const dataRef = useRef(data);
   dataRef.current = data;
   const cuentasRef = useRef(cuentas);
@@ -75,6 +80,9 @@ export function useCorreo() {
     nekaFallo,
     avisos: (bandeja?.avisos ?? []) as AvisoCuenta[],
     recargar,
+    prefs,
+    cambiarPrefs,
+    temas,
 
     // Abre el correo completo y lo marca leído (aquí y en el proveedor).
     async abrir(c: CorreoResumen): Promise<CorreoCompleto> {
