@@ -941,3 +941,46 @@ test("destinos: el detalle de un error de Google o Graph", () => {
   assert.equal(ev.detalleDeError(500, "<html>"), "red 500");
   assert.ok(ev.detalleDeError(400, JSON.stringify({ error: { code: "A", message: "m".repeat(500) } })).length <= 160);
 });
+
+// ── Servidor de renovación (V2/N tarea 7): red falsa, sin hosting ─────────
+const servidorTs = require("../.test-build/conexiones/servidor.js");
+const respuesta = (status, cuerpo) => ({ status, json: async () => cuerpo });
+const grabada = (r) => {
+  const usos = [];
+  const red = async (url, init) => {
+    usos.push({ url, init });
+    return r;
+  };
+  return { red, usos };
+};
+
+test("servidor: el pase manda el token en la cabecera, nunca en la dirección", async () => {
+  const { red, usos } = grabada(respuesta(200, { token: "AT", vence: 5, scopes: ["x"] }));
+  const s = servidorTs.crearServidor({ base: "https://beta.nekal.cl/api", red });
+  const p = await s.pedirPase("tok-firebase", { proveedor: "google", correo: "ana@gmail.com" });
+  assert.deepEqual(p, { token: "AT", vence: 5, scopes: ["x"] });
+  assert.equal(usos[0].url, "https://beta.nekal.cl/api/pase");
+  assert.equal(usos[0].url.includes("tok-firebase"), false);
+  assert.equal(usos[0].init.headers.Authorization, "Bearer tok-firebase");
+});
+
+test("servidor: 409 pide reconectar y 404 dice sin llave", async () => {
+  const a = servidorTs.crearServidor({ base: "b", red: grabada(respuesta(409, {})).red });
+  assert.equal(await a.pedirPase("t", { proveedor: "google", correo: "x@y" }), "reconectar");
+  const b = servidorTs.crearServidor({ base: "b", red: grabada(respuesta(404, {})).red });
+  assert.equal(await b.pedirPase("t", { proveedor: "google", correo: "x@y" }), "sin_llave");
+});
+
+test("servidor: un error de red lanza y sin base no está activo", async () => {
+  const s = servidorTs.crearServidor({ base: "b", red: async () => { throw new Error("sin red"); } });
+  await assert.rejects(s.pedirPase("t", { proveedor: "google", correo: "x@y" }), /sin red/);
+  assert.equal(servidorTs.crearServidor({ base: "", red: grabada(respuesta(200, {})).red }).activo, false);
+});
+
+test("servidor: conectar devuelve la dirección que manda el servidor", async () => {
+  const { red, usos } = grabada(respuesta(200, { url: "https://accounts.google.com/x" }));
+  const s = servidorTs.crearServidor({ base: "https://beta.nekal.cl/api", red });
+  const url = await s.pedirConexion("t", { proveedor: "google", origen: "beta" });
+  assert.equal(url, "https://accounts.google.com/x");
+  assert.equal(usos[0].url, "https://beta.nekal.cl/api/conectar");
+});
