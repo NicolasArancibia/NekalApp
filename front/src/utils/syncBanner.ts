@@ -8,7 +8,10 @@ export type SyncInput = {
 export type SyncBannerState = {
   tone: "danger" | "neutral";
   text: string;
-  action?: { label: string; target: "retry" | "perfil" | "ajustes" };
+  action?: {
+    label: string;
+    target: "retry" | "revisar" | "ajustes";
+  };
 };
 
 export function syncBannerFor({
@@ -42,7 +45,7 @@ export function syncBannerFor({
     return {
       tone: "danger",
       text: "Hay cambios en conflicto.",
-      action: { label: "Revisar", target: "perfil" },
+      action: { label: "Revisar", target: "revisar" },
     };
   return null;
 }

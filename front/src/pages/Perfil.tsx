@@ -60,6 +60,13 @@ export default function Perfil() {
       navigation.setParams({ settings: undefined } as never);
     }
   }, [route.params?.settings]);
+  // El aviso «Revisar cambios en conflicto» abre directo la hoja de resolver.
+  useEffect(() => {
+    if (route.params?.revisar) {
+      setReview(true);
+      navigation.setParams({ revisar: undefined } as never);
+    }
+  }, [route.params?.revisar]);
   const progreso = useProgreso();
   const logrados = desbloqueados(data, progreso.hechos);
   const abrirEditar = () => {
@@ -191,26 +198,28 @@ export default function Perfil() {
       />
       {MESAS_ACTIVAS && (
         <>
-      <SectionTitle title="Tus mesas" detail="cómo vas en cada una" />
-      <Card style={{ gap: space.sm }}>
-        {progreso.mesas.length ? (
-          progreso.mesas.map((r, k) => {
-            const mesa = data.workspaces.find((w) => w.id === r.mesaId)!;
-            return (
-              <View key={r.mesaId} style={{ gap: space.sm }}>
-                {k > 0 && (
-                  <View style={{ height: 1, backgroundColor: color.line }} />
-                )}
-                <FilaMesa mesa={mesa} rating={r} hoy={progreso.hoy} />
-              </View>
-            );
-          })
-        ) : (
-          <Txt variant="callout" tone="secondary">
-            Crea una mesa en el Espacio para ver cómo vas en cada una.
-          </Txt>
-        )}
-      </Card>
+          <SectionTitle title="Tus mesas" detail="cómo vas en cada una" />
+          <Card style={{ gap: space.sm }}>
+            {progreso.mesas.length ? (
+              progreso.mesas.map((r, k) => {
+                const mesa = data.workspaces.find((w) => w.id === r.mesaId)!;
+                return (
+                  <View key={r.mesaId} style={{ gap: space.sm }}>
+                    {k > 0 && (
+                      <View
+                        style={{ height: 1, backgroundColor: color.line }}
+                      />
+                    )}
+                    <FilaMesa mesa={mesa} rating={r} hoy={progreso.hoy} />
+                  </View>
+                );
+              })
+            ) : (
+              <Txt variant="callout" tone="secondary">
+                Crea una mesa en el Espacio para ver cómo vas en cada una.
+              </Txt>
+            )}
+          </Card>
         </>
       )}
       <HojaAmigos

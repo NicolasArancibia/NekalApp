@@ -27,7 +27,7 @@ test("aviso: conflicto", () =>
   assert.deepEqual(f({ ...ok, hasConflict: true }), {
     tone: "danger",
     text: "Hay cambios en conflicto.",
-    action: { label: "Revisar", target: "perfil" },
+    action: { label: "Revisar", target: "revisar" },
   }));
 test("aviso: el error gana al conflicto", () =>
   assert.equal(

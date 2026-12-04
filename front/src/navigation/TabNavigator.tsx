@@ -33,7 +33,7 @@ export type TabParamList = {
     | undefined;
   EspacioTrabajo: undefined;
   Chat: undefined;
-  Perfil: { settings?: boolean } | undefined;
+  Perfil: { settings?: boolean; revisar?: boolean } | undefined;
 };
 
 const Tab = createBottomTabNavigator<TabParamList>();

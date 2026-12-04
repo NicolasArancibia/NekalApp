@@ -27,8 +27,11 @@ export default function SyncBanner() {
     if (target === "retry") {
       clearError();
       retry();
-    } else if (target === "perfil")
-      navigation.navigate("Tabs", { screen: "Perfil" });
+    } else if (target === "revisar")
+      navigation.navigate("Tabs", {
+        screen: "Perfil",
+        params: { revisar: true },
+      });
     else if (target === "ajustes")
       navigation.navigate("Tabs", {
         screen: "Perfil",
