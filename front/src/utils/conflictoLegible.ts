@@ -57,6 +57,11 @@ const CAMPOS: { clave: string; campo: string; ver: (v: unknown) => string }[] =
     { clave: "status", campo: "Estado", ver: texto },
     { clave: "priority", campo: "Prioridad", ver: texto },
     { clave: "location", campo: "Lugar", ver: texto },
+    {
+      clave: "area",
+      campo: "Área",
+      ver: (v) => (String(v ?? "").trim() ? String(v) : "Sin área"),
+    },
   ];
 
 export function diferencias(local: Registro, remoto: Registro): Linea[] {

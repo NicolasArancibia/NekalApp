@@ -4,6 +4,9 @@ export type SyncInput = {
   hasConflict: boolean;
   cloudStatus: string;
   pendingChanges: number;
+  // Qué cosa chocó entre dispositivos (para no confundirlo con un choque de horario).
+  conflictLabel?: string;
+  conflictCount?: number;
 };
 export type SyncBannerState = {
   tone: "danger" | "neutral";
@@ -19,6 +22,8 @@ export function syncBannerFor({
   hasConflict,
   cloudStatus,
   pendingChanges,
+  conflictLabel,
+  conflictCount = 1,
 }: SyncInput): SyncBannerState | null {
   // SyncEngine fija error y estado a la vez al perder conexión: el estado
   // describe mejor la situación, así que va primero.
@@ -44,7 +49,12 @@ export function syncBannerFor({
   if (hasConflict)
     return {
       tone: "danger",
-      text: "Hay cambios en conflicto.",
+      text:
+        conflictCount > 1
+          ? `${conflictCount} cosas se cambiaron distinto en dos dispositivos.`
+          : conflictLabel
+            ? `«${conflictLabel}» se cambió distinto en dos dispositivos.`
+            : "Hay cambios en conflicto.",
       action: { label: "Revisar", target: "revisar" },
     };
   return null;

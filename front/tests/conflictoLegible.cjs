@@ -45,3 +45,9 @@ test("conflicto: estado y duración", () =>
     { campo: "Duración", local: "30 min", remoto: "45 min" },
     { campo: "Estado", local: "pendiente", remoto: "completado" },
   ]));
+test("conflicto: el área de una mesa se ve (antes parecía «algo interno»)", () => {
+  const casa = { id: "demo-casa", name: "Casa", color: "#948BA6" };
+  assert.deepEqual(d(casa, { ...casa, area: "hogar" }), [
+    { campo: "Área", local: "Sin área", remoto: "hogar" },
+  ]);
+});

@@ -72,3 +72,16 @@ test("aviso: sin conexión gana al error que la acompaña (salida real de SyncEn
     "Cambios sin guardar. Exporta un respaldo.",
   );
 });
+test("aviso: el conflicto nombra lo que choca y no es un choque de horario", () => {
+  const r = f({ ...ok, hasConflict: true, conflictLabel: "Casa" });
+  assert.equal(
+    r.text,
+    "«Casa» se cambió distinto en dos dispositivos.",
+  );
+  assert.equal(r.action.target, "revisar");
+});
+test("aviso: varios conflictos dicen cuántos", () =>
+  assert.equal(
+    f({ ...ok, hasConflict: true, conflictLabel: "Casa", conflictCount: 3 }).text,
+    "3 cosas se cambiaron distinto en dos dispositivos.",
+  ));

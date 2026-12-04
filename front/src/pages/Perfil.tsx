@@ -318,7 +318,8 @@ export default function Perfil() {
       >
         <Txt>{conflict?.reason ?? "No quedan conflictos pendientes."}</Txt>
         <Txt variant="callout" tone="secondary">
-          Cambiaste lo mismo en dos lugares a la vez. Elige con cuál quedarte.
+          Esto no es un choque de horarios de tu agenda: esta cosa se cambió
+          distinto en dos dispositivos. Elige con cuál quedarte.
         </Txt>
         {conflict?.paths.map((path) => (
           <Card key={path}>

@@ -4,14 +4,22 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../../navigation/AppNavigator";
 import { useApp } from "../../../utils/AppContext";
 import { syncBannerFor } from "../../../utils/syncBanner";
+import { recordsOf } from "../../../utils/syncModel";
 import { color, radius, space } from "../../../styles/theme";
 import Button from "./Button";
 import Txt from "./Txt";
 
 // Aviso bajo el encabezado; solo existe cuando hay un problema de guardado.
 export default function SyncBanner() {
-  const { error, conflict, cloudStatus, pendingChanges, retry, clearError } =
-    useApp();
+  const {
+    data,
+    error,
+    conflict,
+    cloudStatus,
+    pendingChanges,
+    retry,
+    clearError,
+  } = useApp();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const banner = syncBannerFor({
@@ -19,6 +27,13 @@ export default function SyncBanner() {
     hasConflict: !!conflict,
     cloudStatus,
     pendingChanges,
+    conflictCount: conflict?.paths.length,
+    conflictLabel: conflict
+      ? (() => {
+          const r = recordsOf(data)[conflict.paths[0]];
+          return String(r?.title ?? r?.name ?? "") || undefined;
+        })()
+      : undefined,
   });
   if (!banner) return null;
   const danger = banner.tone === "danger";
