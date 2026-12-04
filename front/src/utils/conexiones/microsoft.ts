@@ -4,6 +4,15 @@ import type {
   IPublicClientApplication,
 } from "@azure/msal-browser";
 import type { Item } from "../model";
+import {
+  conectarPorServidor,
+  desconectarServidor,
+  errorDeVuelta,
+  leerVueltaServidor,
+  paseCacheado,
+  renovarPase,
+  servidor,
+} from "./servidorApp";
 import type { CalendarioFuera, CorreoCompleto, CorreoResumen } from "./tipos";
 import {
   desdeGraph as correoDeGraph,
@@ -21,7 +30,8 @@ import {
 
 // Único archivo que habla con Microsoft (spec H3_CONEXIONES §4.2). Solo web; MSAL se carga a demanda.
 const CLIENT_ID = process.env.EXPO_PUBLIC_MICROSOFT_CLIENT_ID ?? "";
-export const microsoftDisponible = Platform.OS === "web" && !!CLIENT_ID;
+export const microsoftDisponible =
+  Platform.OS === "web" && (!!CLIENT_ID || servidor.activo);
 const SCOPES = [
   "User.Read",
   "Calendars.ReadWrite",
@@ -68,6 +78,7 @@ const cancelado = (e: unknown) =>
   );
 
 export async function iniciarMicrosoft(o: { loginHint?: string } = {}) {
+  if (servidor.activo) return conectarPorServidor("microsoft", o.loginHint);
   if (!microsoftDisponible) return;
   const pca = await msal();
   await pca.loginRedirect({
@@ -78,6 +89,16 @@ export async function iniciarMicrosoft(o: { loginHint?: string } = {}) {
 }
 
 export async function recogerVueltaMicrosoft(): Promise<ResultadoMicrosoft | null> {
+  if (servidor.activo) {
+    const v = leerVueltaServidor("microsoft");
+    if (!v) return null;
+    if (!v.ok)
+      return {
+        ok: false,
+        error: errorDeVuelta(v.motivo) === "cancelado" ? "cancelado" : "red",
+      };
+    return { ok: true, cuenta: { correo: v.correo, nombre: v.nombre } };
+  }
   if (!microsoftDisponible) return null;
   try {
     const r = await (await msal()).handleRedirectPromise();
@@ -96,6 +117,12 @@ export async function recogerVueltaMicrosoft(): Promise<ResultadoMicrosoft | nul
 }
 
 export async function paseMicrosoft(correo: string): Promise<string | null> {
+  if (servidor.activo) {
+    // Con servidor, el pase de Outlook viene de la memoria o se pide de nuevo.
+    if (!paseCacheado("microsoft", correo))
+      await renovarPase("microsoft", correo);
+    return paseCacheado("microsoft", correo)?.token ?? null;
+  }
   if (!microsoftDisponible) return null;
   try {
     const pca = await msal();
@@ -115,6 +142,10 @@ export async function paseMicrosoft(correo: string): Promise<string | null> {
 }
 
 export async function actualizarMicrosoft(correo: string): Promise<void> {
+  if (servidor.activo) {
+    await renovarPase("microsoft", correo);
+    return;
+  }
   if (!microsoftDisponible) return;
   const pca = await msal();
   const account = cuentaDe(pca, correo) ?? undefined;
@@ -126,6 +157,7 @@ export async function actualizarMicrosoft(correo: string): Promise<void> {
 }
 
 export async function olvidarMicrosoft(correo: string): Promise<void> {
+  if (servidor.activo) return desconectarServidor("microsoft", correo);
   if (!microsoftDisponible) return;
   const pca = await msal();
   const account = cuentaDe(pca, correo);
@@ -200,7 +232,9 @@ export async function eventosGraph(
   return out;
 }
 
-export async function crearCalendarioNekalGraph(token: string): Promise<string> {
+export async function crearCalendarioNekalGraph(
+  token: string,
+): Promise<string> {
   const r = await jsonGraph(token, `${GRAPH}/me/calendars`, {
     method: "POST",
     body: JSON.stringify({ name: "Nekal" }),

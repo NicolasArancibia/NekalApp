@@ -10,6 +10,15 @@ import type {
 import { desdeGmail, desdeGmailCompleto, respuestaGmail } from "./correo";
 import type { Item } from "../model";
 import {
+  conectarPorServidor,
+  desconectarServidor,
+  errorDeVuelta,
+  leerVueltaServidor,
+  paseCacheado,
+  renovarPase,
+  servidor,
+} from "./servidorApp";
+import {
   cambiosGoogle,
   cuerpoGoogle,
   desdeGoogle,
@@ -20,7 +29,8 @@ import {
 
 // Único archivo que habla con Google (spec H3_CONEXIONES §4.1). Solo web: Expo Go no puede volver de Google.
 const CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? "";
-export const googleDisponible = Platform.OS === "web" && !!CLIENT_ID;
+export const googleDisponible =
+  Platform.OS === "web" && (!!CLIENT_ID || servidor.activo);
 const CLAVE_STATE = "nekal:google:state";
 const clavePase = (correo: string) => `nekal:pase:google:${correo}`;
 
@@ -46,6 +56,11 @@ function aleatorio(): string {
 export function iniciarGoogle(
   o: { loginHint?: string; silencioso?: boolean } = {},
 ): void {
+  if (servidor.activo) {
+    // Con servidor, Google se conecta allí: el pase largo nunca llega al navegador.
+    void conectarPorServidor("google", o.loginHint);
+    return;
+  }
   if (!googleDisponible) return;
   const state = `g.${aleatorio()}`;
   sessionStorage.setItem(CLAVE_STATE, state);
@@ -60,6 +75,17 @@ export function iniciarGoogle(
 }
 
 export async function recogerVueltaGoogle(): Promise<ResultadoGoogle | null> {
+  if (servidor.activo) {
+    const v = leerVueltaServidor("google");
+    if (!v) return null;
+    if (!v.ok) return { ok: false, error: errorDeVuelta(v.motivo) };
+    // El servidor pidió los permisos al conectar; si uno faltara, no habría vuelta de éxito.
+    return {
+      ok: true,
+      cuenta: { correo: v.correo, nombre: v.nombre },
+      permisos: { calendario: true, correo: true },
+    };
+  }
   if (!googleDisponible) return null;
   const esperado = sessionStorage.getItem(CLAVE_STATE) ?? "";
   const vuelta = leerVuelta(window.location.hash, esperado, Date.now());
@@ -94,7 +120,13 @@ export async function recogerVueltaGoogle(): Promise<ResultadoGoogle | null> {
   }
 }
 
+// Con servidor, el pase sale de la memoria; si no hay, hay que renovarlo.
+export function renovarPaseGoogle(correo: string) {
+  return renovarPase("google", correo);
+}
+
 export function paseGoogle(correo: string): PaseGoogle | null {
+  if (servidor.activo) return paseCacheado("google", correo);
   if (!googleDisponible) return null;
   try {
     const v = JSON.parse(sessionStorage.getItem(clavePase(correo)) ?? "null");
@@ -107,6 +139,7 @@ export function paseGoogle(correo: string): PaseGoogle | null {
 }
 
 export async function olvidarGoogle(correo: string): Promise<void> {
+  if (servidor.activo) return desconectarServidor("google", correo);
   const pase = paseGoogle(correo);
   if (googleDisponible) sessionStorage.removeItem(clavePase(correo));
   if (!pase) return;
@@ -156,7 +189,11 @@ export async function calendariosGoogle(
     const r = await json(token, `${CAL}/users/me/calendarList?${q}`);
     for (const c of r.items ?? [])
       // El calendario «Nekal» siempre: si se oculta en Google, lo de Nekal no se pierde.
-      if (c.selected || c.primary || (c.summary === "Nekal" && c.accessRole === "owner"))
+      if (
+        c.selected ||
+        c.primary ||
+        (c.summary === "Nekal" && c.accessRole === "owner")
+      )
         out.push({
           id: c.id,
           nombre: c.summary ?? "",

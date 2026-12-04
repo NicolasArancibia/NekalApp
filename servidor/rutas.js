@@ -68,13 +68,13 @@ function crearRutas({ verificar, almacen, red, clientes, estadoSecreto, origenes
   async function vuelta(pedido, proveedor) {
     const estado = verificarEstado(pedido.query.get("state") ?? "", estadoSecreto, ahora());
     const origen = estado?.origen ?? "beta";
-    if (!estado || estado.proveedor !== proveedor) return volver(origen, "conexion=error&motivo=state");
+    if (!estado || estado.proveedor !== proveedor) return volver(origen, `conexion=error&proveedor=${proveedor}&motivo=state`);
     for (const [n, vence] of usados) if (vence <= ahora()) usados.delete(n);
-    if (usados.has(estado.n)) return volver(origen, "conexion=error&motivo=reusado");
+    if (usados.has(estado.n)) return volver(origen, `conexion=error&proveedor=${proveedor}&motivo=reusado`);
     usados.set(estado.n, estado.vence);
-    if (pedido.query.get("error")) return volver(origen, "conexion=error&motivo=cancelado");
+    if (pedido.query.get("error")) return volver(origen, `conexion=error&proveedor=${proveedor}&motivo=cancelado`);
     const codigo = pedido.query.get("code");
-    if (!codigo) return volver(origen, "conexion=error&motivo=sin_codigo");
+    if (!codigo) return volver(origen, `conexion=error&proveedor=${proveedor}&motivo=sin_codigo`);
     try {
       const r = await canjearCodigo(proveedor, {
         codigo,
@@ -87,7 +87,7 @@ function crearRutas({ verificar, almacen, red, clientes, estadoSecreto, origenes
       const hash = new URLSearchParams({ conexion: "ok", proveedor, correo: r.correo, nombre: r.nombre });
       return volver(origen, hash.toString());
     } catch {
-      return volver(origen, "conexion=error&motivo=red");
+      return volver(origen, `conexion=error&proveedor=${proveedor}&motivo=red`);
     }
   }
 

@@ -984,3 +984,16 @@ test("servidor: conectar devuelve la dirección que manda el servidor", async ()
   assert.equal(url, "https://accounts.google.com/x");
   assert.equal(usos[0].url, "https://beta.nekal.cl/api/conectar");
 });
+
+// ── Caché de pases del servidor (V2/N tarea 8) ────────────────────────────
+const cacheTs = require("../.test-build/conexiones/pasesServidor.js");
+test("cache de pases: un pase que vence en menos de 60 s no se usa", () => {
+  let ahora = 1000;
+  const c = cacheTs.crearCachePases(() => ahora);
+  c.set("google:a@b.cl", { token: "T", vence: 1000 + 30_000, scopes: [] });
+  assert.equal(c.get("google:a@b.cl"), null);
+  c.set("google:a@b.cl", { token: "T", vence: 1000 + 120_000, scopes: [] });
+  assert.equal(c.get("google:a@b.cl").token, "T");
+  c.borrar("google:a@b.cl");
+  assert.equal(c.get("google:a@b.cl"), null);
+});
