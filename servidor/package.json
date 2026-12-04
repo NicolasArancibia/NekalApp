@@ -1,0 +1,10 @@
+{
+  "name": "nekal-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Renovación de Google y Outlook para Nekal (V2/N)",
+  "type": "commonjs",
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/" }
+}
