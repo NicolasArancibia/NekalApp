@@ -715,3 +715,31 @@ test("herramientas: Gemini no acepta opciones vacías", () => {
   h.DECLARACIONES.forEach((d) => revisar(d.parameters, d.name));
   assert.deepEqual(vacias, []);
 });
+
+// V2/N: Neka recibe los choques ya calculados (los mismos que la Agenda marca con
+// «Choca»); sin esto, un modelo chico comparaba solo horas de inicio y decía que no
+// había choques.
+test("contexto: lista los choques que la agenda marca", () => {
+  const de = (proveedor) => ({
+    origen: {
+      proveedor, cuenta: "a@b.cl", calendario: "primary", idExterno: proveedor,
+      version: "v", firma: "f", creadoEn: "fuera", diaCompleto: false, soloLectura: false,
+    },
+  });
+  const d = {
+    ...m.emptyData(),
+    items: [
+      cosa("maraton", { title: "Maratón de series", type: "Evento", scheduledAt: ti(10, 0, 8), duration: 240, ...de("google") }),
+      cosa("bici", { title: "Paseo en bici", type: "Evento", scheduledAt: ti(12, 0, 8), duration: 90, ...de("microsoft") }),
+      cosa("cena", { title: "Cena", type: "Evento", scheduledAt: ti(20, 30, 8), duration: 60 }),
+    ],
+  };
+  const c = cx.contexto(d, now);
+  assert.ok(c.includes("Choques"), c);
+  const linea = c.split("\n").find((l) => l.includes("[maraton]") && l.includes("[bici]"));
+  assert.ok(linea, c);
+  assert.ok(!c.split("\n").some((l) => l.startsWith("- choque") && l.includes("[cena]")));
+  // Sin choques no se agrega la sección.
+  const sin = { ...d, items: [d.items[2]] };
+  assert.ok(!cx.contexto(sin, now).includes("Choques"));
+});

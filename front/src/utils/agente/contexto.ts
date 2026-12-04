@@ -1,6 +1,7 @@
 import { AppData, Item, dateInput, passive } from "../model";
 import { atrasadas, esImportante, timedItems } from "../espacio";
 import { esOcurrencia } from "../estructura";
+import { findConflicts } from "../planner";
 import { MESES } from "../rutinas";
 import type { Turno } from "./tipos";
 
@@ -45,9 +46,10 @@ export function linea(d: AppData, i: Item): string {
   const prioridad = i.priority === "media" ? "" : ` · prioridad ${i.priority}`;
   // Espejo (V2/H4): de dónde viene, para que Neka lo trate como fijo.
   // Solo lo importado es «de Google/Outlook» (fijo); las copias de Nekal se pueden mover.
-  const origen = i.origen?.creadoEn === "fuera"
-    ? `${i.origen.diaCompleto ? " · todo el día" : ""} · de ${i.origen.proveedor === "google" ? "Google" : "Outlook"}`
-    : "";
+  const origen =
+    i.origen?.creadoEn === "fuera"
+      ? `${i.origen.diaCompleto ? " · todo el día" : ""} · de ${i.origen.proveedor === "google" ? "Google" : "Outlook"}`
+      : "";
   return `- [${i.id}] ${i.type} «${i.title}» · ${cuando} · ${i.duration} min · ${i.flexible ? "flexible" : "fija"} · ${i.status}${prioridad} · ${donde}${origen}`;
 }
 
@@ -76,14 +78,26 @@ export function contexto(d: AppData, now: number): string {
       (g) =>
         `${g.name} [${g.id}] en ${mesa(g.workspaceId)}${g.repeat ? `, ${repeticion(g)}` : ""}`,
     );
-  const cosas = timedItems(d)
+  const enLista = timedItems(d)
     .filter((i) => enVentana(i, now))
     .sort((a, b) =>
       (a.scheduledAt || a.dueAt || "~").localeCompare(
         b.scheduledAt || b.dueAt || "~",
       ),
+    );
+  const cosas = enLista.map((i) => linea(d, i));
+  // Los mismos choques que la Agenda marca con «Choca», ya calculados: un modelo
+  // chico que compara solo horas de inicio no ve que 10:00–14:00 pisa a las 12:00.
+  const visibles = new Map(enLista.map((i) => [i.id, i]));
+  const choques = findConflicts(d, now)
+    .filter(
+      (c) => c.kind === "overlap" && c.itemIds.every((id) => visibles.has(id)),
     )
-    .map((i) => linea(d, i));
+    .map((c) => {
+      const [a, b] = c.itemIds.map((id) => visibles.get(id)!);
+      const desde = [a.scheduledAt, b.scheduledAt].sort()[1];
+      return `- choque: «${a.title}» [${a.id}] y «${b.title}» [${b.id}] se juntan desde ${corto(desde)}`;
+    });
   const importantes = atrasadas(d, now).filter(esImportante).length;
   return [
     `Ahora: ${DIAS[t.getDay()]} ${t.getDate()} ${MESES[t.getMonth()]} ${t.getFullYear()}, ${fechaHora(now)}. Jornada: de ${d.preferences.dayStart}:00 a ${d.preferences.dayEnd}:00.`,
@@ -94,6 +108,9 @@ export function contexto(d: AppData, now: number): string {
       ? "Cosas (id · tipo · «título» · cuándo · duración · fija/flexible · estado · mesa / grupo):"
       : "Cosas: ninguna entre ayer y dentro de 14 días.",
     ...cosas,
+    ...(choques.length
+      ? ["Choques (cosas que se juntan en el tiempo):", ...choques]
+      : []),
   ].join("\n");
 }
 
