@@ -49,3 +49,12 @@ Hay piezas de Nekal que **describen** la app: el tutorial, los términos y la pr
 - Logros: ids nuevos `comidas-N` y `primera-cuenta`; reglas publicadas. Tutorial y mega maqueta: sin cambios de texto.
 - Mega maqueta v3: **sigue pendiente** la pastilla de polvo, los logros nuevos, «de polvo» en lugar de «pts», los logos de origen, el logo de Nekal en las tareas del Calendario y el Ajustes reordenado.
 - Reglas de atrasada: los eventos propios nunca quedan atrasados (`esEvento`).
+
+## Revisión de la corrida N · conexión permanente y conflictos (4/12/2026)
+
+- Tutorial: **no aplica** (ningún paso cambió).
+- Términos y privacidad: **actualizados** (`legal.ts`, `public/privacidad.html`, `public/terminos.html`, `I_TERMINOS_Y_PRIVACIDAD.md`): la llave de renovación cifrada en el servidor, qué lee Neka (los choques), fecha 4/12. Borrador sin revisión legal.
+- Planes: **no aplica**.
+- Mega maqueta: **pendiente** el aviso de conflicto con nombre («"Cumpleaños Papá" se cambió distinto…»).
+- Sistema de diseño: **anotado** (textos del aviso y de la hoja de conflictos).
+- Logros y conflictos entre dispositivos: el mismo logro visto en dos dispositivos ya no choca; el tutorial y Ajustes no cambian.

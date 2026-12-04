@@ -109,9 +109,9 @@ Al volver de conectar Google u Outlook, si la persona está dentro de su cuenta 
 - Entra: https://entra.microsoft.com → Registros de aplicaciones → Nekal
 - cPanel: https://eagle.hostingplus.cl:2083 · NIC: https://clientes.nic.cl
 
-## 9. Conexión permanente (para cuando se retome)
+## 9. Conexión permanente (hecho el 4/12, rama `conexion-permanente`)
 
-Hoy: el permiso de Google dura 1 hora y se renueva solo mientras haya sesión de Google en el navegador; el de Outlook, como máximo 24 horas. Con un servidor que guarde las llaves, Google no vence (salvo 6 meses sin uso, cambio de contraseña o permiso quitado) y Outlook dura 90 días renovables. Pide un programa en PHP en el hosting, llaves cifradas, dos claves secretas y actualizar la privacidad. Riesgo: las llaves del correo de la gente quedarían en un hosting compartido con otros sitios.
+Google y Outlook quedan conectados sin «Actualizar»: un servidor Node en el cPanel (`beta.nekal.cl/api`, sin dominios nuevos) guarda la llave larga cifrada por persona, fuera de la web y de Firestore. El pase corto sigue en el navegador. Spec y plan: `N_CONEXION_PERMANENTE.md`, `N_PLAN_IMPLEMENTACION.md`; registro: `N_REGISTRO_IMPLEMENTACION.md`. Pendiente: subir a `www` solo cuando se pida (su `.htaccess` no se toca).
 
 ## 10. Subir cambios
 

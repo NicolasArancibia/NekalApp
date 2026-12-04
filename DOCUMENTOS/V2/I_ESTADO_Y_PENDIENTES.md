@@ -115,7 +115,7 @@ Es mejor juntarlo aquí y no en una de las sesiones, porque las dos terminaron, 
 2. **Revisar las guías de marca** de Google y Microsoft antes de publicar los logos.
 3. **Probar «vincular al conectar»** con Google y con Outlook (no se probó de punta a punta) y mostrar el resultado en pantalla (`avisoVinculo` existe y nadie lo usa).
 4. **Decidir** si la renovación silenciosa de Google debe preguntar antes de vincular.
-5. En la cuenta principal de beta apareció «Hay cambios en conflicto. Revisar»; no se investigó.
+5. ~~En la cuenta principal de beta apareció «Hay cambios en conflicto. Revisar»~~ **Resuelto el 4/12 (V2/N):** eran enlaces de calendario que dos dispositivos escribían a la vez, y los logros vistos igual. Ver `N_REGISTRO_IMPLEMENTACION.md`. Falta confirmarlo en el iPhone.
 
 ### Decisiones de la persona
 - **Polvo estelar:** dónde se guarda cuánto polvo hay y qué ya se «comió» (nube o solo el dispositivo) y cómo se rehace el puntaje. De ahí cuelgan: la pastilla del contador, el «ting», que el centro se coma lo que llega a su día, el paso 5 de la intro y los logros rehechos.

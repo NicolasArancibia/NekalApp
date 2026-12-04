@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada entrada: qué cambió, por qué y dónde. Las anteriores al 14/11 las reconstruí desde la línea de tiempo de la mega maqueta, el manifiesto de `H_MAQUETA` y los registros de cada fase; los detalles finos están en `DOCUMENTOS/V2/*_REGISTRO_IMPLEMENTACION.md`.
 
+## 4/12/2026 · N: textos del aviso y la hoja de conflictos
+- **Aviso** («Hay cambios en conflicto» → nombre de la cosa): «"Cumpleaños Papá" se cambió distinto en dos dispositivos.», o «3 cosas se cambiaron distinto en dos dispositivos.» si son varias. El botón «Revisar» abre la hoja directa (antes solo llevaba a Perfil). `components/ui/base/SyncBanner.tsx`, `utils/syncBanner.ts`.
+- **Hoja «Cambios en conflicto»** (`pages/Perfil.tsx`): el texto de explicación dice que no es un choque de horarios de la agenda; las diferencias muestran el área de la mesa («Área», «Sin área») cuando cambia.
+- Sin colores ni tamaños nuevos.
+
 ## 3/12/2026 · K: Resumen con logo de Nekal y Agenda que parte en hoy
 - **Resumen:** las tareas propias de «Hoy» muestran el logo de Nekal (cabeza de Neka, 20 px) en vez del círculo, igual que en Calendario; «Lo siguiente» lo muestra a 24 px en su cuadro de 42 (antes, el ícono del tipo). Desde el 3/12 también las notas e ideas: **todo lo tuyo lleva el logo de Nekal** y lo de Google y Outlook el suyo; ya no queda punto de color ni ícono de tipo en Resumen y Calendario (nadie completa a mano: casi todo llega de los calendarios o lo crea Neka).
 - **Agenda:** parte en hoy. Lo pendiente de ayer y anteayer sale con el botón «Ver días anteriores» (`variant="plain"`, `small`), que pasa a «Ocultar días anteriores». El botón solo aparece si hay algo de esos días. `agenda(..., anteriores)` en `utils/agenda.ts`.

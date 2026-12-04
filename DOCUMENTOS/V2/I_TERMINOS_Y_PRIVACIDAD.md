@@ -2,7 +2,7 @@
 
 > **Borrador, versión de prueba; no reemplaza revisión legal.**
 
-Última actualización: 2 de diciembre de 2026. Este texto se muestra en la app desde `front/src/utils/legal.ts` (hoja `components/ui/legal/HojaTerminos.tsx`); si cambias uno, cambia el otro.
+Última actualización: 4 de diciembre de 2026. Este texto se muestra en la app desde `front/src/utils/legal.ts` (hoja `components/ui/legal/HojaTerminos.tsx`); si cambias uno, cambia el otro.
 
 ## Términos de uso
 
@@ -56,9 +56,11 @@ Estos términos se rigen por las leyes de Chile.
 
 Si creas una cuenta, tus datos se guardan en Firebase (Google): Auth para tu correo y contraseña, y Firestore para lo demás. Solo tú puedes leer tu parte privada.
 
-Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, puntos y logros, y tus ajustes (nombre, roles, horario del día y avisos).
+Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, tu polvo estelar y logros, y tus ajustes (nombre, roles, horario del día y avisos).
 
 En «settings/conexiones» guardamos solo qué cuentas conectaste: proveedor (Google o Microsoft), correo, nombre y desde cuándo; si ya te ofrecimos conectar, y en qué cuentas copiar lo que creas. Nunca los pases de acceso.
+
+Para que Google y Outlook sigan conectados sin volver a vincular, un servidor de Nekal guarda una llave de renovación de cada cuenta conectada, cifrada y fuera de la web. Esa llave solo sirve para pedir accesos nuevos a esa cuenta, y se borra cuando desconectas la cuenta.
 
 Si tu cuenta de Google o Microsoft está conectada, sus eventos se copian a Nekal y quedan guardados como tus cosas, con un enlace al evento original.
 
@@ -70,7 +72,7 @@ La tarjeta lleva tu nombre, roles, desde cuándo usas Nekal, nivel, polvo estela
 
 ### Lo que queda solo en tu dispositivo
 
-Los pases de acceso de Google quedan en el sessionStorage del navegador y se borran al cerrar la pestaña. Los de Microsoft quedan en la caché de MSAL, en el almacenamiento local del navegador. Nunca se suben a nuestra base de datos.
+Los pases de acceso cortos de Google y Microsoft quedan en tu navegador: en el sessionStorage (Google, se borra al cerrar la pestaña) y en la caché de MSAL (Microsoft). Nunca se suben a nuestra base de datos. La llave de renovación sí está en el servidor, cifrada, como dice «Qué guardamos en la nube».
 
 Como invitado, todo queda en el almacenamiento local del dispositivo.
 
@@ -86,7 +88,7 @@ Al abrir un correo, Nekal lo marca como leído. Nada se envía sin que toques En
 
 Neka usa Gemini (Google) por medio de Firebase AI Logic.
 
-En cada mensaje Neka recibe: la fecha y hora, tu horario del día, los nombres de tus espacios y grupos, y tus cosas de ayer a 14 días más (título, tipo, fechas, duración, estado y prioridad), más los últimos 20 mensajes del chat. No recibe adjuntos ni el contenido de notas e ideas.
+En cada mensaje Neka recibe: la fecha y hora, tu horario del día, los nombres de tus espacios y grupos, y tus cosas de ayer a 14 días más (título, tipo, fechas, duración, estado y prioridad), los choques entre ellas, más los últimos 20 mensajes del chat. No recibe adjuntos ni el contenido de notas e ideas.
 
 Si le hablas con audio, el audio se manda a Gemini para pasarlo a texto; se guarda solo el texto.
 

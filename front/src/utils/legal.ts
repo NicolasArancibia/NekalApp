@@ -6,7 +6,7 @@ export type SeccionLegal = { id: string; titulo: string; parrafos: string[] };
 
 export const AVISO_LEGAL =
   "Borrador, versión de prueba; no reemplaza revisión legal.";
-export const FECHA_LEGAL = "2 de diciembre de 2026";
+export const FECHA_LEGAL = "4 de diciembre de 2026";
 
 export const TERMINOS: SeccionLegal[] = [
   {
@@ -76,6 +76,7 @@ export const PRIVACIDAD: SeccionLegal[] = [
       "Si creas una cuenta, tus datos se guardan en Firebase (Google): Auth para tu correo y contraseña, y Firestore para lo demás. Solo tú puedes leer tu parte privada.",
       "Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, tu polvo estelar y logros, y tus ajustes (nombre, roles, horario del día y avisos).",
       "En «settings/conexiones» guardamos solo qué cuentas conectaste: proveedor (Google o Microsoft), correo, nombre y desde cuándo; si ya te ofrecimos conectar, y en qué cuentas copiar lo que creas. Nunca los pases de acceso.",
+      "Para que Google y Outlook sigan conectados sin volver a vincular, un servidor de Nekal guarda una llave de renovación de cada cuenta conectada, cifrada y fuera de la web. Esa llave solo sirve para pedir accesos nuevos a esa cuenta, y se borra cuando desconectas la cuenta.",
       "Si tu cuenta de Google o Microsoft está conectada, sus eventos se copian a Nekal y quedan guardados como tus cosas, con un enlace al evento original.",
     ],
   },
@@ -91,7 +92,7 @@ export const PRIVACIDAD: SeccionLegal[] = [
     id: "dispositivo",
     titulo: "Lo que queda solo en tu dispositivo",
     parrafos: [
-      "Los pases de acceso de Google quedan en el sessionStorage del navegador y se borran al cerrar la pestaña. Los de Microsoft quedan en la caché de MSAL, en el almacenamiento local del navegador. Nunca se suben a nuestra base de datos.",
+      "Los pases de acceso cortos de Google y Microsoft quedan en tu navegador: en el sessionStorage (Google, se borra al cerrar la pestaña) y en la caché de MSAL (Microsoft). Nunca se suben a nuestra base de datos. La llave de renovación sí está en el servidor, cifrada, como dice «Qué guardamos en la nube».",
       "Como invitado, todo queda en el almacenamiento local del dispositivo.",
     ],
   },
@@ -109,7 +110,7 @@ export const PRIVACIDAD: SeccionLegal[] = [
     titulo: "Neka y la IA",
     parrafos: [
       "Neka usa Gemini (Google) por medio de Firebase AI Logic.",
-      "En cada mensaje Neka recibe: la fecha y hora, tu horario del día, los nombres de tus espacios y grupos, y tus cosas de ayer a 14 días más (título, tipo, fechas, duración, estado y prioridad), más los últimos 20 mensajes del chat. No recibe adjuntos ni el contenido de notas e ideas.",
+      "En cada mensaje Neka recibe: la fecha y hora, tu horario del día, los nombres de tus espacios y grupos, y tus cosas de ayer a 14 días más (título, tipo, fechas, duración, estado y prioridad), los choques entre ellas, más los últimos 20 mensajes del chat. No recibe adjuntos ni el contenido de notas e ideas.",
       "Si le hablas con audio, el audio se manda a Gemini para pasarlo a texto; se guarda solo el texto.",
       "Para el correo, Neka recibe lo descrito en «Tu correo», junto con tus próximas cosas y los nombres de tus espacios.",
       "Para que solo la app real use la IA, Firebase App Check revisa el navegador con reCAPTCHA Enterprise (Google).",
