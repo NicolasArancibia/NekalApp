@@ -173,3 +173,16 @@ export function trasVuelta(
 ): "reintentar" | "mostrar" {
   return error === "necesita_toque" && eraSilencioso ? "reintentar" : "mostrar";
 }
+
+// Estado de una cuenta cuando el servidor es quien renueva el pase (V2/N).
+// Un pase que venció no cambia el estado por sí solo: el servidor lo renueva.
+export function estadoDelServidor(
+  r: "ok" | "reconectar" | "sin_llave" | "red",
+  pase: { vence: number } | null,
+  correoPermitido: boolean,
+  ahora: number,
+): EstadoCuenta {
+  if (r === "sin_llave") return "activar_aqui";
+  if (r === "reconectar" || !pase) return "actualizar";
+  return estadoCuenta({ tienePase: true, vence: pase.vence, correoPermitido, ahora });
+}

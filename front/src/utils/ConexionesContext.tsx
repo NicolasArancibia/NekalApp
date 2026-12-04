@@ -23,6 +23,7 @@ import {
   claveCuenta,
   esperandoNube,
   estadoCuenta,
+  estadoDelServidor,
   ofrecerHoja,
   trasVuelta,
   quitarCuenta,
@@ -42,9 +43,11 @@ import {
   olvidarGoogle,
   paseGoogle,
   recogerVueltaGoogle,
+  renovarPaseGoogle,
   responderGoogle,
 } from "./conexiones/google";
 import { permisosGoogle } from "./conexiones/pase";
+import { paseCacheado, renovarPase, servidor } from "./conexiones/servidorApp";
 import { vincularConVuelta } from "./cuenta/vincular";
 import {
   actualizarMicrosoft,
@@ -122,6 +125,8 @@ function leerOrigen(): Origen {
 const RED: Record<Proveedor, RedCalendario> = {
   google: {
     token: async (c) => {
+      if (servidor.activo && !paseGoogle(c.correo))
+        await renovarPaseGoogle(c.correo);
       const p = paseGoogle(c.correo);
       return p && p.vence - Date.now() > 60_000 ? p.token : null;
     },
@@ -141,6 +146,7 @@ const RED: Record<Proveedor, RedCalendario> = {
   },
 };
 const CINCO_MIN = 5 * 60_000;
+
 
 // La red real del correo (V2/H5). Google necesita el permiso de Gmail en el pase.
 const RED_CORREO: Record<Proveedor, RedCorreo> = {
@@ -278,6 +284,29 @@ export function ConexionesProvider({
     const nuevos: Record<string, EstadoCuenta> = {};
     for (const c of cuentas) {
       const clave = `${c.proveedor}:${c.correo}`;
+      if (servidor.activo) {
+        // Con servidor: se pide un pase solo si el que hay en memoria ya no sirve.
+        const pase =
+          c.proveedor === "google"
+            ? paseGoogle(c.correo)
+            : paseCacheado("microsoft", c.correo);
+        const r = pase
+          ? "ok"
+          : c.proveedor === "google"
+            ? await renovarPaseGoogle(c.correo)
+            : await renovarPase("microsoft", c.correo);
+        const actual =
+          c.proveedor === "google"
+            ? paseGoogle(c.correo)
+            : paseCacheado("microsoft", c.correo);
+        nuevos[clave] = estadoDelServidor(
+          r,
+          actual,
+          c.proveedor === "google" && actual ? permisosGoogle(actual.scopes).correo : true,
+          ahora,
+        );
+        continue;
+      }
       if (c.proveedor === "google") {
         const pase = paseGoogle(c.correo);
         nuevos[clave] = estadoCuenta({
@@ -331,18 +360,15 @@ export function ConexionesProvider({
         setUltima({ proveedor, ok: true, correo, origen });
         // La cuenta conectada también sirve para entrar a Nekal (V2/I2).
         // Una renovación silenciosa nunca vincula: solo conectar a propósito.
-        if (r.idToken && !silencioso) void vincularConVuelta(proveedor, r.idToken);
+        if (r.idToken && !silencioso)
+          void vincularConVuelta(proveedor, r.idToken);
       } else setUltima({ proveedor, ok: false, error: r.error, origen });
     })();
   }, [disponible, change]);
 
   // Una pasada del espejo por cada cuenta con pase (spec H3 §7), de a una.
   const sincronizar = useCallback(async () => {
-    if (
-      !disponible ||
-      corriendo.current ||
-      esperandoNube(nubeRef.current)
-    )
+    if (!disponible || corriendo.current || esperandoNube(nubeRef.current))
       return;
     corriendo.current = true;
     try {
@@ -409,9 +435,16 @@ export function ConexionesProvider({
   // salvo que Google pida un toque). Una vez cada 30 min por cuenta, para no
   // entrar en un ciclo de recargas.
   useEffect(() => {
-    if (!disponible || ultima) return;
+    // Con servidor no hace falta: el pase se renueva allí, sin redirección.
+    if (!disponible || ultima || servidor.activo) return;
     // Si la página acaba de volver de Google o Microsoft, esa vuelta va primero.
-    if (typeof window !== "undefined" && /access_token|error=|code=/.test(window.location.hash + window.location.search)) return;
+    if (
+      typeof window !== "undefined" &&
+      /access_token|error=|code=/.test(
+        window.location.hash + window.location.search,
+      )
+    )
+      return;
     const c = cuentas.find(
       (x) =>
         x.proveedor === "google" &&
@@ -511,6 +544,19 @@ export function ConexionesProvider({
     },
     actualizar: (c) => {
       recordarOrigen("ajustes");
+      if (servidor.activo) {
+        // Pide un pase nuevo al servidor; solo si él dice que hace falta, se vuelve a conectar.
+        void (async () => {
+          const r =
+            c.proveedor === "google"
+              ? await renovarPaseGoogle(c.correo)
+              : await renovarPase("microsoft", c.correo);
+          if (r === "ok") return recalcular();
+          if (c.proveedor === "google") iniciarGoogle({ loginHint: c.correo });
+          else iniciarMicrosoft({ loginHint: c.correo }).catch(() => undefined);
+        })();
+        return;
+      }
       if (c.proveedor === "google") {
         try {
           sessionStorage.setItem(CLAVE_SILENCIOSO, c.correo);

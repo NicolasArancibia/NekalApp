@@ -997,3 +997,19 @@ test("cache de pases: un pase que vence en menos de 60 s no se usa", () => {
   c.borrar("google:a@b.cl");
   assert.equal(c.get("google:a@b.cl"), null);
 });
+
+// ── Estado de la cuenta con servidor (V2/N tarea 9) ───────────────────────
+const estadoTs = require("../.test-build/conexiones/estado.js");
+test("estado con servidor: sin llave pide conectar, reconectar pide tocar", () => {
+  assert.equal(estadoTs.estadoDelServidor("sin_llave", null, true, 0), "activar_aqui");
+  assert.equal(estadoTs.estadoDelServidor("reconectar", null, true, 0), "actualizar");
+});
+test("estado con servidor: un pase fresco está activa; un error sin pase, actualizar", () => {
+  const ahora = 1_000_000;
+  assert.equal(estadoTs.estadoDelServidor("ok", { vence: ahora + 3_600_000 }, true, ahora), "activa");
+  assert.equal(estadoTs.estadoDelServidor("red", null, true, ahora), "actualizar");
+});
+test("estado con servidor: el reloj no marca actualizar; sin correo permitido, falta_correo", () => {
+  const ahora = 1_000_000;
+  assert.equal(estadoTs.estadoDelServidor("ok", { vence: ahora + 3_600_000 }, false, ahora), "falta_correo");
+});
