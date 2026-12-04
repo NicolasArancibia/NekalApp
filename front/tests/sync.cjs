@@ -325,3 +325,54 @@ console.log(
   assert.equal(validateRecords(malo).items[0].origen, undefined);
   console.log("OK sync: ítem con origen va y vuelve");
 }
+// V2/N: los enlaces con calendarios (origen/copias) son de la app, no de la persona:
+// si dos dispositivos copian lo mismo a la vez no es un conflicto; gana el de la nube.
+{
+  const g1 = { proveedor: "google", cuenta: "a@b.cl", calendario: "calN", idExterno: "g1", version: "v1", firma: "f", creadoEn: "nekal", diaCompleto: false, soloLectura: false };
+  const oLocal = { ...g1, proveedor: "microsoft", cuenta: "c@d.cl", calendario: "calO", idExterno: "o-local" };
+  const oNube = { ...oLocal, idExterno: "o-nube" };
+  const conLinks = (d, links) => ({
+    ...d,
+    items: d.items.map((i) => ({ ...i, ...links })),
+  });
+  const antes = conLinks(a, { origen: g1 });
+  const local = conLinks(a, { origen: g1, copias: [oLocal] });
+  const nube = conLinks(a, { origen: g1, copias: [oNube] });
+  const m = mergeOperation(recordsOf(nube), operation(antes, local));
+  assert.deepEqual(m.conflicts, []);
+  assert.deepEqual(m.records["items/a"].copias, [oNube]);
+  // Primer enlace (origen) creado en los dos a la vez: tampoco choca.
+  const solo = (o) => conLinks(a, { origen: o });
+  const m2 = mergeOperation(recordsOf(solo(oNube)), operation(a, solo(oLocal)));
+  assert.deepEqual(m2.conflicts, []);
+  assert.equal(m2.records["items/a"].origen.idExterno, "o-nube");
+  // Un enlace de otra cuenta que solo trae este dispositivo se suma.
+  const m3 = mergeOperation(recordsOf(solo(g1)), operation(a, conLinks(a, { origen: oLocal })));
+  assert.deepEqual(m3.conflicts, []);
+  const r3 = m3.records["items/a"];
+  assert.deepEqual([r3.origen, ...(r3.copias ?? [])].map((o) => o.idExterno).sort(), ["g1", "o-local"]);
+  // El contenido sí sigue chocando.
+  const t1 = { ...conLinks(edit(a, { title: "Uno" }), { origen: oLocal }) };
+  const t2 = { ...conLinks(edit(a, { title: "Dos" }), { origen: oNube }) };
+  assert.deepEqual(mergeOperation(recordsOf(t2), operation(a, t1)).conflicts, ["items/a"]);
+  console.log("OK sync: enlaces de calendario no chocan entre dispositivos");
+}
+// V2/N: el mismo logro visto en dos dispositivos (a distinta hora) no es un
+// conflicto: queda la primera vez. Si chocara, el «visto» nunca llegaría a la nube
+// y el logro volvería a aparecer.
+{
+  const visto = (at) => ({ ...emptyData(), logros: [{ id: "primera-cosa", at }] });
+  const m = mergeOperation(
+    recordsOf(visto("2026-12-04T10:00:00.000Z")),
+    operation(emptyData(), visto("2026-12-04T11:00:00.000Z")),
+  );
+  assert.deepEqual(m.conflicts, []);
+  assert.equal(m.records["logros/primera-cosa"].at, "2026-12-04T10:00:00.000Z");
+  const m2 = mergeOperation(
+    recordsOf(visto("2026-12-04T11:00:00.000Z")),
+    operation(emptyData(), visto("2026-12-04T10:00:00.000Z")),
+  );
+  assert.deepEqual(m2.conflicts, []);
+  assert.equal(m2.records["logros/primera-cosa"].at, "2026-12-04T10:00:00.000Z");
+  console.log("OK sync: el mismo logro visto en dos dispositivos no choca");
+}

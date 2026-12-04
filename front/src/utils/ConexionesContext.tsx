@@ -147,7 +147,6 @@ const RED: Record<Proveedor, RedCalendario> = {
 };
 const CINCO_MIN = 5 * 60_000;
 
-
 // La red real del correo (V2/H5). Google necesita el permiso de Gmail en el pase.
 const RED_CORREO: Record<Proveedor, RedCorreo> = {
   google: {
@@ -302,7 +301,9 @@ export function ConexionesProvider({
         nuevos[clave] = estadoDelServidor(
           r,
           actual,
-          c.proveedor === "google" && actual ? permisosGoogle(actual.scopes).correo : true,
+          c.proveedor === "google" && actual
+            ? permisosGoogle(actual.scopes).correo
+            : true,
           ahora,
         );
         continue;
@@ -485,6 +486,7 @@ export function ConexionesProvider({
           vincular: [],
           aPapelera: [],
           duplicados: [],
+          sobrantes: [],
           fuera: [],
         });
         change((d) =>

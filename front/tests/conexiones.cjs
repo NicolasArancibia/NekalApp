@@ -1013,3 +1013,39 @@ test("estado con servidor: el reloj no marca actualizar; sin correo permitido, f
   const ahora = 1_000_000;
   assert.equal(estadoTs.estadoDelServidor("ok", { vence: ahora + 3_600_000 }, false, ahora), "falta_correo");
 });
+
+// Dos dispositivos copian lo mismo a la vez: el evento sobrante del calendario
+// «Nekal» se borra allá en vez de importarse como un segundo ítem.
+test("espejo: copia sobrante en el calendario «Nekal» se borra, no se importa", () => {
+  const t = propio({ id: "t1" });
+  const o1 = { ...ORIGEN, proveedor: "microsoft", cuenta: "c@d.cl", calendario: "calO", idExterno: "o1", creadoEn: "nekal", firma: esp.firmaDeItem(t) };
+  const data = { ...mod.emptyData(), items: [{ ...t, origen: o1 }] };
+  const suyo = copiaComo(o1, t);
+  const sobrante = evento("o2", { calendario: "calO", titulo: t.title, inicio: t.scheduledAt });
+  const p = esp.planDeSincronizacion({
+    data, eventos: [suyo, sobrante], cuenta: OUTLOOK, calendarioNekal: "calO", copiarAqui: true, ahora: AHORA,
+  });
+  assert.equal(p.crearEnNekal.length, 0);
+  assert.deepEqual(p.sobrantes, [{ calendario: "calO", idExterno: "o2" }]);
+  // Un evento igual en otro calendario (no «Nekal») sí se importa.
+  const ajeno = evento("x1", { calendario: "primary", titulo: t.title, inicio: t.scheduledAt });
+  const p2 = esp.planDeSincronizacion({
+    data, eventos: [suyo, ajeno], cuenta: OUTLOOK, calendarioNekal: "calO", copiarAqui: true, ahora: AHORA,
+  });
+  assert.equal(p2.crearEnNekal.length, 1);
+  assert.deepEqual(p2.sobrantes, []);
+});
+
+test("sincronizar: borra la copia sobrante y deja el enlace del ítem como estaba", async () => {
+  const t = propio({ id: "t1" });
+  const o1 = { ...ORIGEN, calendario: "calN", idExterno: "n1", creadoEn: "nekal", firma: esp.firmaDeItem(t) };
+  const m = memoria({ ...mod.emptyData(), items: [{ ...t, origen: o1 }] });
+  const g = redFalsa({
+    eventos: [copiaComo(o1, t), evento("n2", { calendario: "calN", titulo: t.title, inicio: t.scheduledAt })],
+  });
+  g.calendarios.push({ id: "calN", nombre: "Nekal", soloLectura: false, esNekal: true });
+  await pasada(CUENTA, m, g);
+  assert.deepEqual(g.llamadas, [["borrar", "calN", "n2"]]);
+  assert.equal(m.leer().items.length, 1);
+  assert.equal(m.leer().items[0].origen.idExterno, "n1");
+});

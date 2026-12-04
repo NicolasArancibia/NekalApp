@@ -22,6 +22,9 @@ export type PlanEspejo = {
   aPapelera: string[];
   // Ítems repetidos del mismo evento (dos dispositivos lo importaron a la vez).
   duplicados: string[];
+  // Copias de más en el calendario «Nekal» (dos dispositivos copiaron lo mismo a
+  // la vez): se borran allá en vez de importarse como un segundo ítem.
+  sobrantes: { calendario: string; idExterno: string }[];
   fuera: AccionFuera[];
 };
 export type ResultadoFuera =
@@ -104,6 +107,7 @@ export function planDeSincronizacion(o: {
     vincular: [],
     aPapelera: [],
     duplicados: [],
+    sobrantes: [],
     fuera: [],
   };
 
@@ -124,10 +128,24 @@ export function planDeSincronizacion(o: {
               i.scheduledAt === e.inicio,
           )
         : undefined;
+    // ¿Ya hay un ítem enlazado en esta cuenta a otra copia viva igual? Esta sobra.
+    const yaCopiado =
+      !gemelo &&
+      e.calendario === o.calendarioNekal &&
+      propios.some(
+        (i) =>
+          !importado(i) &&
+          !i.deletedAt &&
+          i.title === titulo &&
+          i.scheduledAt === e.inicio &&
+          vivos.has(enlaceDe(i, clave)!.idExterno),
+      );
     if (gemelo) {
       usados.add(gemelo.id);
       p.vincular.push({ itemId: gemelo.id, evento: e });
-    } else p.crearEnNekal.push(e);
+    } else if (yaCopiado)
+      p.sobrantes.push({ calendario: e.calendario, idExterno: e.id });
+    else p.crearEnNekal.push(e);
   }
 
   // Si dos ítems vivos apuntan al mismo evento, queda el más antiguo.

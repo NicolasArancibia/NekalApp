@@ -169,7 +169,14 @@ export default function LogroNuevo({
   // (la hoja que se acaba de cerrar) todavía se está yendo.
   useEffect(() => {
     if (mostrando || !libre || !cola) return;
-    const t = setTimeout(() => setMostrando(cola), 500);
+    const c = cola;
+    const t = setTimeout(() => {
+      setMostrando(c);
+      // Visto al aparecer: si la app se cierra con el aviso abierto, no vuelve.
+      change((d) =>
+        verLogros(d, c.tipo === "uno" ? [c.id] : c.ids, Date.now()),
+      );
+    }, 500);
     return () => clearTimeout(t);
   }, [cola, libre, mostrando]);
   // Mientras se ve cuenta como hoja abierta: el tutorial espera a que se cierre.

@@ -78,6 +78,14 @@ export async function sincronizarCuenta(
 
   const resultados: ResultadoFuera[] = [];
   let estado: ResultadoPasada = "ok";
+  // Copias de más: se borran allá; si falla, se reintenta en la próxima pasada.
+  for (const x of plan.sobrantes)
+    try {
+      await red.borrar(token, x.calendario, x.idExterno);
+    } catch (e) {
+      if (esPase(e)) return "pase";
+      o.fallo?.(motivo(e));
+    }
   for (const a of plan.fuera) {
     try {
       if (a.tipo === "borrar") {

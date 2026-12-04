@@ -185,6 +185,38 @@ const earned = (v: Value | null) =>
   (v?.entries ?? [])
     .filter((r: Reward) => !r.key.endsWith(":budget"))
     .reduce((n: number, r: Reward) => n + r.points, 0);
+// Enlaces con calendarios (`origen` + `copias`, uno por cuenta): los escribe la app,
+// no la persona. Si dos dispositivos copian lo mismo a la vez, cada uno crea su
+// evento y su enlace; eso no es un conflicto: gana el que ya está en la nube y el
+// evento sobrante lo borra el espejo (V2/N).
+type Enlace = { proveedor: string; cuenta: string };
+const enlacesDe = (v: Value | null | undefined): Enlace[] =>
+  v ? [...(v.origen ? [v.origen] : []), ...(v.copias ?? [])] : [];
+const porCuenta = (v: Value | null | undefined) =>
+  new Map(enlacesDe(v).map((o) => [`${o.proveedor}:${o.cuenta}`, o]));
+function conEnlaces(
+  base: Value | null,
+  local: Value,
+  remote: Value,
+): (v: Value) => Value {
+  const [b, l, r] = [porCuenta(base), porCuenta(local), porCuenta(remote)];
+  const lista: Enlace[] = [];
+  for (const k of new Set([...r.keys(), ...l.keys(), ...b.keys()])) {
+    const cambiaAqui = !equal(b.get(k), l.get(k));
+    const cambiaEnNube = !equal(b.get(k), r.get(k));
+    const v = cambiaAqui && !cambiaEnNube ? l.get(k) : r.get(k);
+    if (v) lista.push(v);
+  }
+  const [origen, ...copias] = lista;
+  return (v) => {
+    const { origen: _o, copias: _c, ...resto } = v;
+    return {
+      ...resto,
+      ...(origen && { origen }),
+      ...(copias.length > 0 && { copias }),
+    };
+  };
+}
 export function mergeOperation(
   remote: Records,
   op: Operation,
@@ -214,7 +246,14 @@ export function mergeOperation(
       after = { ...after!, deletedAt: primero };
       current = { ...current!, deletedAt: primero };
     }
-    let result = mergeValue(edit.before, after, current);
+    let before = edit.before;
+    if (edit.path.startsWith("items/") && after && current) {
+      const poner = conEnlaces(before, after, current);
+      after = poner(after);
+      current = poner(current);
+      if (before) before = poner(before);
+    }
+    let result = mergeValue(before, after, current);
     // El orden (x, y) no es contenido: dataOf reordena posiciones viejas sin
     // escribirlas, y eso no cuenta como un cambio de otro dispositivo.
     const sinOrden = (v: Value) => {
@@ -228,7 +267,7 @@ export function mergeOperation(
       after &&
       current &&
       !equal(sinOrden(after), sinOrden(current)) &&
-      !equal(sinOrden(edit.before), sinOrden(current)) &&
+      !equal(sinOrden(before!), sinOrden(current)) &&
       ["type", "deletedAt"].some(
         (k) =>
           !equal(edit.before![k], current![k]) ||
@@ -236,6 +275,13 @@ export function mergeOperation(
       )
     )
       result = { value: current, conflict: true };
+    // El mismo logro visto en dos dispositivos es la misma decisión: queda la
+    // primera vez. Si chocara, el «visto» no llegaría a la nube y el logro volvería.
+    if (edit.path.startsWith("logros/") && after && current)
+      result = {
+        value: [after, current].sort((x, y) => (x.at < y.at ? -1 : 1))[0],
+        conflict: false,
+      };
     if (edit.path.startsWith("rewards/") && edit.after && current) {
       // Concurrent completions/hitos must never pay twice. Keep the higher earned ledger.
       // El polvo estelar (V2/J) va aparte: se une por clave (una cosa paga una sola vez)
