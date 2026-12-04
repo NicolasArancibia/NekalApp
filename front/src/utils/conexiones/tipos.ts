@@ -50,6 +50,8 @@ export type CorreoResumen = {
   fecha: string;
   extracto: string;
   leido: boolean;
+  // Llegó por una lista de correo (boletín, promoción): cabecera List-Unsubscribe o Precedence.
+  lista?: boolean;
 };
 export type CorreoCompleto = CorreoResumen & {
   texto: string;

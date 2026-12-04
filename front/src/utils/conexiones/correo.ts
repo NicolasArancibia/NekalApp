@@ -167,8 +167,13 @@ export function desdeGmail(m: any, cuenta: string): CorreoResumen | null {
     fecha: isoDe(interna > 0 ? interna : Date.parse(cabecera(p, "Date"))),
     extracto: entidades(String(m.snippet ?? "")).trim(),
     leido: !(m.labelIds ?? []).includes("UNREAD"),
+    ...(esDeLista(p) && { lista: true }),
   };
 }
+
+const esDeLista = (p: Parte) =>
+  !!cabecera(p, "List-Unsubscribe") ||
+  /bulk|list|junk/i.test(cabecera(p, "Precedence"));
 
 export function desdeGmailCompleto(
   m: any,

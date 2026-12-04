@@ -1,80 +1,40 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRef } from "react";
 import { useApp } from "./AppContext";
+import { useBandeja } from "./CorreoContext";
 import { useConexiones } from "./ConexionesContext";
 import { crearCerebro } from "./agente/cerebro";
-import {
-  type AvisoCuenta,
-  type Bandeja,
-  traerBandeja,
-  unaALaVez,
-} from "./conexiones/bandeja";
+import type { AvisoCuenta } from "./conexiones/bandeja";
 import {
   type Borrador,
   type Clase,
-  clasificar,
   clave,
+  esImportante,
   INSTRUCCIONES_CORREO,
   leerBorrador,
   pedidoBorrador,
 } from "./conexiones/correoNeka";
-import { claveCuenta } from "./conexiones/estado";
 import type { CorreoCompleto, CorreoResumen } from "./conexiones/tipos";
-
-// La bandeja vive solo en memoria (spec H3 §5.2: los correos no se guardan).
-// Lo que Neka ya clasificó se recuerda mientras la app está abierta (§6.5.3).
-const memoria = new Map<string, Clase>();
 
 export type CorreoEnLista = CorreoResumen & { clase?: Clase };
 
+// La bandeja la carga y la guarda CorreoProvider (al abrir la app); aquí solo se lee
+// y se actúa sobre un correo.
 export function useCorreo() {
   const { data } = useApp();
-  const conexiones = useConexiones();
-  const { cuentas, redCorreo } = conexiones;
-  const [bandeja, setBandeja] = useState<Bandeja | null>(null);
-  const [actualizando, setActualizando] = useState(false);
-  const [nekaFallo, setNekaFallo] = useState(false);
-  const [leidos, setLeidos] = useState<Set<string>>(() => new Set());
+  const { cuentas, redCorreo } = useConexiones();
+  const {
+    bandeja,
+    actualizando,
+    nekaFallo,
+    memoria,
+    leidos,
+    marcarLeido,
+    recargar,
+  } = useBandeja();
   const dataRef = useRef(data);
   dataRef.current = data;
   const cuentasRef = useRef(cuentas);
   cuentasRef.current = cuentas;
-  const firma = cuentas.map(claveCuenta).join("|");
-
-  const cargar = useCallback(async () => {
-    const lista = cuentasRef.current;
-    if (!lista.length) return;
-    setActualizando(true);
-    try {
-      const b = await traerBandeja(lista, redCorreo, Date.now());
-      let fallo = false;
-      if (b.principales.length)
-        try {
-          fallo = (
-            await clasificar({
-              cerebro: crearCerebro(),
-              correos: b.principales,
-              data: dataRef.current,
-              ahora: Date.now(),
-              memoria,
-            })
-          ).fallo;
-        } catch {
-          // Sin Firebase / IA no se esconde nada.
-          fallo = true;
-        }
-      setNekaFallo(fallo);
-      setBandeja(b);
-    } finally {
-      setActualizando(false);
-    }
-  }, [redCorreo]);
-  // Una recarga a la vez: al montar (dos veces en desarrollo) y al tirar.
-  const recargar = useMemo(() => unaALaVez(cargar), [cargar]);
-
-  useEffect(() => {
-    setBandeja(null);
-    recargar();
-  }, [firma, recargar]);
 
   const cuentaDe = (c: CorreoResumen) => {
     const cuenta = cuentasRef.current.find(
@@ -97,8 +57,7 @@ export function useCorreo() {
     clase: memoria.get(clave(c)),
   });
   const principales = (bandeja?.principales ?? []).map(enLista);
-  const esImportante = (c: CorreoEnLista) =>
-    nekaFallo || (!!c.clase && c.clase.razon !== "nada");
+  const importante = (c: CorreoEnLista) => esImportante(c.clase, nekaFallo);
 
   return {
     estado: !cuentas.length
@@ -107,9 +66,9 @@ export function useCorreo() {
         ? ("listo" as const)
         : ("cargando" as const),
     actualizando,
-    importantes: principales.filter(esImportante),
+    importantes: principales.filter(importante),
     mas: [
-      ...principales.filter((c) => !esImportante(c)),
+      ...principales.filter((c) => !importante(c)),
       ...(bandeja?.mas ?? []).map(enLista),
     ],
     total: (bandeja?.principales.length ?? 0) + (bandeja?.mas.length ?? 0),
@@ -122,7 +81,7 @@ export function useCorreo() {
       const { red, token } = await tokenDe(c);
       const completo = await red.abrir(token, c.cuenta, c.id);
       if (!c.leido && !leidos.has(clave(c))) {
-        setLeidos((s) => new Set(s).add(clave(c)));
+        marcarLeido(clave(c));
         red.marcarLeido(token, c.id).catch(() => {
           // Si falla, sigue no leído allá; aquí ya se abrió.
         });

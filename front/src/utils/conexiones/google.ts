@@ -296,6 +296,11 @@ async function idsGmail(token: string, q: string): Promise<string[]> {
   return (r.messages ?? []).map((m: { id: string }) => m.id);
 }
 
+// Lo ya leído de cada correo se reutiliza un rato (solo en memoria): al refrescar solo
+// se piden los correos nuevos, no los 100 de siempre.
+const VIDA_RESUMEN = 15 * 60_000;
+const vistos = new Map<string, { t: number; c: CorreoResumen }>();
+
 // Solo remitente, asunto y fecha (más el extracto que da Gmail), de a 10 a la vez.
 async function resumenesGmail(
   token: string,
@@ -303,11 +308,16 @@ async function resumenesGmail(
   ids: string[],
 ): Promise<CorreoResumen[]> {
   const q =
-    "format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date";
-  const out: CorreoResumen[] = [];
-  for (let i = 0; i < ids.length; i += 10) {
+    "format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date&metadataHeaders=List-Unsubscribe&metadataHeaders=Precedence";
+  const ahora = Date.now();
+  const clave = (id: string) => `${cuenta}:${id}`;
+  const faltan = ids.filter((id) => {
+    const v = vistos.get(clave(id));
+    return !v || ahora - v.t > VIDA_RESUMEN;
+  });
+  for (let i = 0; i < faltan.length; i += 10) {
     const lote = await Promise.all(
-      ids
+      faltan
         .slice(i, i + 10)
         .map((id) =>
           json(token, `${GMAIL}/messages/${encodeURIComponent(id)}?${q}`),
@@ -315,10 +325,10 @@ async function resumenesGmail(
     );
     for (const m of lote) {
       const c = desdeGmail(m, cuenta);
-      if (c) out.push(c);
+      if (c) vistos.set(clave(c.id), { t: ahora, c });
     }
   }
-  return out;
+  return ids.flatMap((id) => vistos.get(clave(id))?.c ?? []);
 }
 
 export async function correosGoogle(

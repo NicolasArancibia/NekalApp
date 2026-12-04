@@ -1,18 +1,22 @@
 import { AppData, Item, newItem } from "../model";
 import type { Cerebro } from "../agente/tipos";
 import type { CorreoCompleto, CorreoResumen } from "./tipos";
+import { type RazonRegla, type ReglasCorreo, reglaDe } from "./importancia";
 
 // Neka y el correo (spec H3 §6.5). Puro salvo `clasificar`, que recibe el
 // cerebro. Para ordenar, Neka ve solo remitente, asunto y primeras líneas; el
 // texto completo, solo cuando se le pide un borrador.
 
-export type Razon = "pide" | "pregunta" | "fecha" | "relacionado" | "nada";
+// «persona» y «universidad» las deciden las reglas (importancia.ts), no Neka.
+export type Razon =
+  "pide" | "pregunta" | "fecha" | "relacionado" | "nada" | RazonRegla;
 export type Clase = { razon: Razon; fecha?: string; sobre?: string };
 export type Borrador = {
   texto: string;
   evento?: { titulo: string; inicio: string; minutos: number };
 };
 
+// Las razones que Neka puede elegir.
 const RAZONES: Razon[] = ["pide", "pregunta", "fecha", "relacionado", "nada"];
 const LOTE = 25;
 const EXTRACTO = 300;
@@ -95,7 +99,8 @@ Te pueden pedir dos cosas:
 - "pregunta": espera una respuesta de la persona.
 - "fecha": trae una fecha, una cita o un evento.
 - "relacionado": tiene que ver con algo de Nekal (sus eventos, tareas o mesas); en "sobre" di con qué, en pocas palabras («tu reunión de hoy»).
-- "nada": promociones, avisos automáticos, boletines o cosas que no requieren nada.
+- "nada": promociones, avisos automáticos, boletines o cosas que no requieren nada. Lo que mandan empresas, tiendas, redes sociales y aplicaciones (LinkedIn, Steam, Falabella, ChatGPT, Claude, etc.) es siempre "nada", aunque tenga un tono personal.
+Sé consistente: el mismo tipo de correo recibe siempre la misma razón.
 Si hay una fecha, va en "fecha" como AAAA-MM-DD o AAAA-MM-DDTHH:mm, en hora local.
 2) Escribir un borrador de respuesta: breve, cálido, en el idioma del correo, firmado con el nombre de la persona, sin inventar datos que no estén en el correo o en la indicación.
 Responde siempre solo con el JSON que se pide, sin texto alrededor.`;
@@ -160,31 +165,66 @@ export function leerClasificacion(
   return out;
 }
 
-// Clasifica solo lo que la memoria no tiene. Si Neka falla, la memoria no cambia.
+// Clasifica solo lo que la memoria no tiene. Primero deciden las reglas: el ruido
+// queda en «nada» sin preguntarle a Neka, y una persona o la universidad siguen
+// siendo importantes aunque Neka diga «nada». Si Neka falla, las reglas igual valen.
 export async function clasificar(o: {
   cerebro: Cerebro;
   correos: CorreoResumen[];
   data: AppData;
   ahora: number;
   memoria: Map<string, Clase>;
+  reglas?: ReglasCorreo;
 }): Promise<{ fallo: boolean }> {
-  const nuevos = o.correos.filter((c) => !o.memoria.has(clave(c)));
+  const forzadas = new Map<string, Clase>();
+  const paraNeka: CorreoResumen[] = [];
+  for (const c of o.correos) {
+    if (o.memoria.has(clave(c))) continue;
+    const r = o.reglas ? reglaDe(c, o.reglas) : null;
+    if (r?.tipo === "ruido") o.memoria.set(clave(c), { razon: "nada" });
+    else {
+      if (r) forzadas.set(clave(c), { razon: r.razon });
+      paraNeka.push(c);
+    }
+  }
+  const guardarReglas = () => {
+    for (const c of paraNeka)
+      if (!o.memoria.has(clave(c)) && forzadas.has(clave(c)))
+        o.memoria.set(clave(c), forzadas.get(clave(c))!);
+  };
   try {
-    for (let i = 0; i < nuevos.length; i += LOTE) {
-      const lote = nuevos.slice(i, i + LOTE);
+    for (let i = 0; i < paraNeka.length; i += LOTE) {
+      const lote = paraNeka.slice(i, i + LOTE);
       const r = await o.cerebro
         .sesion(INSTRUCCIONES_CORREO, [], [])
         .enviar(pedidoClasificar(lote, o.data, o.ahora));
       const m = leerClasificacion(r.texto, lote.map(clave));
-      if (!m) return { fallo: true };
-      for (const c of lote)
-        o.memoria.set(clave(c), m.get(clave(c)) ?? { razon: "nada" });
+      if (!m) {
+        guardarReglas();
+        return { fallo: true };
+      }
+      for (const c of lote) {
+        const k = clave(c);
+        const clase = m.get(k);
+        const regla = forzadas.get(k);
+        o.memoria.set(
+          k,
+          clase && !(regla && clase.razon === "nada")
+            ? clase
+            : (regla ?? { razon: "nada" }),
+        );
+      }
     }
   } catch {
+    guardarReglas();
     return { fallo: true };
   }
   return { fallo: false };
 }
+
+// Lo ya decidido manda; solo lo que falta se muestra si Neka no pudo ordenar.
+export const esImportante = (c: Clase | undefined, nekaFallo: boolean) =>
+  c ? c.razon !== "nada" : nekaFallo;
 
 function cuando(s: string, ahora: number): string {
   const v = validar(s);
@@ -233,6 +273,10 @@ export function textoRazon(c: Clase, ahora: number): string {
       return c.sobre
         ? `Sobre ${c.sobre.charAt(0).toLowerCase()}${c.sobre.slice(1)}`
         : "Tiene que ver con tus cosas";
+    case "persona":
+      return "De una persona";
+    case "universidad":
+      return "De tu universidad";
     default:
       return "";
   }

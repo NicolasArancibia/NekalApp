@@ -55,6 +55,7 @@ const build = spawnSync(
     "src/utils/conexiones/espejo.ts",
     "src/utils/conexiones/sincronizar.ts",
     "src/utils/conexiones/correo.ts",
+    "src/utils/conexiones/importancia.ts",
     "src/utils/conexiones/correoNeka.ts",
     "src/utils/conexiones/bandeja.ts",
     "src/utils/conexiones/servidor.ts",

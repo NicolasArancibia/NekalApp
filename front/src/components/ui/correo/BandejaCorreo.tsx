@@ -122,8 +122,10 @@ export default function BandejaCorreo() {
               {correo.estado === "listo" && (
                 <Txt variant="callout" tone="secondary">
                   {correo.nekaFallo
-                    ? "Neka no pudo ordenar tu correo; te muestro todo lo principal."
-                    : "El resto lo dejé aparte."}
+                    ? "Neka no pudo ordenar todo tu correo; lo que no pude decidir lo muestro como importante."
+                    : correo.actualizando
+                      ? "Buscando correos nuevos…"
+                      : "El resto lo dejé aparte."}
                 </Txt>
               )}
             </View>
