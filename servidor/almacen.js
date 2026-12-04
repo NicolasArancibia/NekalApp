@@ -1,4 +1,5 @@
-// Una llave cifrada por persona, en su propio archivo (fuera de la web).
+// Las llaves de una persona, cifradas, en un solo archivo por uid (fuera de la web).
+// Dentro, un mapa { "proveedor:correo": llave }.
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { cifrar, descifrar } = require("./cifrado");
@@ -9,30 +10,43 @@ function crearAlmacen({ carpeta, clave }) {
   const archivo = (uid) => path.join(carpeta, `${uid}.json`);
   const valido = (uid) => typeof uid === "string" && UID_VALIDO.test(uid);
 
+  async function leerMapa(uid) {
+    if (!valido(uid)) return {};
+    let sobre;
+    try {
+      sobre = await fs.readFile(archivo(uid), "utf8");
+    } catch {
+      return {};
+    }
+    return JSON.parse(descifrar(sobre, clave));
+  }
+
+  async function escribirMapa(uid, mapa) {
+    if (!valido(uid)) throw new Error("uid");
+    const destino = archivo(uid);
+    if (Object.keys(mapa).length === 0) {
+      await fs.rm(destino, { force: true });
+      return;
+    }
+    await fs.mkdir(carpeta, { recursive: true });
+    const temporal = `${destino}.tmp`;
+    await fs.writeFile(temporal, cifrar(JSON.stringify(mapa), clave), "utf8");
+    await fs.rename(temporal, destino);
+  }
+
   return {
-    async leer(uid) {
-      if (!valido(uid)) return null;
-      let sobre;
-      try {
-        sobre = await fs.readFile(archivo(uid), "utf8");
-      } catch {
-        return null;
-      }
-      return JSON.parse(descifrar(sobre, clave));
+    async leer(uid, cuenta) {
+      return (await leerMapa(uid))[cuenta] ?? null;
     },
-
-    async guardar(uid, llave) {
-      if (!valido(uid)) throw new Error("uid");
-      await fs.mkdir(carpeta, { recursive: true });
-      const destino = archivo(uid);
-      const temporal = `${destino}.tmp`;
-      await fs.writeFile(temporal, cifrar(JSON.stringify(llave), clave), "utf8");
-      await fs.rename(temporal, destino);
+    async guardar(uid, cuenta, llave) {
+      const mapa = await leerMapa(uid);
+      mapa[cuenta] = llave;
+      await escribirMapa(uid, mapa);
     },
-
-    async borrar(uid) {
-      if (!valido(uid)) return;
-      await fs.rm(archivo(uid), { force: true });
+    async borrar(uid, cuenta) {
+      const mapa = await leerMapa(uid);
+      delete mapa[cuenta];
+      await escribirMapa(uid, mapa);
     },
   };
 }
