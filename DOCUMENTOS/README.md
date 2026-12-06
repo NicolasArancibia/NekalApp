@@ -4,6 +4,7 @@ Organización del 15 de octubre de 2026. Los originales se movieron sin modifica
 
 - **V0**: [explicación original en PDF](<V0/INFo_APP.pdf>) y [prototipos de las pantallas iniciales](<V0/PROTOTIPOS>).
 - **V1**: [guía de lectura](<V1/README.md>), funcionamiento y plan histórico de la versión construida.
+- **ROADMAP-FULLPROYECT**: [recorrido completo del proyecto](<ROADMAP-FULLPROYECT.md>), desde el anteproyecto hasta hoy: orden, cambios de rumbo y cifras.
 - **RECURSOS_COMPARTIDOS / POSES_NEKA**: [18 poses originales de Neka](<RECURSOS_COMPARTIDOS/POSES_NEKA>). Son archivos de documentación; las imágenes utilizadas por la app permanecen en front/assets.
 
 La descripción general, conexiones y reglas de organización están en [PROYECTO](<../PROYECTO/README.md>). La investigación del mapa está en [IDEAS_ESPACIODETRABAJO](<../IDEAS_ESPACIODETRABAJO/README.md>).
