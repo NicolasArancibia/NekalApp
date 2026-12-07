@@ -8,7 +8,8 @@ import { DiaPolvo, Rachas, semanas12Polvo } from "./progreso/dias";
 import { Hechos, hechosDe } from "./progreso/logros";
 import { RatingMesa, ratings } from "./progreso/mesas";
 import { Nivel, nivelDe } from "./progreso/nivel";
-import { polvoSemana, rachaDePolvo, totalPolvo } from "./progreso/polvo";
+import { polvoSemana, totalPolvo } from "./progreso/polvo";
+import { rachaDeVisitas } from "./progreso/visitas";
 
 export type Progreso = {
   hoy: string;
@@ -37,7 +38,7 @@ export function useProgreso(): Progreso {
       puntos,
       nivel: nivelDe(puntos),
       semanas12: semanas12Polvo(data, now),
-      rachas: rachaDePolvo(data, now),
+      rachas: rachaDeVisitas(data, now),
       puntosSemana: polvoSemana(data, now),
       desde,
       mesas: ratings(data, now),

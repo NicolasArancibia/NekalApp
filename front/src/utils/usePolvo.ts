@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { useApp } from "./AppContext";
+import { anotarVisita, visitoHoy } from "./progreso/visitas";
 import {
   ganarPolvo,
   pendientesDePolvo,
@@ -25,9 +26,12 @@ export function usePolvo(): void {
   }, []);
   useEffect(() => {
     if (!puedeGanarPolvo(cloudStatus, ready)) return;
-    if (!pendientesDePolvo(data, Date.now()).length) return;
+    const ahora = Date.now();
+    // La racha cuenta los días que abres Nekal (7/12): se anota una vez al día.
+    const falta = !visitoHoy(data, ahora);
+    if (!falta && !pendientesDePolvo(data, ahora).length) return;
     try {
-      change((d) => ganarPolvo(d, Date.now()));
+      change((d) => ganarPolvo(anotarVisita(d, ahora), ahora));
     } catch {
       // Datos cargando o importación en curso: se intenta de nuevo después.
     }

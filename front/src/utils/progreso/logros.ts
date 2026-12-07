@@ -1,7 +1,8 @@
 import { AppData, LogroId } from "../model";
 import { CONECTANDO, SINCRONIZANDO } from "../estadosNube";
 import { nivelDe, puntosParaNivel } from "./nivel";
-import { cosasComidas, rachaDePolvo, totalPolvo } from "./polvo";
+import { cosasComidas, totalPolvo } from "./polvo";
+import { rachaDeVisitas } from "./visitas";
 
 // Logros (spec E §6 y F, rehechos en V2/J): 21 iguales para todas las cuentas.
 // Los ya vistos nunca se pierden.
@@ -16,7 +17,7 @@ export type Logro = {
   pista?: string;
 };
 export type Hechos = {
-  record: number; // mejor racha de días con polvo
+  record: number; // mejor racha de días abriendo Nekal (escudo semanal)
   cosasComidas: number; // cosas que se comió el centro
   cuentas: number; // cuentas de Google u Outlook conectadas
   puntos: number; // polvo estelar
@@ -42,7 +43,7 @@ const racha = (n: number): Logro => ({
   nombre: `Racha de ${n} días`,
   corto: `Racha de ${n} días`,
   icono: "flame-outline",
-  frase: `El centro se comió algo ${n} días seguidos.`,
+  frase: `Abriste Nekal ${n} días seguidos.`,
 });
 // «comidas-N» cuenta las cosas que se comió el centro. Antes era «listas-N» (puntaje
 // por «hecho»): se cambió el id para que nadie herede un logro con otro significado.
@@ -131,7 +132,7 @@ export const logrosVigentes = (ids: LogroId[]): LogroId[] =>
 export function hechosDe(d: AppData, now: number, amigos = 0): Hechos {
   const puntos = totalPolvo(d);
   return {
-    record: rachaDePolvo(d, now).record,
+    record: rachaDeVisitas(d, now).record,
     cosasComidas: cosasComidas(d),
     cuentas: d.conexiones.cuentas.length,
     puntos,

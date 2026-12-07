@@ -25,6 +25,7 @@ const build = spawnSync(
     "src/utils/acomodo/tiempo.ts",
     "src/utils/acomodo/particulas.ts",
     "src/utils/progreso/polvo.ts",
+    "src/utils/progreso/visitas.ts",
     "src/utils/acomodo/centro.ts",
     "src/utils/introEspacio.ts",
     "src/utils/guiaEspacio.ts",
@@ -140,6 +141,7 @@ require("./pasado.cjs");
 require("./formas.cjs");
 require("./progreso.cjs");
 require("./polvo.cjs");
+require("./visitas.cjs");
 require("./origen.cjs");
 require("./diasPolvo.cjs");
 require("./amigos.cjs");

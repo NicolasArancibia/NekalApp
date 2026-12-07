@@ -287,7 +287,9 @@ export function mergeOperation(
       // El polvo estelar (V2/J) va aparte: se une por clave (una cosa paga una sola vez)
       // y no entra en esta comparación, así no choca con lo cobrado por «hecho» desde
       // otro dispositivo o desde una versión anterior.
-      const esPolvo = (r: Reward) => r.key.endsWith(":polvo");
+      // Las visitas (racha, 7/12) se unen igual: una por día y clave.
+      const esPolvo = (r: Reward) =>
+        r.key.endsWith(":polvo") || r.key.endsWith(":visita");
       const sinPolvo = (v: Value): Value => ({
         ...v,
         entries: v.entries.filter((r: Reward) => !esPolvo(r)),
