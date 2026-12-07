@@ -53,3 +53,10 @@ Pendiente:
 - Los eventos de Canvas sí cuentan en Tiempo libre (son horas ocupadas), aunque no en progreso ni en los choques de Neka.
 
 Privacidad: actualizada en `legal.ts`, `public/privacidad.html` e `I_TERMINOS_Y_PRIVACIDAD.md` (la frase sobre el enlace de Canvas).
+
+## Subida de Canvas (7/12/2026)
+
+- **Servidor (cPanel, `nekal-api`):** subido `servidor-canvas.zip` con el Administrador de archivos, descomprimido en la carpeta de la app y reiniciada `beta.nekal.cl/api`. Comprobado desde fuera: `/api/salud` ok; `/api/canvas` responde 401 sin sesión (antes 404).
+- **Beta:** compilada con `EXPO_PUBLIC_API_URL=https://beta.nekal.cl/api` (en la línea de comando, no en `.env.local`) y subida con `subir.py beta`. El paquete servido contiene la dirección de la API.
+- **Pendiente:** probar de punta a punta con una cuenta real (sin hacerlo en modo invitado, según las reglas de prueba). `front/.env.local` sigue sin la dirección de la API: hay que agregarla para las próximas compilaciones.
+- **Efecto en beta:** con la dirección de la API, Google y Outlook también usan el servidor (así estaba previsto en V2/N).
