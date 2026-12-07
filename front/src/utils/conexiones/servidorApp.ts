@@ -105,6 +105,7 @@ export async function guardarEnlaceCanvas(url: string): Promise<"ok" | "enlace" 
 
 // Lee el calendario de Canvas (texto .ics) o null si no hay enlace o no se pudo leer.
 export async function leerIcsCanvas(): Promise<string | null> {
+  if (!servidor.activo) return null;
   const token = await tokenSesion();
   if (!token) return null;
   try {

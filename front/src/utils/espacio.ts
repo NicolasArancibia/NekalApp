@@ -46,12 +46,11 @@ export const esEvento = (i: Item) =>
   i.type === "Evento" || i.type === "Visita" || i.type === "Meeting";
 
 // De qué cuenta externa viene un ítem (para su logo); null si es tuyo.
-export const logoDeItem = (i: Item): "google" | "outlook" | null =>
-  esExterno(i)
-    ? i.origen?.proveedor === "google"
-      ? "google"
-      : "outlook"
-    : null;
+export const logoDeItem = (i: Item): "google" | "outlook" | "canvas" | null => {
+  if (!esExterno(i)) return null;
+  if (i.origen?.proveedor === "canvas") return "canvas";
+  return i.origen?.proveedor === "google" ? "google" : "outlook";
+};
 export const ocupaTiempo = (i: Item) => !i.origen?.diaCompleto;
 export function estaAtrasada(i: Item, now: number): boolean {
   const f = fechaDe(i);

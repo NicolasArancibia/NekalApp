@@ -3,9 +3,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { color, radius, size } from "../../../styles/theme";
 import type { Proveedor } from "../../../utils/conexiones/tipos";
 
-export const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
+export const NOMBRE_PROVEEDOR: Record<Proveedor | "canvas", string> = {
   google: "Google",
   microsoft: "Outlook",
+  canvas: "Canvas",
 };
 
 // Logo de la cuenta en una ficha blanca (maqueta H/05). Decorativo: el nombre va al lado.
@@ -13,7 +14,7 @@ export default function LogoCuenta({
   proveedor,
   chico = false,
 }: {
-  proveedor: Proveedor;
+  proveedor: Proveedor | "canvas";
   chico?: boolean;
 }) {
   const lado = chico ? 26 : 42;
@@ -32,7 +33,13 @@ export default function LogoCuenta({
       }}
     >
       <Ionicons
-        name={proveedor === "google" ? "logo-google" : "logo-microsoft"}
+        name={
+          proveedor === "google"
+            ? "logo-google"
+            : proveedor === "canvas"
+              ? "school-outline"
+              : "logo-microsoft"
+        }
         size={chico ? 15 : size.icon}
         color={color.ink}
       />

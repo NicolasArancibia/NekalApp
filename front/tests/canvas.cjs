@@ -100,3 +100,38 @@ test("canvas: un evento sin fin dura 0 minutos, no falla", () => {
   );
   assert.equal(f.minutos, 0);
 });
+
+const ci = require("../.test-build/conexiones/canvasItems.js");
+// Ahora: 1 de diciembre de 2026 a mediodía, hora local (ventana de 14 días atrás y 60 adelante).
+const ahora = new Date(2026, 11, 1, 12).getTime();
+const cal = (...eventos) => ics(...eventos.flatMap((l) => ["BEGIN:VEVENT", ...l, "END:VEVENT"]));
+
+test("canvas en el calendario: arma ítems de solo lectura con su origen Canvas", () => {
+  const [it] = ci.itemsDeCanvas(cal(["UID:t1", "SUMMARY:Entrega", "DTSTART:20261210T150000Z", "DTEND:20261210T160000Z"]), ahora);
+  assert.equal(it.id, "canvas:t1");
+  assert.equal(it.title, "Entrega");
+  assert.equal(it.scheduledAt, "2026-12-10T15:00:00.000Z");
+  assert.equal(it.duration, 60);
+  assert.equal(it.origen.proveedor, "canvas");
+  assert.equal(it.origen.creadoEn, "fuera");
+  assert.equal(it.origen.soloLectura, true);
+});
+
+test("canvas en el calendario: deja fuera los cancelados y lo que cae fuera de la ventana", () => {
+  const items = ci.itemsDeCanvas(
+    cal(
+      ["UID:ok", "DTSTART:20261210T150000Z"],
+      ["UID:cancelado", "STATUS:CANCELLED", "DTSTART:20261210T150000Z"],
+      ["UID:viejo", "DTSTART:20260101T150000Z"],
+    ),
+    ahora,
+  );
+  assert.deepEqual(items.map((i) => i.id), ["canvas:ok"]);
+});
+
+test("canvas en el calendario: un día completo no ocupa horas", () => {
+  const [it] = ci.itemsDeCanvas(cal(["UID:f", "SUMMARY:Feriado", "DTSTART;VALUE=DATE:20261208"]), ahora);
+  assert.equal(it.origen.diaCompleto, true);
+  assert.equal(it.scheduledAt, "");
+  assert.equal(it.startDate, "2026-12-08");
+});

@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { TabParamList } from "../navigation/TabNavigator";
 import { useApp } from "../utils/AppContext";
+import { useCanvasItems } from "../utils/useCanvas";
 import {
   Item,
   ItemType,
@@ -85,7 +86,16 @@ export default function Calendario({
   route,
   navigation,
 }: BottomTabScreenProps<TabParamList, "Calendario">) {
-  const { data } = useApp();
+  const { data: datosNekal } = useApp();
+  // Los eventos de Canvas se suman solo para mostrarlos: no se guardan ni se cambian.
+  const canvas = useCanvasItems();
+  const data = useMemo(
+    () =>
+      canvas.length
+        ? { ...datosNekal, items: [...datosNekal.items, ...canvas] }
+        : datosNekal,
+    [datosNekal, canvas],
+  );
   const { toggle, error } = useToggleDone();
   const neka = useNeka();
   const now = useNow();

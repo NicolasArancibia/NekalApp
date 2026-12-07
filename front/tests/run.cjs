@@ -10,6 +10,7 @@ const build = spawnSync(
     "src/utils/agenda.ts",
     "src/utils/libre.ts",
     "src/utils/conexiones/canvas.ts",
+    "src/utils/conexiones/canvasItems.ts",
     "src/utils/atrasadas.ts",
     "src/utils/prefsEspacio.ts",
     "src/utils/storage.ts",

@@ -15,7 +15,8 @@ export type Conexiones = {
 // De dónde viene un ítem del espejo (spec H3 §5.2). `firma`: los campos
 // espejados la última vez que ambos lados quedaron iguales.
 export type Origen = {
-  proveedor: Proveedor;
+  // «canvas»: calendario de Canvas (solo lectura, se muestra en el calendario sin guardarse).
+  proveedor: Proveedor | "canvas";
   cuenta: string;
   calendario: string;
   idExterno: string;
