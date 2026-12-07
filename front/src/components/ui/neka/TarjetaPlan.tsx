@@ -1,15 +1,16 @@
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { PressableScale, Tag, Txt } from "../base";
+import { Button, PressableScale, Tag, Txt } from "../base";
 import type { TagTone } from "../base";
 import { color, radius, size, space } from "../../../styles/theme";
 import type { EstadoVisible } from "../../../utils/agente/mensajes";
 
-const ETIQUETA: Record<EstadoVisible, [string, TagTone]> = {
+const ETIQUETA: Record<EstadoVisible | "deshecho", [string, TagTone]> = {
   pendiente: ["Pendiente", "primary"],
   aceptado: ["Aceptado", "neutral"],
   descartado: ["Descartado", "neutral"],
   vencido: ["Ya no está disponible", "neutral"],
+  deshecho: ["Deshecho", "neutral"],
 };
 
 // Cada plan queda en el chat como una tarjetita; la pendiente reabre la hoja.
@@ -17,10 +18,13 @@ export default function TarjetaPlan({
   resumen,
   estado,
   onAbrir,
+  onDeshacer,
 }: {
   resumen: string;
-  estado: EstadoVisible;
+  estado: EstadoVisible | "deshecho";
   onAbrir: () => void;
+  // Solo para un plan aceptado en esta sesión (7/12).
+  onDeshacer?: () => void;
 }) {
   const [texto, tono] = ETIQUETA[estado];
   const contenido = (
@@ -64,6 +68,14 @@ export default function TarjetaPlan({
         </PressableScale>
       ) : (
         contenido
+      )}
+      {estado === "aceptado" && onDeshacer && (
+        <Button
+          title="Deshacer"
+          variant="plain"
+          small
+          onPress={onDeshacer}
+        />
       )}
     </View>
   );

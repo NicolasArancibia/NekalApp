@@ -83,8 +83,17 @@ function ChatConNeka() {
             <TarjetaPlan
               key={m.id}
               resumen={m.plan}
-              estado={estadoVisible(m, neka.pendienteId)}
+              estado={
+                neka.deshecho(m.id)
+                  ? "deshecho"
+                  : estadoVisible(m, neka.pendienteId)
+              }
               onAbrir={() => neka.abrirPlan(m.id)}
+              onDeshacer={
+                neka.puedeDeshacer(m.id)
+                  ? () => neka.deshacer(m.id)
+                  : undefined
+              }
             />
           ) : (
             <ChatMessage

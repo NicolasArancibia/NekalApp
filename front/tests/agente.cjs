@@ -743,3 +743,42 @@ test("contexto: lista los choques que la agenda marca", () => {
   const sin = { ...d, items: [d.items[2]] };
   assert.ok(!cx.contexto(sin, now).includes("Choques"));
 });
+
+// ——— Deshacer un plan aceptado (7/12) ———
+const despuesDe = (d, p, marcados = p.pasos.map(() => true)) => {
+  const a = pl.aceptar(d, p, marcados, now);
+  return { a, x: pl.paraDeshacer(d, a) };
+};
+test("deshacer: vuelve a dejar lo que Neka movió", () => {
+  const d = datos();
+  const { a, x } = despuesDe(d, plan(mover("gym", 9, 50)));
+  assert.equal(de(a, "gym").scheduledAt, ti(9, 50));
+  const b = pl.deshacerPlan(a, x, now + 60000);
+  assert.equal(de(b, "gym").scheduledAt, ti(9, 30));
+  // «compra» no lo tocó el plan: queda igual.
+  assert.deepEqual(de(b, "compra"), de(d, "compra"));
+});
+test("deshacer: lo que Neka creó va a la papelera y lo borrado vuelve", () => {
+  const nueva = cosa("nueva", { scheduledAt: ti(15), duration: 30 });
+  const { a, x } = despuesDe(
+    datos(),
+    plan(
+      paso({ tipo: "crear", item: nueva }, "Crear"),
+      paso({ tipo: "borrar", id: "compra" }, "Borrar", { compra: viejo }),
+    ),
+  );
+  assert.ok(de(a, "compra").deletedAt);
+  const b = pl.deshacerPlan(a, x, now + 60000);
+  assert.ok(de(b, "nueva").deletedAt);
+  assert.equal(de(b, "compra").deletedAt, "");
+});
+test("deshacer: si después cambiaste esa cosa, no se deshace nada", () => {
+  const { a, x } = despuesDe(datos(), plan(mover("gym", 9, 50)));
+  assert.throws(() => pl.deshacerPlan(editada(a, "gym"), x, now + 60000), {
+    message: "Cambiaste algo de este plan después de aceptarlo; ya no se puede deshacer.",
+  });
+});
+test("deshacer: un plan sin cambios no tiene nada que deshacer", () => {
+  const d = datos();
+  assert.deepEqual(pl.paraDeshacer(d, d).cambios, []);
+});

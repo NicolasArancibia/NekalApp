@@ -18,7 +18,13 @@ import * as Speech from "expo-speech";
 import { useApp } from "./AppContext";
 import { crearCerebro } from "./agente/cerebro";
 import { Contestacion, MENSAJES, conversar, oir } from "./agente/conversar";
-import { Plan, aceptar as aceptarPlan } from "./agente/plan";
+import {
+  Deshacer,
+  Plan,
+  aceptar as aceptarPlan,
+  deshacerPlan,
+  paraDeshacer,
+} from "./agente/plan";
 import {
   agregar,
   marcarPlan,
@@ -57,6 +63,10 @@ export type Neka = {
   empezarGrabar(origen: Origen): Promise<void>;
   soltar(): Promise<void>;
   aceptar(marcados: boolean[]): void;
+  // Deshacer un plan aceptado en esta sesión (7/12); vive en memoria.
+  puedeDeshacer(mensajeId: string): boolean;
+  deshecho(mensajeId: string): boolean;
+  deshacer(mensajeId: string): void;
   descartar(): void;
   repetir(): void; // descarta el plan pendiente y repite la última pregunta con la agenda de ahora
   leer(texto: string): void;
@@ -82,6 +92,10 @@ export function NekaProvider({ children }: { children: ReactNode }) {
   const [voz, setVozState] = useState(true);
   const [turno, setTurno] = useState<TurnoNeka | null>(null);
   const [pendienteId, setPendienteId] = useState<string | null>(null);
+  const [deshacibles, setDeshacibles] = useState<Record<string, Deshacer>>(
+    {},
+  );
+  const [deshechos, setDeshechos] = useState<string[]>([]);
   const [hoja, setHoja] = useState(false);
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
@@ -264,12 +278,29 @@ export function NekaProvider({ children }: { children: ReactNode }) {
     if (!turno?.plan || !pendienteId) return;
     const plan = turno.plan,
       id = pendienteId;
-    const ok = guardar((d) =>
-      marcarPlan(aceptarPlan(d, plan, marcados, Date.now()), id, "aceptado"),
-    );
+    let paraUndo: Deshacer | null = null;
+    const ok = guardar((d) => {
+      const hecho = aceptarPlan(d, plan, marcados, Date.now());
+      paraUndo = paraDeshacer(d, hecho);
+      return marcarPlan(hecho, id, "aceptado");
+    });
     if (!ok) return;
+    const x = paraUndo as Deshacer | null;
+    if (x && (x.cambios.length || x.gruposNuevos.length))
+      setDeshacibles((m) => ({ ...m, [id]: x }));
     setPendienteId(null);
     setHoja(false);
+    setError("");
+  };
+  const deshacer = (mensajeId: string) => {
+    const x = deshacibles[mensajeId];
+    if (!x) return;
+    const ok = guardar((d) =>
+      marcarPlan(deshacerPlan(d, x, Date.now()), mensajeId, "descartado"),
+    );
+    if (!ok) return;
+    setDeshacibles(({ [mensajeId]: _, ...resto }) => resto);
+    setDeshechos((s) => [...s, mensajeId]);
     setError("");
   };
   const descartar = () => {
@@ -312,6 +343,9 @@ export function NekaProvider({ children }: { children: ReactNode }) {
         empezarGrabar,
         soltar,
         aceptar,
+        puedeDeshacer: (id) => !!deshacibles[id],
+        deshecho: (id) => deshechos.includes(id),
+        deshacer,
         descartar,
         repetir,
         leer: leerEnVoz,

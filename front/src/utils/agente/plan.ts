@@ -186,3 +186,52 @@ export function aceptar(
     );
   return data;
 }
+
+// ── Deshacer un plan aceptado (7/12) ─────────────────────────────────────────
+// Se guarda (en memoria) cómo estaba cada cosa que el plan cambió o creó. Deshacer
+// solo funciona si nadie la volvió a cambiar después: si no, no toca nada.
+export type Deshacer = {
+  cambios: { id: string; antes: Item | null; updatedAt: string }[];
+  gruposNuevos: string[];
+};
+
+export function paraDeshacer(antes: AppData, despues: AppData): Deshacer {
+  const previos = new Map(antes.items.map((i) => [i.id, i]));
+  const cambios = despues.items
+    .filter((i) => {
+      const p = previos.get(i.id);
+      return !p || JSON.stringify(p) !== JSON.stringify(i);
+    })
+    .map((i) => ({
+      id: i.id,
+      antes: previos.get(i.id) ?? null,
+      updatedAt: i.updatedAt,
+    }));
+  const grupos = new Set(antes.groups.map((g) => g.id));
+  return {
+    cambios,
+    gruposNuevos: despues.groups.filter((g) => !grupos.has(g.id)).map((g) => g.id),
+  };
+}
+
+export function deshacerPlan(d: AppData, x: Deshacer, now: number): AppData {
+  const actuales = new Map(d.items.map((i) => [i.id, i]));
+  if (x.cambios.some((c) => actuales.get(c.id)?.updatedAt !== c.updatedAt))
+    throw new Error(
+      "Cambiaste algo de este plan después de aceptarlo; ya no se puede deshacer.",
+    );
+  const cuando = new Date(now).toISOString();
+  const porId = new Map(x.cambios.map((c) => [c.id, c.antes]));
+  return {
+    ...d,
+    items: d.items.map((i) => {
+      if (!porId.has(i.id)) return i;
+      const antes = porId.get(i.id);
+      // Lo que creó el plan va a la papelera; lo demás vuelve a como estaba.
+      return antes
+        ? { ...antes, updatedAt: cuando }
+        : { ...i, deletedAt: cuando, updatedAt: cuando };
+    }),
+    groups: d.groups.filter((g) => !x.gruposNuevos.includes(g.id)),
+  };
+}
