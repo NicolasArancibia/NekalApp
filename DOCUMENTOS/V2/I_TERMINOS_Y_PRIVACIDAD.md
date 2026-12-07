@@ -56,7 +56,7 @@ Estos términos se rigen por las leyes de Chile.
 
 Si creas una cuenta, tus datos se guardan en Firebase (Google): Auth para tu correo y contraseña, y Firestore para lo demás. Solo tú puedes leer tu parte privada.
 
-Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, tu polvo estelar y logros, y tus ajustes (nombre, roles, horario del día y avisos).
+Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, tu polvo estelar y logros, los días que abres Nekal (para la racha), y tus ajustes (nombre, roles, horario del día y avisos).
 
 En «settings/conexiones» guardamos solo qué cuentas conectaste: proveedor (Google o Microsoft), correo, nombre y desde cuándo; si ya te ofrecimos conectar, y en qué cuentas copiar lo que creas. Nunca los pases de acceso.
 
