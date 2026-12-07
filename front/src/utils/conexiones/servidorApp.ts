@@ -91,3 +91,36 @@ export function errorDeVuelta(motivo: string): "cancelado" | "state" | "red" {
   if (motivo === "state" || motivo === "reusado") return "state";
   return "red";
 }
+
+// Enlace de calendario de Canvas (V2/H6): se guarda cifrado en el servidor.
+export async function guardarEnlaceCanvas(url: string): Promise<"ok" | "enlace" | "sesion" | "red"> {
+  const token = await tokenSesion();
+  if (!token) return "sesion";
+  try {
+    return await servidor.guardarCanvas(token, url);
+  } catch {
+    return "red";
+  }
+}
+
+// Lee el calendario de Canvas (texto .ics) o null si no hay enlace o no se pudo leer.
+export async function leerIcsCanvas(): Promise<string | null> {
+  const token = await tokenSesion();
+  if (!token) return null;
+  try {
+    return await servidor.leerCanvas(token);
+  } catch {
+    return null;
+  }
+}
+
+export async function quitarEnlaceCanvas(): Promise<boolean> {
+  const token = await tokenSesion();
+  if (!token) return false;
+  try {
+    await servidor.borrarCanvas(token);
+    return true;
+  } catch {
+    return false;
+  }
+}

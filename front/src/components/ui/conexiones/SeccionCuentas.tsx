@@ -7,7 +7,9 @@ import { googleDisponible } from "../../../utils/conexiones/google";
 import { microsoftDisponible } from "../../../utils/conexiones/microsoft";
 import { useApp } from "../../../utils/AppContext";
 import { claveCuenta } from "../../../utils/conexiones/estado";
+import { servidor } from "../../../utils/conexiones/servidorApp";
 import { Button, Chip, Txt } from "../base";
+import BloqueCanvas from "./BloqueCanvas";
 import FilaCuenta from "./FilaCuenta";
 import { NOMBRE_PROVEEDOR } from "./LogoCuenta";
 
@@ -159,6 +161,7 @@ export default function SeccionCuentas() {
           </View>
         )}
       </View>
+      {servidor.activo && user && <BloqueCanvas />}
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Ionicons
           name="lock-closed-outline"
