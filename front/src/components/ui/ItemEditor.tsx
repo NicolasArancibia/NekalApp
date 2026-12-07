@@ -18,7 +18,7 @@ import {
   saveItem,
   uid,
 } from "../../utils/model";
-import { POLVO_POR_COSA } from "../../utils/progreso/polvo";
+import { POLVO_POR_COSA, TOPE_POLVO_DIA } from "../../utils/progreso/polvo";
 import { color, size, space } from "../../styles/theme";
 import { etiquetaTipo } from "../../utils/etiquetaTipo";
 import { MESAS_ACTIVAS, PUNTAJE_POR_HECHO } from "../../utils/vistasActivas";
@@ -485,7 +485,8 @@ export default function ItemEditor({
               </View>
               <Txt variant="caption" tone="secondary">
                 Cada cosa con fecha suma {POLVO_POR_COSA} de polvo estelar
-                cuando llega su día.
+                cuando llega su día (hasta {POLVO_POR_COSA * TOPE_POLVO_DIA} al
+                día).
               </Txt>
             </Section>
           )}

@@ -32,23 +32,41 @@ export function pendientesDePolvo(d: AppData, now: number): Item[] {
   });
 }
 
+// Tope por día: crear 50 eventos no debe subir de nivel sin hacer nada. Lo que pasa
+// del tope igual se lo come el centro (queda pagado), pero con 0 de polvo.
+export const TOPE_POLVO_DIA = 10;
+
 // Devuelve el mismo objeto si no hay nada nuevo que pagar.
 export function ganarPolvo(d: AppData, now: number): AppData {
-  const nuevos = pendientesDePolvo(d, now);
+  const nuevos = pendientesDePolvo(d, now).sort((a, b) =>
+    fechaDe(a).localeCompare(fechaDe(b)),
+  );
   if (!nuevos.length) return d;
+  const pagadasPorDia = new Map<string, number>();
+  for (const r of d.rewards)
+    if (esDePolvo(r.key) && r.points > 0) {
+      const dia = localDay(new Date(r.at));
+      pagadasPorDia.set(dia, (pagadasPorDia.get(dia) ?? 0) + 1);
+    }
   return {
     ...d,
     rewards: [
       ...d.rewards,
       // `at` es el día de la cosa (cuando llegó), no cuándo se abrió la app: así la
       // racha y el polvo de la semana no dependen de abrir Nekal todos los días.
-      ...nuevos.map((i) => ({
-        key: claveDe(i.id),
-        itemId: i.id,
-        points: POLVO_POR_COSA,
-        at: new Date(fechaDe(i)).toISOString(),
-        reason: RAZON_POLVO,
-      })),
+      ...nuevos.map((i) => {
+        const dia = localDay(new Date(fechaDe(i)));
+        const ya = pagadasPorDia.get(dia) ?? 0;
+        const paga = ya < TOPE_POLVO_DIA;
+        if (paga) pagadasPorDia.set(dia, ya + 1);
+        return {
+          key: claveDe(i.id),
+          itemId: i.id,
+          points: paga ? POLVO_POR_COSA : 0,
+          at: new Date(fechaDe(i)).toISOString(),
+          reason: RAZON_POLVO,
+        };
+      }),
     ],
   };
 }

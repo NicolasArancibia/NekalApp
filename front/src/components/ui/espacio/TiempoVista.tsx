@@ -40,7 +40,7 @@ import { Destino } from "../../../utils/estructura";
 import { haptic } from "../../../utils/haptics";
 import { Item, localDay, saveItem, Workspace } from "../../../utils/model";
 import { PressableScale, Txt } from "../base";
-import { POLVO_POR_COSA } from "../../../utils/progreso/polvo";
+import { POLVO_POR_COSA, TOPE_POLVO_DIA } from "../../../utils/progreso/polvo";
 import { posicionPastilla } from "../../../utils/pastillaPolvo";
 import { Centro } from "../../../utils/prefsEspacio";
 import { atenuado, Foco, PasoIntro } from "../../../utils/introEspacio";
@@ -874,16 +874,18 @@ export default function TiempoVista({
               ) : null;
             })}
             {comiendoHoy &&
-              [...hoyOrden.entries()].map(([id, k]) => (
-                <MasPolvo
-                  key={`polvo-${id}`}
-                  texto={`+${POLVO_POR_COSA}`}
-                  c={c}
-                  retraso={ARRANQUE_COMER + 380 * k + 800}
-                  dx={Math.max(60, caja.w / 2 - 70)}
-                  dy={-(c + 70)}
-                />
-              ))}
+              [...hoyOrden.entries()]
+                .filter(([, k]) => k < TOPE_POLVO_DIA)
+                .map(([id, k]) => (
+                  <MasPolvo
+                    key={`polvo-${id}`}
+                    texto={`+${POLVO_POR_COSA}`}
+                    c={c}
+                    retraso={ARRANQUE_COMER + 380 * k + 800}
+                    dx={Math.max(60, caja.w / 2 - 70)}
+                    dy={-(c + 70)}
+                  />
+                ))}
             {burbujas.map((b) => (
               <BurbujaMas
                 key={`${b.workspaceId}|${b.anillo}`}

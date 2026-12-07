@@ -86,32 +86,53 @@ test("polvo: marcar hecho no cambia nada", () => {
   assert.equal(pv.totalPolvo(hecha), 3);
 });
 test("polvo: una cosa creada después de su día no paga", () => {
-  const vieja = cosa({ id: "v", scheduledAt: en(10, 9), createdAt: en(12, 12) });
-  const delMismoDia = cosa({ id: "m", scheduledAt: en(12, 9), createdAt: en(12, 8) });
+  const vieja = cosa({
+    id: "v",
+    scheduledAt: en(10, 9),
+    createdAt: en(12, 12),
+  });
+  const delMismoDia = cosa({
+    id: "m",
+    scheduledAt: en(12, 9),
+    createdAt: en(12, 8),
+  });
   assert.equal(pv.totalPolvo(pv.ganarPolvo(conCosas(vieja), now)), 0);
   assert.equal(pv.totalPolvo(pv.ganarPolvo(conCosas(delMismoDia), now)), 3);
 });
 test("polvo: lo que llegó antes de INICIO_POLVO no paga", () => {
   const d = conCosas(
-    cosa({ id: "x", scheduledAt: en(1, 9, 0, 2026, 11), createdAt: en(20, 9, 0, 2026, 10) }),
+    cosa({
+      id: "x",
+      scheduledAt: en(1, 9, 0, 2026, 11),
+      createdAt: en(20, 9, 0, 2026, 10),
+    }),
   );
   assert.equal(pv.totalPolvo(pv.ganarPolvo(d, now)), 0);
 });
 test("polvo: el día es el día local (23:50 de hoy paga, 00:10 de mañana no)", () => {
   const tarde = cosa({ id: "t", scheduledAt: en(12, 23, 50) });
   const manana = cosa({ id: "u", scheduledAt: en(13, 0, 10) });
-  assert.deepEqual(pv.pendientesDePolvo(conCosas(tarde, manana), now).map((i) => i.id), ["t"]);
+  assert.deepEqual(
+    pv.pendientesDePolvo(conCosas(tarde, manana), now).map((i) => i.id),
+    ["t"],
+  );
 });
 test("polvo: si se borra antes de llegar no paga; si se borra después, el polvo se queda", () => {
   const borrada = cosa({ id: "b", deletedAt: en(11, 9) });
   assert.equal(pv.totalPolvo(pv.ganarPolvo(conCosas(borrada), now)), 0);
   const pagada = pv.ganarPolvo(conCosas(cosa({ id: "c" })), now);
-  const luego = { ...pagada, items: [{ ...pagada.items[0], deletedAt: en(13, 9) }] };
+  const luego = {
+    ...pagada,
+    items: [{ ...pagada.items[0], deletedAt: en(13, 9) }],
+  };
   assert.equal(pv.totalPolvo(luego), 3);
 });
 test("polvo: cambiar la fecha después de pagar no paga otra vez", () => {
   const pagada = pv.ganarPolvo(conCosas(cosa({ id: "d" })), now);
-  const movida = { ...pagada, items: [{ ...pagada.items[0], scheduledAt: en(11, 9) }] };
+  const movida = {
+    ...pagada,
+    items: [{ ...pagada.items[0], scheduledAt: en(11, 9) }],
+  };
   assert.equal(pv.totalPolvo(pv.ganarPolvo(movida, now)), 3);
 });
 test("polvo: ganarPolvo devuelve el mismo objeto si no hay nada nuevo", () => {
@@ -122,9 +143,27 @@ test("polvo: totalPolvo no cuenta los puntos viejos ni los presupuestos", () => 
   const d = {
     ...m.emptyData(),
     rewards: [
-      { key: "z:budget", itemId: "z", points: 40, at: en(1), reason: "Presupuesto (no suma)" },
-      { key: "k1", itemId: "z", points: 50, at: en(2), reason: "Ítem completado" },
-      { key: "z:polvo", itemId: "z", points: 3, at: en(3), reason: "Polvo estelar" },
+      {
+        key: "z:budget",
+        itemId: "z",
+        points: 40,
+        at: en(1),
+        reason: "Presupuesto (no suma)",
+      },
+      {
+        key: "k1",
+        itemId: "z",
+        points: 50,
+        at: en(2),
+        reason: "Ítem completado",
+      },
+      {
+        key: "z:polvo",
+        itemId: "z",
+        points: 3,
+        at: en(3),
+        reason: "Polvo estelar",
+      },
     ],
   };
   assert.equal(pv.totalPolvo(d), 3);
@@ -154,16 +193,32 @@ const conPolvoLosDias = (...dias) => ({
 
 test("polvo: la racha cuenta días seguidos con polvo y hoy sin polvo no la corta", () => {
   const d = conPolvoLosDias(9, 10, 11); // hoy es el 12 y todavía no hay
-  assert.deepEqual(pv.rachaDePolvo(d, now), { racha: 3, record: 3, hoySuma: false });
+  assert.deepEqual(pv.rachaDePolvo(d, now), {
+    racha: 3,
+    record: 3,
+    hoySuma: false,
+  });
   const conHoy = conPolvoLosDias(9, 10, 11, 12);
-  assert.deepEqual(pv.rachaDePolvo(conHoy, now), { racha: 4, record: 4, hoySuma: true });
+  assert.deepEqual(pv.rachaDePolvo(conHoy, now), {
+    racha: 4,
+    record: 4,
+    hoySuma: true,
+  });
 });
 test("polvo: un día sin polvo corta la racha y el record guarda la mejor", () => {
   const d = conPolvoLosDias(1, 2, 3, 4, 11, 12);
-  assert.deepEqual(pv.rachaDePolvo(d, now), { racha: 2, record: 4, hoySuma: true });
+  assert.deepEqual(pv.rachaDePolvo(d, now), {
+    racha: 2,
+    record: 4,
+    hoySuma: true,
+  });
 });
 test("polvo: sin polvo no hay racha", () => {
-  assert.deepEqual(pv.rachaDePolvo(m.emptyData(), now), { racha: 0, record: 0, hoySuma: false });
+  assert.deepEqual(pv.rachaDePolvo(m.emptyData(), now), {
+    racha: 0,
+    record: 0,
+    hoySuma: false,
+  });
 });
 test("polvo: el polvo de la semana cuenta desde el lunes", () => {
   // Hoy es domingo 12; el lunes de esta semana fue el 6. El 5 es de la semana anterior.
@@ -174,7 +229,13 @@ test("polvo: cosasComidas cuenta solo las recompensas de polvo", () => {
     ...conPolvoLosDias(9, 10),
     rewards: [
       ...conPolvoLosDias(9, 10).rewards,
-      { key: "x:budget", itemId: "x", points: 5, at: en(1), reason: "Presupuesto (no suma)" },
+      {
+        key: "x:budget",
+        itemId: "x",
+        points: 5,
+        at: en(1),
+        reason: "Presupuesto (no suma)",
+      },
     ],
   };
   assert.equal(pv.cosasComidas(d), 2);
@@ -201,7 +262,11 @@ test("polvo: la racha cuenta el día de la cosa, no el día en que se pagó", ()
     ),
     now,
   );
-  assert.deepEqual(pv.rachaDePolvo(d, now), { racha: 3, record: 3, hoySuma: true });
+  assert.deepEqual(pv.rachaDePolvo(d, now), {
+    racha: 3,
+    record: 3,
+    hoySuma: true,
+  });
 });
 test("polvo: el polvo de la semana cuenta el día de la cosa, no el día en que se pagó", () => {
   // El domingo 5 es de la semana anterior aunque se pague hoy.
@@ -219,15 +284,41 @@ test("polvo: pagar polvo y cobrar puntos por hecho (versión vieja) no choca al 
   const base = conCosas(t);
   // La nube ya tiene el polvo; otro dispositivo completa y cobra por hecho.
   const hecho = m.saveItem(base, { ...t, status: "completado" }, now, true);
-  const r1 = sm.mergeOperation(sm.recordsOf(pv.ganarPolvo(base, now)), sm.operation(base, hecho));
+  const r1 = sm.mergeOperation(
+    sm.recordsOf(pv.ganarPolvo(base, now)),
+    sm.operation(base, hecho),
+  );
   assert.deepEqual(r1.conflicts, []);
   const u1 = sm.dataOf(r1.records);
   assert.equal(pv.totalPolvo(u1), 3);
   assert.ok(m.totalPoints(u1) > 3);
   // Al revés: la nube tiene lo cobrado por hecho y otro dispositivo paga el polvo.
-  const r2 = sm.mergeOperation(sm.recordsOf(hecho), sm.operation(base, pv.ganarPolvo(base, now)));
+  const r2 = sm.mergeOperation(
+    sm.recordsOf(hecho),
+    sm.operation(base, pv.ganarPolvo(base, now)),
+  );
   assert.deepEqual(r2.conflicts, []);
   const u2 = sm.dataOf(r2.records);
   assert.equal(pv.totalPolvo(u2), 3);
   assert.ok(m.totalPoints(u2) > 3);
+});
+
+// ——— Tope diario (7/12): crear 50 eventos no sube de nivel sin hacer nada ———
+test("polvo: paga hasta 10 cosas por día (30 de polvo); el resto se come con 0", () => {
+  const muchas = Array.from({ length: 12 }, (_, k) =>
+    cosa({ id: `m${k}`, scheduledAt: en(12, 8, k) }),
+  );
+  const d1 = pv.ganarPolvo(conCosas(...muchas), now);
+  assert.equal(pv.TOPE_POLVO_DIA, 10);
+  assert.equal(pv.totalPolvo(d1), 30);
+  assert.equal(pv.cosasComidas(d1), 12);
+  assert.deepEqual(pv.pendientesDePolvo(d1, now), []);
+  // Una más el mismo día, después: ya no suma.
+  const otra = cosa({ id: "otra", scheduledAt: en(12, 17) });
+  const d2 = pv.ganarPolvo({ ...d1, items: [...d1.items, otra] }, now);
+  assert.equal(pv.totalPolvo(d2), 30);
+  // Otro día tiene su propio tope.
+  const ayer = cosa({ id: "ayer", scheduledAt: en(11, 9) });
+  const d3 = pv.ganarPolvo({ ...d2, items: [...d2.items, ayer] }, now);
+  assert.equal(pv.totalPolvo(d3), 33);
 });

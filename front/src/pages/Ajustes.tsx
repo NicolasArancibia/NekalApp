@@ -454,9 +454,9 @@ export default function Ajustes({
           <Txt>
             El polvo estelar es tu puntaje. Cada cosa con fecha, tuya o de tus
             calendarios, suma 3 cuando llega su día: el centro del Espacio se la
-            come. No hay que hacer nada ni hay topes: ganas el que te toque
-            según cuántas cosas tengas. El polvo sube tu nivel y desbloquea
-            logros.
+            come. No hay que hacer nada. Cada día suma como máximo 30 (10
+            cosas), así llenar la agenda no sube de nivel por sí solo. El polvo
+            sube tu nivel y desbloquea logros.
           </Txt>
         </Disclosure>
       </Section>
