@@ -34,3 +34,22 @@ Pruebas: 543 pasan. Typecheck y build web limpios. Probado en el navegador en mo
 - Planes: **no aplica**.
 - Mega maqueta: **pendiente** la vista «Libre», el rombo urgente y «Deshacer».
 - Sistema de diseño: **pendiente** anotar el gris nuevo y el rombo. `REGISTRO_DE_CAMBIOS.md` tiene cambios sin guardar de otra sesión; se anota cuando esos se guarden, para no mezclarlos.
+
+## Canvas por enlace de calendario (7/12/2026, continuación)
+
+| Parte | Qué hace | Commit |
+|---|---|---|
+| Lector del `.ics` | Convierte el calendario de Canvas a eventos de solo lectura (UTC, zona horaria, día completo, líneas partidas, cancelados). `utils/conexiones/canvas.ts`. | 574950e |
+| Servidor | `POST/GET/DELETE /api/canvas`: el enlace se valida (https, `instructure.com`, `/feeds/calendars/…ics`), se guarda cifrado por persona y nunca vuelve al navegador. No sigue redirecciones. `servidor/canvas.js`. | 574950e |
+| Pantalla | Ajustes → Cuentas conectadas → Canvas: pegar, guardar y quitar el enlace (solo con sesión y servidor). `BloqueCanvas.tsx`. | abb7471 |
+| Calendario | Los eventos de Canvas se suman solo para mostrarlos (`useCanvas.ts`, `canvasItems.ts`), con logo propio (birrete dibujado aquí, no la marca de Canvas). No se guardan ni cuentan para el espejo de Google. | 50acd8f |
+
+Pruebas: front 553 pasan, servidor 43 pasan; typecheck y build web limpios. Calendario en modo invitado: sin errores (los eventos de Canvas solo aparecen con sesión).
+
+Pendiente:
+- **Subir el servidor al cPanel** (`servidor/`). Sin eso, la pantalla de Canvas da «No se pudo guardar». No se ha subido beta con esta parte por eso.
+- Ver en el navegador con sesión real: el bloque de Canvas y el birrete del calendario (no probado visualmente).
+- Tutorial: no cambió ningún paso. Mega maqueta: pendiente la pantalla de Canvas y su logo.
+- Los eventos de Canvas sí cuentan en Tiempo libre (son horas ocupadas), aunque no en progreso ni en los choques de Neka.
+
+Privacidad: actualizada en `legal.ts`, `public/privacidad.html` e `I_TERMINOS_Y_PRIVACIDAD.md` (la frase sobre el enlace de Canvas).

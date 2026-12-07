@@ -77,7 +77,8 @@ export const PRIVACIDAD: SeccionLegal[] = [
       "Tu parte privada guarda: tus cosas (tareas, eventos, notas, ideas, metas, con título, descripción, fechas, lugar y participantes si los escribes), adjuntos que subas, tus espacios y grupos, tus mensajes con Neka, tus pasos, tu polvo estelar y logros, los días que abres Nekal (para la racha), y tus ajustes (nombre, roles, horario del día y avisos).",
       "En «settings/conexiones» guardamos solo qué cuentas conectaste: proveedor (Google o Microsoft), correo, nombre y desde cuándo; si ya te ofrecimos conectar, y en qué cuentas copiar lo que creas. Nunca los pases de acceso.",
       "Para que Google y Outlook sigan conectados sin volver a vincular, un servidor de Nekal guarda una llave de renovación de cada cuenta conectada, cifrada y fuera de la web. Esa llave solo sirve para pedir accesos nuevos a esa cuenta, y se borra cuando desconectas la cuenta.",
-      "Si tu cuenta de Google o Microsoft está conectada, sus eventos se copian a Nekal y quedan guardados como tus cosas, con un enlace al evento original.",
+      "Si tu cuenta de Google o Microsoft está conectada, sus eventos se copian a Nekal y quedan guardados como tus cosas, con un enlace al evento original."+
+      "Si pegas el enlace de calendario de Canvas, lo guardamos cifrado en el servidor de Nekal, lo leemos para mostrar tus eventos (solo lectura: no cambiamos nada en Canvas) y no lo mostramos otra vez; lo puedes quitar cuando quieras.",
     ],
   },
   {
