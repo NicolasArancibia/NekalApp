@@ -60,3 +60,16 @@ Privacidad: actualizada en `legal.ts`, `public/privacidad.html` e `I_TERMINOS_Y_
 - **Beta:** compilada con `EXPO_PUBLIC_API_URL=https://beta.nekal.cl/api` (en la línea de comando, no en `.env.local`) y subida con `subir.py beta`. El paquete servido contiene la dirección de la API.
 - **Pendiente:** probar de punta a punta con una cuenta real (sin hacerlo en modo invitado, según las reglas de prueba). `front/.env.local` sigue sin la dirección de la API: hay que agregarla para las próximas compilaciones.
 - **Efecto en beta:** con la dirección de la API, Google y Outlook también usan el servidor (así estaba previsto en V2/N).
+
+## Cierre (7/12/2026)
+
+**Estado:** la lista de 11 puntos está hecha salvo lo decidido (atrasadas sin cambio, borrar cuenta «todavía no»). Canvas está subido y probado de punta a punta en beta.
+
+- **Prueba real (7/12):** con la cuenta de la autora en beta se guardó el enlace (el campo se vació y dijo «Listo»). Un evento de prueba creado en el calendario de Canvas («Prueba Nekal 1», jue 10/12 15:00) aparece en la agenda de Nekal como «Canvas». El evento sigue en Canvas; se decidió dejarlo.
+- **Servidor:** en vivo en `beta.nekal.cl/api`; `/api/canvas` responde 401 sin sesión.
+- **Lo que queda:**
+  - Mega maqueta v4: la pantalla de Canvas (Ajustes) y el birrete del calendario. Se regenera con `generar-v4.py` tras capturar en modo invitado, no a mano.
+  - Sistema de diseño: anotar el gris nuevo, el rombo urgente, la vista «Libre» y el bloque de Canvas en `REGISTRO_DE_CAMBIOS.md` (ese archivo tenía cambios de otra sesión; no se mezcló).
+  - `front/.env.local` no tiene `EXPO_PUBLIC_API_URL`: la compilación de beta se hizo en la línea de comando. Agregarla antes de la próxima.
+  - Canvas en `www`: no se subió; `www` sigue con la versión anterior.
+  - Canvas no cuenta en progreso ni en los choques de Neka (sí en Tiempo libre).

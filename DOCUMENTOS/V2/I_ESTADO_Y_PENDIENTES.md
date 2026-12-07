@@ -36,6 +36,14 @@ Pruebas: 498 pasan, typecheck y build web limpios. No se pudo probar en el naveg
 
 ---
 
+## Actualización del 7/12 (léela primero)
+
+- **Lista de 11 puntos** (corrida P, `P_REGISTRO_AJUSTES_ENCUESTA.md`): hecha. Canvas avisos cuentan como universidad; gris de contraste; rombo urgente; tope de polvo (10 cosas/día); racha por días abiertos con escudo semanal; «Deshacer» en planes de Neka; vista «Libre». Sin cambio: atrasadas (en Google/Outlook nadie marca hecho) y borrar cuenta («todavía no»).
+- **Canvas por enlace de calendario:** subido y probado. Servidor en cPanel (`nekal-api`, reiniciado); beta compilada con la dirección de la API. Probado con la cuenta de la autora: guardar, leer y ver el evento en la agenda como «Canvas». Solo lectura, cifrado en el servidor, quitable.
+- **Pendiente de Canvas y del diseño:** mega maqueta v4 (pantalla de Canvas y birrete); `SISTEMA_DE_DISENO/REGISTRO_DE_CAMBIOS.md` (tiene cambios de otra sesión).
+- **Pendiente técnico:** `front/.env.local` sin `EXPO_PUBLIC_API_URL`. `www` no se tocó.
+- **Del usuario:** Gemini a cuota paga y cambiar las claves expuestas.
+
 ## Actualización del 1/12 (léela primero; lo de abajo es del 30/11)
 
 **Ramas.** `claude/espacio-ajustes` ya está unida en `espacio-galaxia-app` (commit `0034880`) y el cohete sin fondo quedó en `b4ff278`. `main` sigue en `69a06fb`: **falta mezclar `espacio-galaxia-app` en `main`**. La maqueta 11 quedó fuera del commit (el escáner de secretos la marcó por una fuente de íconos incrustada) y vive solo en `claude/espacio-ajustes`. Beta (`beta.nekal.cl`) tiene el build de `b4ff278`; `www` va atrás.
