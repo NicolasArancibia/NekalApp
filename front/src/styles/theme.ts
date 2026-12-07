@@ -7,7 +7,7 @@ export const color = {
   background: "#FAF8FF",
   surface: "#FFFFFF",
   ink: "#241D38",
-  inkSecondary: "#6F6683",
+  inkSecondary: "#6B6280",
   inkDone: "#776E8A",
   line: "#EEE9F6",
   // Bordes de campos e interruptores apagados (≥ 3:1, WCAG 1.4.11).

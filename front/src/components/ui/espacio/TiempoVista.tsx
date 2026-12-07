@@ -247,7 +247,7 @@ function Punto({
       <Animated.View
         accessible
         accessibilityRole="button"
-        accessibilityLabel={`${item.title}, ${fecha ? diaCorto(localDay(new Date(fecha))) : "sin fecha"}, ${mesa?.name ?? ""}`}
+        accessibilityLabel={`${item.title}${item.priority === "urgente" && !hecho ? ", urgente" : ""}, ${fecha ? diaCorto(localDay(new Date(fecha))) : "sin fecha"}, ${mesa?.name ?? ""}`}
         accessibilityHint={
           enSeleccion
             ? "Toca para elegir"
@@ -308,16 +308,21 @@ function Punto({
             <LogoOrigen origen={logo} size={11} claro={hoy} />
           )}
         </View>
+        {/* Urgente: un rombo con borde, no solo un punto rojo (se distingue
+            también por la forma, sin depender del color). */}
         {item.priority === "urgente" && !hecho && (
           <View
             style={{
               position: "absolute",
-              top: 11,
-              right: 11,
-              width: 6,
-              height: 6,
-              borderRadius: 3,
+              top: 9,
+              right: 9,
+              width: 8,
+              height: 8,
+              borderRadius: 1,
+              transform: [{ rotate: "45deg" }],
               backgroundColor: color.danger,
+              borderWidth: 1.5,
+              borderColor: color.surface,
             }}
           />
         )}

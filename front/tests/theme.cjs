@@ -16,6 +16,8 @@ test("tema: contraste de texto ≥ 4.5", () => {
     [color.ink, color.background],
     [color.inkSecondary, color.background],
     [color.inkSecondary, color.surface],
+    // Texto gris sobre fondos lavanda (chips, tarjetas suaves): quedaba en 4,49.
+    [color.inkSecondary, color.primarySoft],
     [color.inkDone, color.background],
     [color.onPrimary, color.primary],
     [color.danger, color.dangerSoft],
