@@ -52,6 +52,9 @@ export function leerPrefsCorreo(raw: string | null): PrefsCorreo {
 
 // Dominios de la universidad que siempre cuentan (los de tus cuentas de trabajo se suman).
 const UNIVERSIDAD = ["udd.cl"];
+// Canvas manda sus avisos (tareas, notas, anuncios) desde instructure.com: son de tus
+// ramos, aunque lleguen desde «notifications@».
+const CANVAS = ["instructure.com"];
 // Correos personales: no indican una institución.
 const PUBLICOS = [
   "gmail.com",
@@ -182,7 +185,10 @@ export function reglaDe(c: CorreoResumen, r: ReglasCorreo): Regla | null {
   const p = r.prefs ?? PREFS_CORREO;
   const correo = c.de.correo.toLowerCase();
   const dominio = dominioDe(correo);
-  if (p.universidad && enDominio(dominio, r.universidad))
+  if (
+    p.universidad &&
+    (enDominio(dominio, r.universidad) || enDominio(dominio, CANVAS))
+  )
     return { tipo: "importante", razon: "universidad" };
   // Tus correos de prueba a ti mismo siempre cuentan.
   if (r.propios.some((x) => x.toLowerCase() === correo))

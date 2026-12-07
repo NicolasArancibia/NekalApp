@@ -774,9 +774,27 @@ test("importancia: la universidad y tus propias cuentas son importantes", () => 
     razon: "universidad",
   });
   // Tus correos de prueba a ti mismo.
+  assert.deepEqual(im.reglaDe(de("Sofía Rojas", "Sofia@Gmail.com"), REGLAS), {
+    tipo: "importante",
+    razon: "persona",
+  });
+});
+
+test("importancia: los avisos de Canvas cuentan como de tu universidad", () => {
+  // Canvas manda desde instructure.com con «notifications@», que antes caía en ruido.
   assert.deepEqual(
-    im.reglaDe(de("Sofía Rojas", "Sofia@Gmail.com"), REGLAS),
-    { tipo: "importante", razon: "persona" },
+    im.reglaDe(de("Canvas", "notifications@instructure.com"), REGLAS),
+    { tipo: "importante", razon: "universidad" },
+  );
+  assert.deepEqual(
+    im.reglaDe(de("Canvas UDD", "notificaciones@udd.instructure.com"), REGLAS),
+    { tipo: "importante", razon: "universidad" },
+  );
+  // Si apagas «Mi universidad», Canvas tampoco se marca.
+  const sinU = { ...REGLAS, prefs: { ...im.PREFS_CORREO, universidad: false } };
+  assert.notDeepEqual(
+    im.reglaDe(de("Canvas", "notifications@instructure.com"), sinU),
+    { tipo: "importante", razon: "universidad" },
   );
 });
 
@@ -795,7 +813,10 @@ test("importancia: promociones, avisos y empresas son ruido", () => {
   // Una persona con nombre, pero escribiendo desde la empresa: sigue siendo ruido.
   ruido("Juan de Steam", "juan@steampowered.com");
   // No se confunde un dominio parecido.
-  assert.equal(im.reglaDe(de("Ana Pérez", "ana@notlinkedin.com"), REGLAS).tipo, "importante");
+  assert.equal(
+    im.reglaDe(de("Ana Pérez", "ana@notlinkedin.com"), REGLAS).tipo,
+    "importante",
+  );
 });
 
 test("importancia: una persona con nombre es importante; lo dudoso lo decide Neka", () => {
@@ -819,7 +840,11 @@ test("importancia: dominios de la universidad se suman con tus cuentas de trabaj
     { proveedor: "google", correo: "yo@empresa.cl", nombre: "", desde: "" },
   ];
   const r = im.reglasDe(cuentas);
-  assert.deepEqual(r.propios, ["pau@udd.cl", "sofia@gmail.com", "yo@empresa.cl"]);
+  assert.deepEqual(r.propios, [
+    "pau@udd.cl",
+    "sofia@gmail.com",
+    "yo@empresa.cl",
+  ]);
   assert.ok(r.universidad.includes("udd.cl"));
   assert.ok(r.universidad.includes("empresa.cl"));
   assert.ok(!r.universidad.includes("gmail.com"));
@@ -827,21 +852,40 @@ test("importancia: dominios de la universidad se suman con tus cuentas de trabaj
 
 test("correo Neka: lo que las reglas deciden no se le pregunta a Neka", async () => {
   const correos = [
-    resumen("s", { de: { nombre: "Steam", correo: "noreply@steampowered.com" }, asunto: "Oferta de Steam" }),
-    resumen("a", { de: { nombre: "Ana Pérez", correo: "ana@x.cl" }, asunto: "Apuntes" }),
-    resumen("u", { de: { nombre: "UDD", correo: "avisos@udd.cl" }, asunto: "Notas" }),
-    resumen("d", { de: { nombre: "Falabella", correo: "x@tienda.cl" }, asunto: "Dudoso" }),
+    resumen("s", {
+      de: { nombre: "Steam", correo: "noreply@steampowered.com" },
+      asunto: "Oferta de Steam",
+    }),
+    resumen("a", {
+      de: { nombre: "Ana Pérez", correo: "ana@x.cl" },
+      asunto: "Apuntes",
+    }),
+    resumen("u", {
+      de: { nombre: "UDD", correo: "avisos@udd.cl" },
+      asunto: "Notas",
+    }),
+    resumen("d", {
+      de: { nombre: "Falabella", correo: "x@tienda.cl" },
+      asunto: "Dudoso",
+    }),
   ];
   const memoria = new Map();
   const cerebro = cerebroFalso([
-    JSON.stringify({ correos: [
-      { id: "c1", razon: "nada" },
-      { id: "c2", razon: "nada" },
-      { id: "c3", razon: "nada" },
-    ] }),
+    JSON.stringify({
+      correos: [
+        { id: "c1", razon: "nada" },
+        { id: "c2", razon: "nada" },
+        { id: "c3", razon: "nada" },
+      ],
+    }),
   ]);
   const r = await cn.clasificar({
-    cerebro, correos, data: datosNekal(), ahora: AHORA, memoria, reglas: REGLAS,
+    cerebro,
+    correos,
+    data: datosNekal(),
+    ahora: AHORA,
+    memoria,
+    reglas: REGLAS,
   });
   assert.deepEqual(r, { fallo: false });
   assert.equal(cerebro.registro.enviados.length, 1);
@@ -855,22 +899,34 @@ test("correo Neka: lo que las reglas deciden no se le pregunta a Neka", async ()
   // Si Neka sí encuentra algo concreto, se respeta.
   const m2 = new Map();
   await cn.clasificar({
-    cerebro: cerebroFalso([JSON.stringify({ correos: [{ id: "c1", razon: "pide" }] })]),
-    correos: [correos[1]], data: datosNekal(), ahora: AHORA, memoria: m2, reglas: REGLAS,
+    cerebro: cerebroFalso([
+      JSON.stringify({ correos: [{ id: "c1", razon: "pide" }] }),
+    ]),
+    correos: [correos[1]],
+    data: datosNekal(),
+    ahora: AHORA,
+    memoria: m2,
+    reglas: REGLAS,
   });
   assert.deepEqual(m2.get(cn.clave(correos[1])), { razon: "pide" });
 });
 
 test("correo Neka: si Neka falla, las reglas igual ordenan", async () => {
   const correos = [
-    resumen("s", { de: { nombre: "Steam", correo: "noreply@steampowered.com" } }),
+    resumen("s", {
+      de: { nombre: "Steam", correo: "noreply@steampowered.com" },
+    }),
     resumen("a", { de: { nombre: "Ana Pérez", correo: "ana@x.cl" } }),
     resumen("d", { de: { nombre: "Falabella", correo: "x@tienda.cl" } }),
   ];
   const memoria = new Map();
   const r = await cn.clasificar({
     cerebro: cerebroFalso([() => Promise.reject(new Error("sin cupo"))]),
-    correos, data: datosNekal(), ahora: AHORA, memoria, reglas: REGLAS,
+    correos,
+    data: datosNekal(),
+    ahora: AHORA,
+    memoria,
+    reglas: REGLAS,
   });
   assert.deepEqual(r, { fallo: true });
   assert.deepEqual(memoria.get(cn.clave(correos[0])), { razon: "nada" });
@@ -887,11 +943,20 @@ test("correo Neka: esImportante respeta lo ya decidido aunque Neka falle", () =>
 
 test("correo Neka: textos de las razones nuevas y cabecera de lista", () => {
   assert.equal(cn.textoRazon({ razon: "persona" }, AHORA), "De una persona");
-  assert.equal(cn.textoRazon({ razon: "universidad" }, AHORA), "De tu universidad");
+  assert.equal(
+    cn.textoRazon({ razon: "universidad" }, AHORA),
+    "De tu universidad",
+  );
   assert.equal(cn.accion("persona"), "Ver");
   const conLista = {
     ...GMAIL_META,
-    payload: { headers: cab({ From: "Tienda <t@x.cl>", Subject: "Oferta", "List-Unsubscribe": "<mailto:baja@x.cl>" }) },
+    payload: {
+      headers: cab({
+        From: "Tienda <t@x.cl>",
+        Subject: "Oferta",
+        "List-Unsubscribe": "<mailto:baja@x.cl>",
+      }),
+    },
   };
   assert.equal(co.desdeGmail(conLista, "s@gmail.com").lista, true);
   const bulk = {
@@ -904,19 +969,35 @@ test("correo Neka: textos de las razones nuevas y cabecera de lista", () => {
 
 // ── Preferencias de importancia ────────────────────────────────────────────
 test("preferencias: valores por defecto y lectura tolerante", () => {
-  const base = { personas: true, universidad: true, ruido: true, proyectos: true, cuentas: [] };
+  const base = {
+    personas: true,
+    universidad: true,
+    ruido: true,
+    proyectos: true,
+    cuentas: [],
+  };
   assert.deepEqual(im.leerPrefsCorreo(null), base);
   assert.deepEqual(im.leerPrefsCorreo("no es json"), base);
-  assert.deepEqual(im.leerPrefsCorreo('{"ruido":false,"cuentas":["a@x.cl",3,null]}'), {
-    ...base,
-    ruido: false,
-    cuentas: ["a@x.cl"],
-  });
+  assert.deepEqual(
+    im.leerPrefsCorreo('{"ruido":false,"cuentas":["a@x.cl",3,null]}'),
+    {
+      ...base,
+      ruido: false,
+      cuentas: ["a@x.cl"],
+    },
+  );
   assert.deepEqual(im.leerPrefsCorreo('{"personas":"no","cuentas":"x"}'), base);
 });
 
 test("preferencias: cada interruptor cambia lo que las reglas deciden", () => {
-  const p = (c) => ({ personas: true, universidad: true, ruido: true, proyectos: true, cuentas: [], ...c });
+  const p = (c) => ({
+    personas: true,
+    universidad: true,
+    ruido: true,
+    proyectos: true,
+    cuentas: [],
+    ...c,
+  });
   const R = (c, extra = {}) => ({ ...REGLAS, prefs: p(c), ...extra });
   const steam = de("Steam", "noreply@steampowered.com");
   assert.deepEqual(im.reglaDe(steam, R({})), { tipo: "ruido" });
@@ -926,12 +1007,24 @@ test("preferencias: cada interruptor cambia lo que las reglas deciden", () => {
   const uni = de("Secretaría", "s@udd.cl");
   assert.equal(im.reglaDe(uni, R({ universidad: false })), null);
   // Tus propias cuentas siguen contando como personas.
-  assert.equal(im.reglaDe(de("Sofía", "sofia@gmail.com"), R({ personas: false })).razon, "persona");
+  assert.equal(
+    im.reglaDe(de("Sofía", "sofia@gmail.com"), R({ personas: false })).razon,
+    "persona",
+  );
   // Todo lo que llega a una cuenta que marcaste es importante, incluso promociones.
   const r = R({ cuentas: ["sofia@gmail.com"] });
-  assert.deepEqual(im.reglaDe(de("Falabella", "x@tienda.cl"), r), { tipo: "importante", razon: "cuenta" });
-  assert.deepEqual(im.reglaDe(steam, r), { tipo: "importante", razon: "cuenta" });
-  assert.deepEqual(im.reglaDe(de("Falabella", "x@tienda.cl", { cuenta: "otra@x.cl" }), r), null);
+  assert.deepEqual(im.reglaDe(de("Falabella", "x@tienda.cl"), r), {
+    tipo: "importante",
+    razon: "cuenta",
+  });
+  assert.deepEqual(im.reglaDe(steam, r), {
+    tipo: "importante",
+    razon: "cuenta",
+  });
+  assert.deepEqual(
+    im.reglaDe(de("Falabella", "x@tienda.cl", { cuenta: "otra@x.cl" }), r),
+    null,
+  );
 });
 
 test("importancia: los temas salen de tu agenda", () => {
@@ -943,7 +1036,10 @@ test("importancia: los temas salen de tu agenda", () => {
     dueAt: new Date(AHORA + dias * dia).toISOString(),
     ...extra,
   });
-  d.workspaces = [...d.workspaces, { id: "p", name: "Proyecto Maíz", color: "#7546EC" }];
+  d.workspaces = [
+    ...d.workspaces,
+    { id: "p", name: "Proyecto Maíz", color: "#7546EC" },
+  ];
   d.items = [
     item("Cosecha de maíz norte", 2),
     item("Comprar semillas de maíz", 5),
@@ -964,29 +1060,65 @@ test("importancia: los temas salen de tu agenda", () => {
 test("importancia: un correo sobre un tema de tu agenda es importante", () => {
   const R = { ...REGLAS, temas: ["maíz"] };
   assert.deepEqual(
-    im.reglaDe(de("Cooperativa", "coop@x.cl", { asunto: "Precio del MAÍZ esta semana" }), R),
+    im.reglaDe(
+      de("Cooperativa", "coop@x.cl", { asunto: "Precio del MAÍZ esta semana" }),
+      R,
+    ),
     { tipo: "importante", razon: "relacionado", sobre: "maíz" },
   );
-  assert.equal(im.reglaDe(de("Cooperativa", "coop@x.cl", { asunto: "Receta con maizena" }), R), null);
   assert.equal(
-    im.reglaDe(de("Cooperativa", "coop@x.cl", { asunto: "maíz" }), { ...R, prefs: { personas: true, universidad: true, ruido: true, proyectos: false, cuentas: [] } }),
+    im.reglaDe(
+      de("Cooperativa", "coop@x.cl", { asunto: "Receta con maizena" }),
+      R,
+    ),
+    null,
+  );
+  assert.equal(
+    im.reglaDe(de("Cooperativa", "coop@x.cl", { asunto: "maíz" }), {
+      ...R,
+      prefs: {
+        personas: true,
+        universidad: true,
+        ruido: true,
+        proyectos: false,
+        cuentas: [],
+      },
+    }),
     null,
   );
   // Una promoción de tienda sobre ese tema sigue siendo ruido.
   assert.deepEqual(
-    im.reglaDe(de("Tienda", "ofertas@tienda.cl", { asunto: "Ofertas de maíz" }), R),
+    im.reglaDe(
+      de("Tienda", "ofertas@tienda.cl", { asunto: "Ofertas de maíz" }),
+      R,
+    ),
     { tipo: "ruido" },
   );
 });
 
 test("correo Neka: el tema se recuerda con su nombre y textos nuevos", async () => {
-  const c = resumen("t", { de: { nombre: "Cooperativa", correo: "coop@x.cl" }, asunto: "Precio del maíz" });
+  const c = resumen("t", {
+    de: { nombre: "Cooperativa", correo: "coop@x.cl" },
+    asunto: "Precio del maíz",
+  });
   const memoria = new Map();
   await cn.clasificar({
-    cerebro: cerebroFalso([JSON.stringify({ correos: [{ id: "c1", razon: "nada" }] })]),
-    correos: [c], data: datosNekal(), ahora: AHORA, memoria, reglas: { ...REGLAS, temas: ["maíz"] },
+    cerebro: cerebroFalso([
+      JSON.stringify({ correos: [{ id: "c1", razon: "nada" }] }),
+    ]),
+    correos: [c],
+    data: datosNekal(),
+    ahora: AHORA,
+    memoria,
+    reglas: { ...REGLAS, temas: ["maíz"] },
   });
-  assert.deepEqual(memoria.get(cn.clave(c)), { razon: "relacionado", sobre: "maíz" });
+  assert.deepEqual(memoria.get(cn.clave(c)), {
+    razon: "relacionado",
+    sobre: "maíz",
+  });
   assert.equal(cn.textoRazon(memoria.get(cn.clave(c)), AHORA), "Sobre maíz");
-  assert.equal(cn.textoRazon({ razon: "cuenta" }, AHORA), "De una cuenta importante");
+  assert.equal(
+    cn.textoRazon({ razon: "cuenta" }, AHORA),
+    "De una cuenta importante",
+  );
 });
