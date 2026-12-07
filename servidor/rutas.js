@@ -2,11 +2,14 @@
 const crypto = require("node:crypto");
 const { firmarEstado, verificarEstado } = require("./estado");
 const { urlInicio, canjearCodigo, pase, revocar, enCola } = require("./proveedores");
+const { enlaceValido, bajarIcs } = require("./canvas");
 
 const PROVEEDORES = ["google", "microsoft"];
 const CABECERAS_JSON = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 
-function crearRutas({ verificar, almacen, red, clientes, estadoSecreto, origenes, apiBase, ahora = () => Date.now() }) {
+const CANVAS_CUENTA = "canvas:enlace";
+
+function crearRutas({ verificar, almacen, red, clientes, estadoSecreto, origenes, apiBase, fetchIcs, ahora = () => Date.now() }) {
   const usados = new Map(); // n del estado → vence (evita reusar una vuelta)
 
   const cors = (origen) =>
@@ -129,6 +132,36 @@ function crearRutas({ verificar, almacen, red, clientes, estadoSecreto, origenes
     return json(200, { ok: true }, origen);
   }
 
+  // Enlace de Canvas: se guarda cifrado por persona y el servidor lo lee para no
+  // necesitar CORS. Nunca se devuelve al navegador, solo el contenido del calendario.
+  async function canvasGuardar(pedido, origen) {
+    const s = await sesion(pedido);
+    if (!s) return json(401, { motivo: "sesion" }, origen);
+    const c = leerCuerpo(pedido);
+    if (!c || !enlaceValido(c.url)) return json(400, { motivo: "enlace" }, origen);
+    await almacen.guardar(s.uid, CANVAS_CUENTA, c.url.trim());
+    return json(200, { ok: true }, origen);
+  }
+
+  async function canvasLeer(pedido, origen) {
+    const s = await sesion(pedido);
+    if (!s) return json(401, { motivo: "sesion" }, origen);
+    const url = await almacen.leer(s.uid, CANVAS_CUENTA);
+    if (!url) return json(404, { motivo: "sin_enlace" }, origen);
+    try {
+      return json(200, { ics: await bajarIcs(url, fetchIcs) }, origen);
+    } catch {
+      return json(502, { motivo: "red" }, origen);
+    }
+  }
+
+  async function canvasBorrar(pedido, origen) {
+    const s = await sesion(pedido);
+    if (!s) return json(401, { motivo: "sesion" }, origen);
+    await almacen.borrar(s.uid, CANVAS_CUENTA);
+    return json(200, { ok: true }, origen);
+  }
+
   return async function manejar(pedido) {
     const origen = pedido.cabeceras.origin ?? pedido.cabeceras.Origin;
     if (pedido.metodo === "OPTIONS") return { status: 204, cabeceras: cors(origen), cuerpo: "" };
@@ -139,6 +172,9 @@ function crearRutas({ verificar, almacen, red, clientes, estadoSecreto, origenes
     if (pedido.metodo === "GET" && ruta === "/api/microsoft/vuelta") return vuelta(pedido, "microsoft");
     if (pedido.metodo === "POST" && ruta === "/api/pase") return pasePedido(pedido, origen);
     if (pedido.metodo === "DELETE" && ruta === "/api/cuenta") return desconectar(pedido, origen);
+    if (pedido.metodo === "POST" && ruta === "/api/canvas") return canvasGuardar(pedido, origen);
+    if (pedido.metodo === "GET" && ruta === "/api/canvas") return canvasLeer(pedido, origen);
+    if (pedido.metodo === "DELETE" && ruta === "/api/canvas") return canvasBorrar(pedido, origen);
     return json(404, { motivo: "no_existe" }, origen);
   };
 }

@@ -80,6 +80,7 @@ function arrancar(env = process.env) {
     verificar: crearVerificador(),
     almacen: crearAlmacen({ carpeta: cfg.carpeta, clave: cfg.clave }),
     red: redReal(),
+    fetchIcs: (url, init) => fetch(url, init),
     clientes: cfg.clientes,
     estadoSecreto: cfg.estadoSecreto,
     origenes: { beta: "https://beta.nekal.cl", www: "https://www.nekal.cl" },
