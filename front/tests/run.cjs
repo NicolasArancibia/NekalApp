@@ -8,6 +8,7 @@ const build = spawnSync(
     "src/utils/model.ts",
     "src/utils/planner.ts",
     "src/utils/agenda.ts",
+    "src/utils/libre.ts",
     "src/utils/atrasadas.ts",
     "src/utils/prefsEspacio.ts",
     "src/utils/storage.ts",
@@ -142,6 +143,7 @@ require("./formas.cjs");
 require("./progreso.cjs");
 require("./polvo.cjs");
 require("./visitas.cjs");
+require("./libre.cjs");
 require("./origen.cjs");
 require("./diasPolvo.cjs");
 require("./amigos.cjs");

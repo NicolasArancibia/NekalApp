@@ -19,6 +19,7 @@ import { MESAS_ACTIVAS } from "../utils/vistasActivas";
 import { textoOrigen } from "../components/ui/conexiones/AvisoOrigen";
 import { enlaces } from "../utils/conexiones/espejo";
 import { agenda } from "../utils/agenda";
+import { Bloque, duracionTexto, tiempoLibre } from "../utils/libre";
 import { hhmm, timeOn } from "../utils/neka";
 import { useNeka } from "../utils/NekaContext";
 import { useNow } from "../utils/useNow";
@@ -44,10 +45,12 @@ import PlanoVista from "../components/ui/espacio/PlanoVista";
 import type { Destino } from "../utils/estructura";
 import { PLANO_ACTIVO } from "../utils/vistasActivas";
 
-type Modo = "mes" | "agenda" | "plano";
+type Modo = "mes" | "agenda" | "libre" | "plano";
 const MODOS: [Modo, string][] = [
   ["mes", "Mes"],
   ["agenda", "Agenda"],
+  // Tiempo libre (7/12): los huecos de tu jornada en los próximos 7 días.
+  ["libre", "Libre"],
   ...(PLANO_ACTIVO ? ([["plano", "Plano"]] as [Modo, string][]) : []),
 ];
 const CLAVE = "nekal:calendario";
@@ -166,6 +169,16 @@ export default function Calendario({
       scheduledAt: new Date(selected + "T09:00:00").toISOString(),
     });
   };
+  // Tocar un hueco abre «Nuevo» en esa hora (una hora, o lo que dure el hueco).
+  const agendarEn = (b: Bloque) => {
+    const i = newItem(space === "all" ? "general" : space);
+    setEditor({
+      ...i,
+      startDate: localDay(new Date(b.inicio)),
+      scheduledAt: b.inicio,
+      duration: Math.min(60, b.minutos),
+    });
+  };
   const today = localDay();
   const arrow = {
     width: size.minTouch,
@@ -259,7 +272,38 @@ export default function Calendario({
       }}
     >
       {encabezado}
-      {modo === "agenda" ? (
+      {modo === "libre" ? (
+        <>
+          <Txt variant="callout" tone="secondary">
+            Los huecos de tu jornada (de {data.preferences.dayStart}:00 a{" "}
+            {data.preferences.dayEnd}:00) en los próximos 7 días. Toca uno para
+            agendar algo ahí.
+          </Txt>
+          {tiempoLibre(data, now, 7).map((x) => (
+            <View key={x.dia} style={{ gap: spacing.xs }}>
+              <SectionTitle
+                title={tituloDia(x.dia, now)}
+                detail={
+                  x.minutos
+                    ? `${duracionTexto(x.minutos)} libres`
+                    : "Sin tiempo libre"
+                }
+              />
+              {x.bloques.map((b) => (
+                <ListRow
+                  key={b.inicio}
+                  title={`Libre hasta las ${hhmm(b.fin)}`}
+                  time={hhmm(b.inicio)}
+                  detail={duracionTexto(b.minutos)}
+                  dotColor={color.primary}
+                  done={false}
+                  onPress={() => agendarEn(b)}
+                />
+              ))}
+            </View>
+          ))}
+        </>
+      ) : modo === "agenda" ? (
         <>
           {chipsMesa}
           {atrasadasN > 0 && (
